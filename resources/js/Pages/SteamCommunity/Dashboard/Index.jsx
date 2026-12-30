@@ -16,12 +16,12 @@ import {
 
 function StatCard({ label, value, description, icon: Icon }) {
     return (
-        <div className="rounded-2xl border border-white/[0.07] bg-[#0d1421] p-5">
+        <div className="rounded-2xl border sv-border sv-surface p-5">
             <div className="flex items-center justify-between">
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                     {label}
                 </p>
-                <div className="rounded-xl bg-emerald-500/10 p-2 text-emerald-400">
+                <div className="rounded-xl bg-[var(--sv-accent-soft)] p-2 sv-accent">
                     <Icon size={18} />
                 </div>
             </div>
@@ -52,7 +52,7 @@ export default function Index({
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
                             Steam Community
                         </p>
-                        <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                        <h1 className="mt-2 text-2xl font-semibold tracking-tight sv-text sm:text-3xl">
                             Account Dashboard
                         </h1>
                         <p className="mt-2 text-sm text-zinc-500">
