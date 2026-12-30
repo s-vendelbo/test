@@ -122,7 +122,7 @@ export default function Index({ game = 'cs2', users = [] }) {
         <AppLayout title="Community Leaderboard">
             <Head title="Community Leaderboard" />
 
-            <div className="mx-auto max-w-[1600px] px-5 py-8 lg:px-10">
+            <div className="sb-community-leaderboard mx-auto max-w-[1600px] px-5 py-8 lg:px-10">
 
                 <div className="mb-8">
                     <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
