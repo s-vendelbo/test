@@ -198,7 +198,7 @@ const visibleNavigation = selectedGame === 'steam'
 function Brand({ collapsed = false }) {
     return (
         <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
-            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-violet-300/25 bg-gradient-to-br from-violet-400 via-purple-500 to-indigo-700 text-white shadow-[0_4px_22px_rgba(139,92,246,0.3)]">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--sv-accent)]/30 bg-[var(--sv-accent-strong)] text-white shadow-[0_4px_22px_rgba(0,0,0,0.22)]">
                 <svg
                     viewBox="0 0 40 40"
                     className="h-7 w-7"
