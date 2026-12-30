@@ -267,3 +267,44 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 .sb-portfolio .recharts-tooltip-wrapper {
     outline: none;
 }
+
+
+/* Market Insights was built before the shared theme. Keep its useful
+   market-specific gain/loss colours, while moving its surfaces and chart
+   presentation onto the global SkinBuddy palette. */
+.sb-analytics [class*="bg-[#111916]"],
+.sb-analytics [class*="bg-white/[0.02]"] {
+    background-color: var(--sv-surface) !important;
+}
+.sb-analytics [class*="border-white/"] {
+    border-color: var(--sv-border) !important;
+}
+.sb-analytics [class*="text-white"],
+.sb-analytics [class*="text-gray-200"],
+.sb-analytics [class*="text-gray-300"] {
+    color: var(--sv-text) !important;
+}
+.sb-analytics [class*="text-gray-400"],
+.sb-analytics [class*="text-gray-500"],
+.sb-analytics [class*="text-gray-600"] {
+    color: var(--sv-muted) !important;
+}
+.sb-analytics [class*="bg-emerald-400/"],
+.sb-analytics [class*="bg-emerald-500/"] {
+    background-color: var(--sv-accent-soft) !important;
+}
+.sb-analytics [class*="border-emerald-"] {
+    border-color: color-mix(in srgb, var(--sv-accent) 32%, var(--sv-border)) !important;
+}
+.sb-analytics [class*="hover:bg-emerald-"]:hover {
+    background-color: var(--sv-accent-soft) !important;
+}
+.sb-analytics [class*="bg-[#101915]"] {
+    background-color: var(--sv-surface) !important;
+}
+.sb-analytics .recharts-cartesian-grid line {
+    stroke: var(--sv-chart-grid);
+}
+.sb-analytics .recharts-cartesian-axis-tick text {
+    fill: var(--sv-muted);
+}
