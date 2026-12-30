@@ -714,3 +714,47 @@ html, body, #app { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
     .sb-landing *, .sb-landing *::before, .sb-landing *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Shared theme coverage for the remaining detail and integration screens. */
+.sb-market-show [class*="bg-black/"],
+.sb-market-show [class*="bg-white/"] { background-color: var(--sv-surface-secondary) !important; }
+.sb-market-show [class*="border-white/"] { border-color: var(--sv-border) !important; }
+.sb-market-show [class*="text-white"],
+.sb-market-show [class*="text-zinc-100"],
+.sb-market-show [class*="text-zinc-200"] { color: var(--sv-text) !important; }
+.sb-market-show [class*="text-zinc-400"],
+.sb-market-show [class*="text-zinc-500"],
+.sb-market-show [class*="text-zinc-600"] { color: var(--sv-muted) !important; }
+.sb-market-show [class*="border-violet-"] { border-color: color-mix(in srgb, var(--sv-accent) 32%, var(--sv-border)) !important; }
+.sb-market-show [class*="text-violet-"] { color: var(--sv-accent) !important; }
+.sb-market-show [class*="bg-violet-"] { background-color: var(--sv-accent-soft) !important; }
+.sb-market-show .recharts-cartesian-grid line { stroke: var(--sv-chart-grid); }
+.sb-market-show .recharts-cartesian-axis-tick text { fill: var(--sv-muted); }
+
+.sb-steam-page [class*="bg-gradient-to-"] {
+    background-image: none !important;
+    background-color: var(--sv-surface) !important;
+}
+.sb-steam-page [class*="bg-black/"],
+.sb-steam-page [class*="bg-white/"] { background-color: var(--sv-surface-secondary) !important; }
+.sb-steam-page [class*="border-white/"] { border-color: var(--sv-border) !important; }
+.sb-steam-page [class*="text-white"],
+.sb-steam-page [class*="text-zinc-100"],
+.sb-steam-page [class*="text-zinc-200"] { color: var(--sv-text) !important; }
+.sb-steam-page [class*="text-zinc-400"],
+.sb-steam-page [class*="text-zinc-500"],
+.sb-steam-page [class*="text-zinc-600"] { color: var(--sv-muted) !important; }
+.sb-steam-page [class*="border-violet-"] { border-color: color-mix(in srgb, var(--sv-accent) 32%, var(--sv-border)) !important; }
+.sb-steam-page [class*="text-violet-"] { color: var(--sv-accent) !important; }
+.sb-steam-page [class*="bg-violet-"] { background-color: var(--sv-accent-soft) !important; }
+
+/* Use the shared surface tokens for legacy custom dark panels in light mode. */
+:root[data-theme='light'] [class*="bg-[#"] {
+    background-color: var(--sv-surface-secondary) !important;
+    background-image: none !important;
+}
+
+/* Hover lift was making some cards escape their clipping ancestors. Keep the
+   feedback in colour and shadow instead of moving the whole card. */
+[class*="hover:-translate-y-"]:hover { transform: none !important; }
