@@ -940,36 +940,44 @@ const safeCollectionPage = Math.min(
             <Head title="My Portfolio" />
 
             <AppLayout title="My Portfolio">
-               <div className="relative isolate space-y-6 overflow-hidden rounded-[26px] bg-[radial-gradient(ellipse_at_8%_0%,rgba(139,92,246,0.075),transparent_32%),radial-gradient(ellipse_at_95%_45%,rgba(34,211,238,0.045),transparent_30%)] px-1 pb-10">
-    <div className="pointer-events-none absolute -left-40 top-0 -z-10 h-96 w-96 rounded-full bg-violet-500/[0.07] blur-[120px]" />
-    <div className="pointer-events-none absolute -right-40 top-[650px] -z-10 h-96 w-96 rounded-full bg-emerald-500/[0.045] blur-[120px]" />
-                    <div className="relative isolate overflow-hidden rounded-[26px] border border-violet-300/25 bg-gradient-to-br from-[#1a1930] via-[#111525] to-[#0c1722] shadow-[0_35px_110px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.04]">
-                        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_0%,rgba(139,92,246,0.30),transparent_38%),radial-gradient(ellipse_at_90%_100%,rgba(6,182,212,0.16),transparent_42%),linear-gradient(120deg,#17162b_0%,#101321_55%,#101d27_100%)]" />
-                        <div className="pointer-events-none absolute -right-24 -top-36 -z-10 h-[420px] w-[420px] rounded-full border border-white/[0.06]" />
-                        <div className="pointer-events-none absolute -right-10 -top-20 -z-10 h-[300px] w-[300px] rounded-full border border-white/[0.06]" />
-                        <div className="grid gap-6 px-6 py-6 sm:px-8 sm:py-7 xl:grid-cols-[1.15fr_0.85fr] xl:items-center">
+               <div className="space-y-6 pb-10">
+                    <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
+                        <div className="grid gap-6 p-5 sm:p-7 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)] xl:items-center">
                             <div>
-                                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/[0.09] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_14px_#34d399]" /> Portfolio command centre</div>
-                                <h2 className="mt-4 max-w-3xl text-3xl font-black leading-[1.08] tracking-[-0.04em] text-white sm:text-4xl xl:text-[46px]">Your skins.<br /><span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">Your portfolio.</span></h2>
-                                <p className="mt-3 max-w-xl text-[13px] leading-6 text-zinc-300/75">Track collection value, invested capital and market performance from one place.</p>
-                                <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-zinc-300/80">
-                                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-2">{metrics.total_items ?? skins.length} items tracked</span>
-                                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-2">{number(pricedCoverage)}% market coverage</span>
-                                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-2">{game.toUpperCase()} collection</span>
+                                <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--sv-accent)]" />
+                                    {game.toUpperCase()} / Portfolio
+                                </div>
+                                <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sv-text sm:text-4xl">
+                                    A clearer picture of what you own.
+                                </h2>
+                                <p className="mt-3 max-w-xl text-sm leading-6 sv-muted">
+                                    Track collection value, invested capital and item-level performance. Market estimates and accounting results stay clearly separated.
+                                </p>
+                                <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium">
+                                    <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{metrics.total_items ?? skins.length} items tracked</span>
+                                    <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{number(pricedCoverage)}% priced coverage</span>
+                                    <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-muted">Updated from available market data</span>
                                 </div>
                             </div>
-                            <div className="relative overflow-hidden rounded-[22px] border border-white/[0.12] bg-black/25 p-5 backdrop-blur-xl sm:p-6">
-                                <div className="absolute right-0 top-0 h-32 w-32 rounded-full bg-violet-500/20 blur-3xl" />
-                                <div className="relative">
-                                    <div className="flex items-center justify-between gap-3"><p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-zinc-400">Total collection value</p><Wallet size={18} className="text-violet-200" /></div>
-                                    <p className="mt-3 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{formatMoney(metrics.current_value)}</p>
-                                    <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3"><span className="text-xs text-zinc-400">Total owned items</span><span className="text-sm font-bold text-white">{metrics.total_items ?? skins.length}</span></div>
-                                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-400 via-fuchsia-300 to-cyan-300" style={{ width: `${pricedCoverage}%` }} /></div>
-                                    <p className="mt-2 text-[10px] text-zinc-500">Live market pricing coverage</p>
+                            <div className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-5 sm:p-6">
+                                <div className="flex items-center justify-between gap-3">
+                                    <p className="text-[10px] font-semibold uppercase tracking-[0.17em] sv-muted">Estimated collection value</p>
+                                    <Wallet size={18} className="sv-accent" />
                                 </div>
+                                <p className="mt-3 break-words text-3xl font-semibold tracking-tight sv-text sm:text-4xl">{formatMoney(metrics.current_value)}</p>
+                                <div className="mt-5 flex items-center justify-between border-t sv-border pt-3">
+                                    <span className="text-xs sv-muted">Owned items</span>
+                                    <span className="text-sm font-semibold sv-text">{metrics.total_items ?? skins.length}</span>
+                                </div>
+                                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--sv-surface-hover)]">
+                                    <div className="h-full rounded-full bg-[var(--sv-accent-strong)] transition-[width]" style={{ width: `${pricedCoverage}%` }} />
+                                </div>
+                                <p className="mt-2 text-[10px] sv-muted">Items with available market pricing</p>
                             </div>
                         </div>
-                    </div>{metrics.accounting_complete === false && profitTrackingAvailable && (
+                    </section>
+                    {metrics.accounting_complete === false && profitTrackingAvailable && (
                         <div className="relative flex items-start gap-3 overflow-hidden rounded-2xl border border-amber-300/20 bg-gradient-to-r from-amber-400/[0.10] via-amber-400/[0.045] to-transparent px-5 py-4 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
                             <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-300" />
                             <div>
