@@ -277,40 +277,36 @@ export default function Dashboard({
         <AppLayout title={game === 'steam' ? 'Steam Account' : 'Market Overview'}>
             <Head title={game === 'steam' ? 'Steam Account | SkinBuddy' : 'Market Overview | SkinBuddy'} />
 
-            <div className="space-y-9">
-
-<header className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#17172b] via-[#111321] to-[#10111d] p-5 sm:p-7">
-    <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-violet-500/[0.10] blur-3xl" />
-    <div className="pointer-events-none absolute -bottom-24 left-1/3 h-40 w-40 rounded-full bg-indigo-500/[0.07] blur-3xl" />
-
-    <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
-                {game === 'steam' ? 'Steam Community inventory' : 'Market intelligence'}
-            </div>
-
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                {game === 'steam' ? 'Steam Account' : 'Market Overview'}
-                <span className="text-violet-400">.</span>
-            </h1>
-
-            <p className="mt-3 max-w-xl text-xs leading-6 text-zinc-400 sm:text-sm">
-                {game === 'steam'
-                    ? 'Your Steam Community inventory, collection value and item overview.'
-                    : 'Discover market opportunities, price movements and AI predictions.'}
-            </p>
-        </div>
-
-        <Link
-            href={game === 'steam' ? '/steam-community/market' : `/${game}/market`}
-            className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-violet-400/25 bg-violet-500/[0.12] px-5 py-3 text-xs font-bold text-violet-200 shadow-lg shadow-violet-950/20 transition duration-200 hover:-translate-y-0.5 hover:border-violet-400/50 hover:bg-violet-500/20"
-        >
-            {game === 'steam' ? 'Explore Steam Market' : 'Explore full market'}
-            <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-        </Link>
-    </div>
-</header>
+            <div className="space-y-7">
+                <header className="relative overflow-hidden rounded-2xl border sv-border sv-surface">
+                    <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                        <div className="min-w-0">
+                            <div className="mb-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--sv-accent)]" />
+                                {game === 'steam' ? 'Steam Community / Inventory' : `${game.toUpperCase()} / Market intelligence`}
+                            </div>
+                            <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.035em] sv-text sm:text-4xl">
+                                {game === 'steam' ? 'Your Steam inventory, in focus.' : 'The market, without the noise.'}
+                            </h1>
+                            <p className="mt-3 max-w-2xl text-sm leading-6 sv-muted">
+                                {game === 'steam'
+                                    ? 'A clear view of your collection, estimated value and item activity.'
+                                    : 'Follow price movement, discover active listings and separate market signals from forecasts.'}
+                            </p>
+                        </div>
+                        <Link
+                            href={game === 'steam' ? '/steam-community/market' : `/${game}/market`}
+                            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-3 text-sm font-medium sv-text transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)] sm:w-auto"
+                        >
+                            {game === 'steam' ? 'Explore Steam Market' : 'Explore market'}
+                            <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
+                    <div className="h-px bg-gradient-to-r from-[var(--sv-accent)]/50 via-[var(--sv-border)] to-transparent" />
+                    <div className="flex flex-wrap gap-x-6 gap-y-2 px-5 py-3 text-[10px] font-medium uppercase tracking-[0.13em] sv-muted sm:px-7">
+                        <span>Live listings</span><span>Price history</span><span>Portfolio context</span>
+                    </div>
+                </header>
 
 
                 
