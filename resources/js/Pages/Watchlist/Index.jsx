@@ -219,8 +219,8 @@ export default function WatchlistIndex({
 
                     {items.length === 0 ? (
                         <div className="sb-watchlist-empty rounded-2xl border border-dashed px-6 py-20 text-center">
-                            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10">
-                                <Package size={30} className="text-emerald-400" />
+                            <div className="sb-watchlist-empty-icon mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl">
+                                <Package size={30} className="sb-watchlist-empty-icon-symbol" />
                             </div>
 
                             <h2 className="text-xl font-bold">
@@ -320,6 +320,8 @@ export default function WatchlistIndex({
                                                             src={skin.image_url}
                                                             alt={skin.market_hash_name}
                                                             className="max-h-full max-w-full object-contain"
+                                                            loading="lazy"
+                                                            decoding="async"
                                                         />
                                                     ) : (
                                                         <Package className="text-gray-600" size={25} />
