@@ -1,379 +1,144 @@
-import React, { useEffect, useState } from 'react';
-import useCurrency from '@/hooks/useCurrency';
+import React from 'react';
 import { Head, Link } from '@inertiajs/react';
+import AppLayout from '@/Layouts/AppLayout';
+import useCurrency from '@/hooks/useCurrency';
 import {
-    TrendingUp,
-    TrendingDown,
-    Activity,
-    Search,
-    Sparkles,
-    BarChart3,
-    ArrowUpRight,
-    ArrowDownRight,
-    Package,
-    RefreshCw,
+    Activity, ArrowDownRight, ArrowUpRight, BarChart3, Clock3,
+    Package, Search, Sparkles, TrendingDown, TrendingUp,
 } from 'lucide-react';
-
-const SUPPORTED_CURRENCIES = [
-    'DKK',
-    'EUR',
-    'USD',
-    'GBP',
-    'SEK',
-    'NOK',
-    'PLN',
-];
-
-
-
 
 const comparisonDate = (date) => {
     if (!date) return null;
-
-    const parsedDate = new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) return null;
-
-    return `Sammenlignet med ${parsedDate.toLocaleDateString('da-DK', {
-        day: '2-digit',
-        month: 'short',
-    })} kl. ${parsedDate.toLocaleTimeString('da-DK', {
-        hour: '2-digit',
-        minute: '2-digit',
-    })}`;
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return parsed.toLocaleString('en-GB', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
 };
 
-function StatCard({ title, value, description, icon: Icon }) {
+function Metric({ label, value, note, icon: Icon }) {
     return (
-        <div className="group relative overflow-hidden rounded-2xl border border-indigo-400/[0.12] bg-gradient-to-br from-[#1b2032] to-[#111521] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/30 hover:shadow-indigo-950/20">
-            <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{title}</p>
-
-                <div className="rounded-xl border border-indigo-400/15 bg-indigo-400/[0.08] p-2.5 transition group-hover:bg-indigo-400/[0.14]">
-                    <Icon size={19} className="text-indigo-400" />
-                </div>
+        <div className="sb-panel min-w-0 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+                <p className="sb-copy text-xs font-medium">{label}</p>
+                <span className="sb-accent-surface rounded-lg p-2"><Icon size={16} className="sb-accent" /></span>
             </div>
-
-            <div className="mt-5 text-3xl font-black tracking-tight text-white">
-                {Number(value || 0).toLocaleString('da-DK')}
-            </div>
-
-            <p className="mt-2 text-xs text-gray-500">
-                {description}
+            <p className="sb-heading mt-4 text-2xl font-semibold tabular-nums sm:text-3xl">
+                {Number(value || 0).toLocaleString('en-GB')}
             </p>
+            <p className="sb-copy mt-1 text-xs">{note}</p>
         </div>
     );
 }
 
 function SkinRow({ item, type, formatMoney, game }) {
-    const positive = type === 'gainer';
+    const isGainer = type === 'gainer';
+    const isLoser = type === 'loser';
     const isDiscount = type === 'undervalued';
-    const isTrending = type === 'trending';
-
-    const percentage = isDiscount
-        ? item.discount_percent
-        : item.change_percent;
+    const change = Number(isDiscount ? item.discount_percent : item.change_percent || 0);
+    const changeClass = isLoser ? 'sb-data-negative' : 'sb-data-positive';
 
     return (
-        <Link
-            href={`/${game}/market/${item.id}`}
-            className="group flex items-center gap-3 rounded-xl border border-transparent p-3 transition-all duration-200 hover:border-white/[0.06] hover:bg-white/[0.04]"
-        >
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-1 transition group-hover:border-white/[0.15]">
-                {item.image_url ? (
-                    <img
-                        src={item.image_url}
-                        alt={item.market_hash_name}
-                        className="h-full w-full object-contain"
-                    />
-                ) : (
-                    <Package className="text-gray-500" size={22} />
+        <Link href={`/${game}/market/${item.id}`} className="group flex items-center gap-3 rounded-xl px-2 py-3 transition hover:bg-[var(--sv-surface-hover)]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border sv-border bg-[var(--sv-surface-secondary)] p-1.5">
+                {item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-contain" /> : <Package size={19} className="sb-copy" />}
+            </div>
+            <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold sv-text group-hover:underline">{item.market_hash_name}</p>
+                <p className="sb-copy mt-1 truncate text-xs">{item.weapon_name || item.rarity || item.currency || 'Market item'}</p>
+                {item.previous_recorded_at && !isDiscount && (
+                    <p className="sb-copy mt-1 flex items-center gap-1 text-[10px]"><Clock3 size={10} /> Compared {comparisonDate(item.previous_recorded_at)}</p>
                 )}
             </div>
-
-            <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-zinc-100 transition group-hover:text-white">
-                    {item.market_hash_name}
-                </p>
-
-                <p className="mt-1 text-xs text-gray-500">
-                    {item.weapon_name || item.rarity || item.currency}
-                </p>
-            </div>
-
-            <div className="text-right">
-                <p className="text-sm font-bold tabular-nums text-white">
-                    {formatMoney(item.current_price)}
-                </p>
-
-                {isTrending ? (
-                    <p className="mt-1 text-xs text-indigo-400">
-                        {Number(item.activity_count || 0).toLocaleString('da-DK')} updates
-                    </p>
+            <div className="shrink-0 text-right">
+                <p className="text-sm font-semibold tabular-nums sv-text">{formatMoney(item.current_price)}</p>
+                {type === 'trending' ? (
+                    <p className="sb-accent mt-1 text-xs">{Number(item.activity_count || 0).toLocaleString('en-GB')} updates</p>
                 ) : (
-                    <>
-                        <p
-                            className={`mt-1 flex items-center justify-end gap-1 text-xs font-semibold ${
-                                isDiscount || positive
-                                    ? 'text-emerald-400'
-                                    : 'text-red-400'
-                            }`}
-                        >
-                            {positive && <ArrowUpRight size={13} />}
-                            {!positive && !isDiscount && (
-                                <ArrowDownRight size={13} />
-                            )}
-
-                            {isDiscount
-                                ? `${Number(percentage || 0).toFixed(2)}% below median`
-                                : `${Number(percentage || 0) > 0 ? '+' : ''}${Number(percentage || 0).toFixed(2)}%`}
-                        </p>
-
-                        {!isDiscount && item.previous_recorded_at && (
-                            <p className="mt-1 text-[10px] text-gray-500">
-                                {comparisonDate(item.previous_recorded_at)}
-                            </p>
-                        )}
-                    </>
+                    <p className={`mt-1 flex items-center justify-end gap-1 text-xs font-semibold ${changeClass}`}>
+                        {isGainer && <ArrowUpRight size={13} />}
+                        {isLoser && <ArrowDownRight size={13} />}
+                        {isDiscount ? `${change.toFixed(1)}% below median` : `${change > 0 ? '+' : ''}${change.toFixed(2)}%`}
+                    </p>
                 )}
             </div>
         </Link>
     );
 }
 
-function MarketSection({
-    title,
-    subtitle,
-    icon: Icon,
-    items,
-    type,
-    emptyText,
-    formatMoney,
-    game,
-}) {
+function MarketSection({ title, description, items = [], type, icon: Icon, emptyText, formatMoney, game }) {
+    const tone = type === 'loser' ? 'sb-data-negative' : type === 'gainer' || type === 'undervalued' ? 'sb-data-positive' : 'sb-accent';
     return (
-        <section className={`relative overflow-hidden rounded-2xl border p-5 shadow-xl shadow-black/10 transition-all duration-300 sm:p-6 ${
-    type === 'gainer'
-        ? 'border-emerald-400/[0.13] bg-gradient-to-br from-emerald-500/[0.07] to-[#111521]'
-        : type === 'loser'
-        ? 'border-rose-400/[0.13] bg-gradient-to-br from-rose-500/[0.07] to-[#111521]'
-        : type === 'trending'
-        ? 'border-violet-400/[0.15] bg-gradient-to-br from-violet-500/[0.08] to-[#111521]'
-        : 'border-amber-400/[0.13] bg-gradient-to-br from-amber-500/[0.06] to-[#111521]'
-}`}>
-            <div className="mb-4 flex items-center gap-3">
-                <div className={`rounded-xl border p-2.5 ${
-    type === 'gainer' ? 'border-emerald-400/20 bg-emerald-400/[0.08]' :
-    type === 'loser' ? 'border-rose-400/20 bg-rose-400/[0.08]' :
-    type === 'trending' ? 'border-violet-400/20 bg-violet-400/[0.08]' :
-    'border-amber-400/20 bg-amber-400/[0.08]'
-}`}>
-                    <Icon
-    size={19}
-    className={
-        type === 'gainer' ? 'text-emerald-400' :
-        type === 'loser' ? 'text-rose-400' :
-        type === 'trending' ? 'text-violet-400' :
-        'text-amber-400'
-    }
-/>
+        <section className="sb-panel min-w-0 p-4 sm:p-5">
+            <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3">
+                    <span className="sb-accent-surface rounded-lg p-2"><Icon size={17} className={tone} /></span>
+                    <div className="min-w-0">
+                        <h2 className="font-semibold sv-text">{title}</h2>
+                        <p className="sb-copy mt-1 text-xs leading-5">{description}</p>
+                    </div>
                 </div>
-
-                <div>
-                    <h2 className="text-base font-bold tracking-tight text-white">{title}</h2>
-                    <p className="text-xs text-gray-500">{subtitle}</p>
+                <span className="sb-copy rounded-full bg-[var(--sv-surface-secondary)] px-2.5 py-1 text-[10px] tabular-nums">{items.length}</span>
+            </div>
+            {items.length ? (
+                <div className="divide-y sv-border">
+                    {items.slice(0, 6).map((item) => <SkinRow key={item.id} item={item} type={type} formatMoney={formatMoney} game={game} />)}
                 </div>
-            </div>
-
-            <div className="group flex items-center gap-3 rounded-xl border border-transparent p-3 transition-all duration-200 hover:border-white/[0.07] hover:bg-white/[0.045]">
-                {items?.length ? (
-                    items.map((item) => (
-                        <SkinRow
-                            key={item.id}
-                            item={item}
-                            type={type}
-                            formatMoney={formatMoney}
-                            game={game}
-                        />
-                    ))
-                ) : (
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02] px-4 py-10 text-center">
-    <Package size={25} className="mb-3 text-zinc-600" />
-    <p className="text-sm font-semibold text-zinc-400">
-        {emptyText}
-    </p>
-    <p className="mt-1 text-xs text-zinc-600">
-        Check back when more market data is available.
-    </p>
-</div>
-                )}
-            </div>
+            ) : (
+                <div className="sb-panel-soft flex min-h-36 flex-col items-center justify-center px-5 text-center">
+                    <Package size={22} className="sb-copy mb-2" />
+                    <p className="text-sm font-medium sv-text">{emptyText}</p>
+                    <p className="sb-copy mt-1 text-xs">There isn't enough recorded data to show a reliable list yet.</p>
+                </div>
+            )}
         </section>
     );
 }
 
-export default function Intelligence({ game = 'cs2',
-    overview = {},
-    gainers = [],
-    losers = [],
-    trending = [],
-    undervalued = [],
-}) {
+export default function Intelligence({ game = 'cs2', overview = {}, gainers = [], losers = [], trending = [], undervalued = [] }) {
     const { currency, formatMoney } = useCurrency();
 
     return (
-        <>
+        <AppLayout>
             <Head title="Market Intelligence" />
-
-            <div className="relative min-h-screen overflow-hidden px-4 py-8 text-zinc-100 sm:px-8 sm:py-10">
-    <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-indigo-500/[0.07] blur-[120px]" />
-    <div className="pointer-events-none absolute -right-40 top-[500px] h-96 w-96 rounded-full bg-violet-500/[0.06] blur-[120px]" />
-
-    <div className="relative mx-auto max-w-7xl">
-                    <div className="relative mb-8 flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-3xl border border-indigo-400/[0.15] bg-gradient-to-br from-[#1b1d35] via-[#141827] to-[#111321] p-6 shadow-xl shadow-indigo-950/20 sm:p-8">
-                        <div>
-                            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-400/20 bg-indigo-400/[0.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-300">
-                                <Sparkles size={16} />
-                                SkinBuddy Intelligence
-                            </div>
-
-                            <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-                                Market Intelligence
-                            </h1>
-
-                            <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-400">
-                                Discover market movements, trending skins and potential opportunities.
-                            </p>
+            <main className="sb-page min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl space-y-6">
+                    <header className="flex flex-col justify-between gap-5 border-b sv-border pb-6 sm:flex-row sm:items-end">
+                        <div className="max-w-2xl">
+                            <p className="sb-eyebrow">Market / Research</p>
+                            <h1 className="sb-heading mt-3 text-3xl font-semibold sm:text-4xl">Market intelligence</h1>
+                            <p className="sb-copy mt-3 max-w-xl text-sm leading-6">A clear read on what is moving across the tracked market — based on recorded price history, not predictions.</p>
                         </div>
-
-                        <div className="flex flex-wrap items-center gap-3">
-                            <div className="rounded-xl border border-indigo-400/15 bg-indigo-400/[0.06] px-4 py-3 text-xs shadow-lg shadow-indigo-950/10">
-                                <span className="text-gray-400">
-                                    Currency:
-                                </span>{' '}
-                                <span className="font-black tracking-wide text-indigo-300">
-    {currency}
-</span>
-                            </div>
-
-                            <Link
-                                href={`/${game}/market`}
-                                className="rounded-xl border border-indigo-400/25 bg-indigo-500/[0.12] px-5 py-3 text-xs font-bold text-indigo-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400/50 hover:bg-indigo-500/20"
-                            >
-                                <span className="flex items-center gap-2">
-                                    <Search size={16} />
-                                    Market Explorer
-                                </span>
-                            </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="sb-panel-soft px-3 py-2 text-xs sv-muted">Values in <strong className="sv-text">{currency}</strong></span>
+                            <Link href={`/${game}/market`} className="sb-action inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold"><Search size={15} /> Explore market</Link>
                         </div>
+                    </header>
+
+                    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <Metric label="Catalogue" value={overview.total_skins} note="Items in the tracked catalogue" icon={Package} />
+                        <Metric label="With pricing" value={overview.priced_skins} note="Items with an available market price" icon={BarChart3} />
+                        <Metric label="Price updates today" value={overview.price_updates_today} note="Recorded Skinport observations" icon={Activity} />
+                        <Metric label="Items tracked today" value={overview.skins_tracked_today} note="Unique items with price history" icon={Clock3} />
+                    </section>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div><h2 className="sb-heading text-lg font-semibold">What is moving</h2><p className="sb-copy mt-1 text-xs">Ranked from the latest available observations.</p></div>
+                        <span className="sb-copy text-xs">Up to 6 items per view</span>
                     </div>
+                    <section className="grid gap-4 xl:grid-cols-2">
+                        <MarketSection title="Top gainers" description="Largest positive price changes against older observations." items={gainers} type="gainer" icon={TrendingUp} emptyText="No clear gainers in the current data." formatMoney={formatMoney} game={game} />
+                        <MarketSection title="Top decliners" description="Largest negative price changes against older observations." items={losers} type="loser" icon={TrendingDown} emptyText="No clear decliners in the current data." formatMoney={formatMoney} game={game} />
+                        <MarketSection title="Most active" description="Items with the most price-history activity over 24 hours." items={trending} type="trending" icon={Activity} emptyText="No unusually active items yet." formatMoney={formatMoney} game={game} />
+                        <MarketSection title="Below weekly median" description="At least 10% below the seven-day median. A signal to investigate, not a buy recommendation." items={undervalued} type="undervalued" icon={Sparkles} emptyText="No items currently meet this screen." formatMoney={formatMoney} game={game} />
+                    </section>
 
-                    <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <StatCard
-                            title="Total skins"
-                            value={overview.total_skins}
-                            description="Skins in market catalogue"
-                            icon={Package}
-                        />
-
-                        <StatCard
-                            title="Priced skins"
-                            value={overview.priced_skins}
-                            description="Skins with an available price"
-                            icon={BarChart3}
-                        />
-
-                        <StatCard
-                            title="Price updates today"
-                            value={overview.price_updates_today}
-                            description="Skinport price history updates"
-                            icon={RefreshCw}
-                        />
-
-                        <StatCard
-                            title="Skins tracked today"
-                            value={overview.skins_tracked_today}
-                            description="Unique skins with price history"
-                            icon={Activity}
-                        />
-                    </div>
-
-                    <div className="mb-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                        <MarketSection
-                            title="Top Gainers"
-                            subtitle="Biggest price increases (historical comparison)"
-                            icon={TrendingUp}
-                            items={gainers}
-                            type="gainer"
-                            emptyText="No gainers found yet."
-                            formatMoney={formatMoney}
-                            game={game}
-                        />
-
-                        <MarketSection
-                            title="Top Losers"
-                            subtitle="Biggest price decreases (historical comparison)"
-                            icon={TrendingDown}
-                            items={losers}
-                            type="loser"
-                            emptyText="No losers found yet."
-                            formatMoney={formatMoney}
-                            game={game}
-                        />
-
-                        <MarketSection
-                            title="Trending Skins"
-                            subtitle="Most price history activity over 24 hours"
-                            icon={Activity}
-                            items={trending}
-                            type="trending"
-                            emptyText="No trending skins found yet."
-                            formatMoney={formatMoney}
-                            game={game}
-                        />
-
-                        <MarketSection
-                            title="Undervalued Skins"
-                            subtitle="At least 10% below their seven-day median"
-                            icon={Sparkles}
-                            items={undervalued}
-                            type="undervalued"
-                            emptyText="No undervalued skins found yet."
-                            formatMoney={formatMoney}
-                            game={game}
-                        />
-                    </div>
-
-                    <div className="relative overflow-hidden rounded-2xl border border-indigo-400/[0.16] bg-gradient-to-br from-indigo-500/[0.09] via-[#171a2a] to-violet-500/[0.05] p-5 shadow-xl shadow-indigo-950/10 sm:p-6">
-                        <div className="flex items-start gap-3">
-                            <Sparkles
-                                className="mt-1 shrink-0 text-indigo-300"
-                                size={20}
-                            />
-
-                            <div>
-                                <h3 className="text-base font-bold tracking-tight text-white">
-                                    Market Intelligence
-                                </h3>
-
-                                <p className="mt-2 text-xs leading-6 text-zinc-400 sm:text-sm">
-                                    Market movements and opportunities are calculated
-                                    from recorded Skinport price history. Prices are
-                                    displayed in {currency}, while percentage changes
-                                    are calculated using the original market prices.
-                                    Gainers and losers compare current prices with
-                                    historical observations at least 24 hours old.
-                                    Undervalued skins are identified using the
-                                    seven-day historical median, excluding suspicious
-                                    prices. These are statistical candidates, not
-                                    guaranteed investment opportunities.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
+                    <footer className="sb-panel-soft p-4 sm:p-5">
+                        <p className="text-xs font-semibold sv-text">How to read this page</p>
+                        <p className="sb-copy mt-2 max-w-4xl text-xs leading-6">Price movements are calculated from recorded Skinport price history. Gainers and decliners compare current prices with historical observations at least 24 hours old. The weekly median screen compares current prices with the seven-day historical median and excludes suspicious prices. These signals describe past market data; they do not guarantee that an item can be sold at the displayed price or that a price will continue moving.</p>
+                    </footer>
                 </div>
-            </div>
-        </>
+            </main>
+        </AppLayout>
     );
 }
