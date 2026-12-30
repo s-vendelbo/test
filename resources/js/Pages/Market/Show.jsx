@@ -167,7 +167,7 @@ const prediction = (() => {
         <AppLayout title="Skin Details">
             <Head title={`${item.name} - SkinBuddy`} />
 
-            <div className="mx-auto max-w-7xl space-y-7">
+            <div className="sb-market-show mx-auto max-w-7xl space-y-7">
                 <Link
                     href={`/${game}/market`}
                     className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
