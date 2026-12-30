@@ -732,7 +732,7 @@ html, body, #app { overflow-x: clip; }
 .sb-market-show .recharts-cartesian-grid line { stroke: var(--sv-chart-grid); }
 .sb-market-show .recharts-cartesian-axis-tick text { fill: var(--sv-muted); }
 
-.sb-steam-page [class*="bg-gradient-to-"] {
+.sb-steam-page [class*="bg-gradient-to-br"] {
     background-image: none !important;
     background-color: var(--sv-surface) !important;
 }
