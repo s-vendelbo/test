@@ -34,10 +34,10 @@ export default function PriceAlertsIndex({ game = 'cs2', alerts, unreadCount = 0
         <AppLayout title="Price Alerts">
             <Head title="Price Alerts" />
 
-            <div className="text-white">
+            <div className="sv-page sv-text">
                 <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
 
-                    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b sv-border pb-6">
                         <div>
                             <Link href={`/${game}/watchlist`} className="mb-5 inline-flex items-center gap-2 text-sm text-gray-400 hover:text-emerald-400">
                                 <ArrowLeft size={16} />
@@ -49,7 +49,7 @@ export default function PriceAlertsIndex({ game = 'cs2', alerts, unreadCount = 0
                                     <Bell size={25} className="text-emerald-400" />
                                 </div>
                                 <div>
-                                    <h1 className="text-3xl font-bold">Price Alerts</h1>
+                                    <h1 className="text-3xl font-semibold tracking-tight sv-text">Price Alerts</h1>
                                     <p className="mt-1 text-sm text-gray-400">
                                         Your triggered alerts and notification history.
                                     </p>
