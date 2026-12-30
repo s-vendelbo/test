@@ -1208,3 +1208,43 @@ html, body, #app { overflow-x: clip; }
 }
 
 .sb-market-detail-stat-icon { background:var(--sv-accent-soft); color:var(--sv-accent); }
+
+/* Watchlist: focus on saved items and the target price action. */
+.sb-watchlist { padding-bottom:40px; }
+.sb-watchlist-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.sb-watchlist-metric { min-width:0; padding:19px 20px; border:1px solid var(--sv-border); border-radius:17px; background:var(--sv-surface); }
+.sb-watchlist-metric>div { display:flex; align-items:center; gap:9px; color:var(--sv-muted); }
+.sb-watchlist-metric>div svg { color:var(--sv-accent); }
+.sb-watchlist-metric>div span { font-size:11px; font-weight:600; }
+.sb-watchlist-metric strong { display:block; margin-top:12px; color:var(--sv-text); font-size:25px; font-weight:650; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.sb-watchlist-metric small { display:block; margin-top:5px; color:var(--sv-subtle); font-size:10px; line-height:1.5; }
+.sb-watchlist-metric .sb-watchlist-positive { color:var(--sv-positive); }
+.sb-watchlist-metric-value strong { color:var(--sv-accent); font-size:clamp(20px,2vw,25px); }
+.sb-watchlist-warning { border-color:color-mix(in srgb,var(--sv-warning) 30%,transparent); background:color-mix(in srgb,var(--sv-warning) 7%,transparent); }
+.sb-watchlist-empty { border-color:var(--sv-border-strong); background:var(--sv-surface); }
+.sb-watchlist-empty h2 { color:var(--sv-text); }
+.sb-watchlist-empty p { color:var(--sv-muted); }
+.sb-watchlist-primary,.sb-watchlist-save { background:var(--sv-accent); color:#07110e; }
+.sb-watchlist-primary:hover,.sb-watchlist-save:hover { filter:brightness(1.08); }
+.sb-watchlist-list { border-color:var(--sv-border); background:var(--sv-surface); }
+.sb-watchlist-list>div:first-child { border-color:var(--sv-border); }
+.sb-watchlist-list h2 { color:var(--sv-text); }
+.sb-watchlist-list .text-gray-500 { color:var(--sv-muted); }
+.sb-watchlist-sort,.sb-watchlist-target-input { border-color:var(--sv-border-strong); background:var(--sv-page); color:var(--sv-text); }
+.sb-watchlist-sort:focus,.sb-watchlist-target-input:focus { border-color:var(--sv-accent); outline:none; box-shadow:0 0 0 3px var(--sv-accent-soft); }
+.sb-watchlist-row { border-color:var(--sv-border); }
+.sb-watchlist-row:hover { background:var(--sv-surface-hover); }
+.sb-watchlist-art { border-color:var(--sv-border); background:var(--sv-page); }
+.sb-watchlist-art img { max-height:100%; max-width:100%; object-fit:contain; }
+.sb-watchlist-clear { border-color:var(--sv-border-strong); color:var(--sv-muted); }
+.sb-watchlist-clear:hover { background:var(--sv-surface-hover); color:var(--sv-text); }
+.sb-watchlist-remove { border-color:color-mix(in srgb,var(--sv-negative) 28%,transparent); background:color-mix(in srgb,var(--sv-negative) 7%,transparent); color:var(--sv-negative); }
+.sb-watchlist-remove:hover { background:color-mix(in srgb,var(--sv-negative) 14%,transparent); }
+@media(max-width:1050px) { .sb-watchlist-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:650px) {
+ .sb-watchlist-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+ .sb-watchlist-metric { padding:15px; }
+ .sb-watchlist-metric strong { font-size:22px; }
+ .sb-watchlist-row { align-items:flex-start; }
+ .sb-watchlist-row>div:last-child { width:100%; justify-content:space-between; }
+}
