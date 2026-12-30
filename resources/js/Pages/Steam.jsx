@@ -11,6 +11,25 @@ import {
     Gamepad2,
 } from 'lucide-react';
 
+function getCategory(type = '') {
+    const value = type.toLowerCase();
+
+    if (value.includes('trading card')) return 'Trading Cards';
+    if (value.includes('sticker')) return 'Stickers';
+    if (value.includes('emoticon')) return 'Emoticons';
+
+    if (value.includes('profile') || value.includes('avatar') || value.includes('frame')) {
+        return 'Profile Items';
+    }
+
+    return 'Other';
+}
+
+function getGame(item) {
+    const gameTag = (item.tags || []).find(tag => tag.category === 'Game');
+    return gameTag?.localized_tag_name || 'Steam';
+}
+
 export default function Steam({ steamAccount, communityItems = [], communityCollectionValueDkk = 0, communityPricedItemsCount = 0, flash = {} }) {
     const connected = steamAccount?.connected;
 
@@ -18,30 +37,6 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
     const [communityCategory, setCommunityCategory] = React.useState('All');
     const [communityGame, setCommunityGame] = React.useState('All');
     const [communityPage, setCommunityPage] = React.useState(1);
-
-    const getCategory = (type = '') => {
-        const value = type.toLowerCase();
-
-        if (value.includes('trading card')) return 'Trading Cards';
-        if (value.includes('sticker')) return 'Stickers';
-        if (value.includes('emoticon')) return 'Emoticons';
-
-        if (
-            value.includes('profile') ||
-            value.includes('avatar') ||
-            value.includes('frame')
-        ) return 'Profile Items';
-
-        return 'Other';
-    };
-
-    const getGame = (item) => {
-        const gameTag = (item.tags || []).find(
-            tag => tag.category === 'Game'
-        );
-
-        return gameTag?.localized_tag_name || 'Steam';
-    };
 
     const communityGames = React.useMemo(() => [
         'All',
