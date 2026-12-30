@@ -16,6 +16,7 @@ import {
     DEFAULT_APP_SETTINGS,
     getAppSettings,
     saveAppSettings,
+    resetAppSettings,
 } from '@/lib/appSettings';
 
 const currencies = [
@@ -136,7 +137,7 @@ export default function SettingsIndex() {
     const resetSettings = () => {
         if (!window.confirm('Reset your SkinBuddy preferences to their defaults?')) return;
 
-        setSettings(saveAppSettings({ ...DEFAULT_APP_SETTINGS }));
+        setSettings(resetAppSettings());
         const defaultTheme = { theme: 'dark', accent: accentOptions[0]?.value || 'emerald' };
         setTheme(defaultTheme);
         applyThemePreferences(defaultTheme);
