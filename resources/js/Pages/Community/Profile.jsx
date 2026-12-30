@@ -101,7 +101,7 @@ const rarityBorderColors = {
                 {/* Profile header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-6 shadow-sm">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--sv-accent)]/20 bg-[var(--sv-accent-soft)]">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border sv-border bg-[var(--sv-accent-soft)]">
                             <Package size={25} className="sv-accent" />
                         </div>
 
