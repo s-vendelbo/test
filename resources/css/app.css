@@ -1323,3 +1323,28 @@ html, body, #app { overflow-x: clip; }
 .sb-transactions .sb-transaction-modal input:focus,.sb-transactions .sb-transaction-modal select:focus,.sb-transactions .sb-transaction-modal textarea:focus { border-color:var(--sv-accent); outline:none; box-shadow:0 0 0 3px var(--sv-accent-soft); }
 .sb-transactions .sb-transaction-form button[type=submit] { background:var(--sv-accent); color:#07110e; }
 .sb-transactions .sb-transaction-form button[type=submit]:hover { filter:brightness(1.08); }
+
+/* Portfolio analytics: distinguish capital deployed from marked value and surface concentration/data freshness. */
+.sb-portfolio-chart-toggle { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--sv-border); border-radius:999px; padding:7px 11px; color:var(--sv-muted); background:var(--sv-surface-secondary); font-size:11px; font-weight:600; transition:all .18s ease; }
+.sb-portfolio-chart-toggle:hover { border-color:var(--sv-border-strong); color:var(--sv-text); }
+.sb-portfolio-chart-toggle.is-active { border-color:color-mix(in srgb,var(--sv-chart-2) 45%,transparent); background:color-mix(in srgb,var(--sv-chart-2) 9%,transparent); color:var(--sv-text); }
+.sb-portfolio-chart-key { width:17px; height:0; border-top:2px dashed var(--sv-chart-2); }
+.sb-portfolio-exposure-block { border:1px solid var(--sv-border); border-radius:14px; padding:17px; background:var(--sv-surface-secondary); }
+.sb-portfolio-exposure-mark { display:flex; width:38px; height:38px; flex:none; align-items:center; justify-content:center; border-radius:12px; background:var(--sv-accent-soft); color:var(--sv-accent); }
+.sb-portfolio-exposure-track,.sb-portfolio-freshness-track { display:flex; width:100%; height:9px; overflow:hidden; border-radius:999px; background:var(--sv-surface-hover); }
+.sb-portfolio-exposure-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--sv-accent),var(--sv-chart-2)); transition:width .25s ease; }
+.sb-portfolio-freshness-track { gap:2px; }
+.sb-portfolio-freshness-track span { display:block; min-width:0; height:100%; }
+.sb-portfolio-freshness-track .is-fresh { background:var(--sv-positive); }
+.sb-portfolio-freshness-track .is-aging { background:var(--sv-warning); }
+.sb-portfolio-freshness-track .is-stale { background:var(--sv-negative); }
+.sb-portfolio-freshness-track .is-missing { background:var(--sv-subtle); }
+.sb-portfolio-freshness-stat { display:flex; align-items:center; gap:8px; min-width:0; }
+.sb-portfolio-freshness-stat>span { width:7px; height:7px; flex:none; border-radius:50%; }
+.sb-portfolio-freshness-stat>span.is-fresh { background:var(--sv-positive); }
+.sb-portfolio-freshness-stat>span.is-aging { background:var(--sv-warning); }
+.sb-portfolio-freshness-stat>span.is-stale { background:var(--sv-negative); }
+.sb-portfolio-freshness-stat>span.is-missing { background:var(--sv-subtle); }
+.sb-portfolio-freshness-stat strong { display:block; color:var(--sv-text); font-size:13px; font-variant-numeric:tabular-nums; }
+.sb-portfolio-freshness-stat small { display:block; color:var(--sv-muted); font-size:10px; }
+@media(max-width:640px) { .sb-portfolio-exposure-block { padding:14px; } .sb-portfolio-freshness-stat { gap:6px; } }
