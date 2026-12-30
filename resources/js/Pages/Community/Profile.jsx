@@ -92,7 +92,7 @@ const rarityBorderColors = {
             <div className="sb-community-profile mx-auto w-full max-w-[1400px] min-w-0 space-y-8">
                 <Link
                     href={`/${game}/community`}
-                    className="inline-flex items-center gap-2 text-sm sv-muted transition hover:text-emerald-400"
+                    className="inline-flex items-center gap-2 text-sm sv-muted transition hover:text-[var(--sv-accent)]"
                 >
                     <ArrowLeft size={16} />
                     Community
@@ -101,12 +101,12 @@ const rarityBorderColors = {
                 {/* Profile header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-6 shadow-sm">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10">
-                            <Package size={25} className="text-emerald-400" />
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--sv-accent)]/20 bg-[var(--sv-accent-soft)]">
+                            <Package size={25} className="sv-accent" />
                         </div>
 
                         <div>
-                            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-400">
+                            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] sv-accent">
                                 Community profile
                             </p>
                             <h1 className="text-2xl font-bold tracking-tight sv-text">
