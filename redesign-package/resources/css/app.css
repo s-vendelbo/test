@@ -1180,3 +1180,29 @@ html, body, #app { overflow-x: clip; }
 
 .sb-market-stat-grid-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
 @media(max-width:700px) { .sb-market-stat-grid-three { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Market item detail: keep the item, price context and history in focus. */
+.sb-market-detail { padding-bottom: 36px; }
+.sb-market-detail .sb-market-item-panel,.sb-market-detail .sb-market-price-panel,.sb-market-detail .sb-market-history-panel { border-color:var(--sv-border); background:var(--sv-surface); }
+.sb-market-item-art { border:1px solid var(--sv-border); background:radial-gradient(ellipse at 50% 40%,var(--sv-surface-hover),var(--sv-page) 72%); }
+.sb-market-item-art img { filter:drop-shadow(0 18px 26px rgba(0,0,0,.24)); }
+.sb-market-item-category { color:var(--sv-accent); letter-spacing:.16em; font-weight:700; }
+.sb-market-item-title { color:var(--sv-text); letter-spacing:-.035em; line-height:1.2; overflow-wrap:anywhere; }
+.sb-market-watch-button { border-color:color-mix(in srgb,var(--sv-accent) 42%,transparent); background:var(--sv-accent-soft); color:var(--sv-accent); }
+.sb-market-watch-button:hover { background:color-mix(in srgb,var(--sv-accent) 17%,transparent); }
+.sb-market-price-panel { background:linear-gradient(145deg,var(--sv-surface),var(--sv-page-secondary)); }
+.sb-market-current-price { color:var(--sv-text); font-size:clamp(34px,4vw,48px); letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.sb-market-target-panel { border-color:var(--sv-border); }
+.sb-market-detail-stat { box-shadow:none; transition:border-color .18s ease,background .18s ease; }
+.sb-market-detail-stat:hover { border-color:var(--sv-border-strong); background:var(--sv-surface-hover); }
+.sb-market-history-panel { min-width:0; }
+.sb-market-period-button { border:1px solid var(--sv-border); color:var(--sv-muted); background:var(--sv-surface-secondary); }
+.sb-market-period-button:hover { border-color:var(--sv-accent); color:var(--sv-text); }
+.sb-market-period-button.is-active { border-color:var(--sv-accent); background:var(--sv-accent); color:#07110e; }
+.sb-market-detail .recharts-cartesian-axis-tick text { fill:var(--sv-muted); }
+.sb-market-detail .recharts-tooltip-wrapper { outline:none; }
+@media(max-width:640px) {
+ .sb-market-item-art { min-height:230px; }
+ .sb-market-detail .sb-market-history-panel { padding:18px; }
+ .sb-market-current-price { font-size:36px; }
+}
