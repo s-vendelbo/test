@@ -14,17 +14,20 @@ import {
     X,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
-import { confirmAction } from '@/lib/appSettings';
+import { confirmAction, getAppSettings } from '@/lib/appSettings';
 
 const formatPrice = (price, currency = 'DKK') => {
     if (price === null || price === undefined || price === '') {
         return '—';
     }
 
+    const precision = getAppSettings().decimals === '0' ? 0 : 2;
+
     return new Intl.NumberFormat('da-DK', {
         style: 'currency',
         currency,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: precision,
+        maximumFractionDigits: precision,
     }).format(Number(price));
 };
 
@@ -166,7 +169,7 @@ export default function WatchlistIndex({
                     <header className="mb-7 border-b sv-border pb-6">
                         <Link
                             href={`/${game}/market`}
-                            className="mb-5 inline-flex items-center gap-2 text-xs font-medium sv-muted transition hover:sv-accent"
+                            className="mb-5 inline-flex items-center gap-2 text-xs font-medium sv-muted transition hover:text-[var(--sv-accent)]"
                         >
                             <ArrowLeft size={15} />
                             Back to Market Explorer
