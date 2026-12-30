@@ -291,7 +291,7 @@ function SaleForm({ skins = [], steamItems = [], defaultCurrency, game }) {
     }
 
     const inputClass =
-        'w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white outline-none focus:border-emerald-400/50';
+        'w-full rounded-xl border sv-border bg-[var(--sv-page)] px-3 py-3 text-sm sv-text outline-none focus:border-[var(--sv-accent)]';
 
     return (
         <form onSubmit={submit} className="sb-transaction-metric rounded-2xl border sv-border sv-surface p-5">
@@ -554,7 +554,7 @@ export default function Transactions({
         {
             label: `Realized profit (${currency})`,
             value: summary.realized_profit_dkk === null || summary.realized_profit_dkk === undefined
-                ? ''—'
+                ? '—'
                 : formatConvertedMoney(summary.realized_profit_dkk),
             icon: TrendingUp,
         },
@@ -637,7 +637,7 @@ export default function Transactions({
                         {metrics.map(item => (
                             <div
                                 key={item.label}
-                                className="rounded-2xl border border-white/[0.07] bg-[#111719] p-5"
+                                className="sb-transaction-form rounded-2xl border sv-border sv-surface p-5"
                             >
                                 <item.icon
                                     size={18}
@@ -666,7 +666,7 @@ export default function Transactions({
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-white/[0.07] bg-[#111719] p-4">
+                        <div className="rounded-2xl border border-white/[0.07] bg-[var(--sv-surface)] p-4">
                             <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-zinc-500">
                                 <AlertCircle size={13} className="text-amber-400" />
                                 Pending currency conversions
@@ -706,7 +706,7 @@ export default function Transactions({
                                         value={search}
                                         onChange={e => setSearch(e.target.value)}
                                         placeholder="Search items, notes or currency..."
-                                        className="w-full rounded-xl border border-white/10 bg-[#0b1112] py-3 pl-9 pr-3 text-xs text-white outline-none focus:border-emerald-400/50"
+                                        className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] py-3 pl-9 pr-3 text-xs text-white outline-none focus:border-emerald-400/50"
                                     />
                                 </div>
 
@@ -742,7 +742,7 @@ export default function Transactions({
                                             type="date"
                                             value={dateFrom}
                                             onChange={e => setDateFrom(e.target.value)}
-                                            className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400/50"
+                                            className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400/50"
                                         />
                                     </div>
 
@@ -757,7 +757,7 @@ export default function Transactions({
                                             min={dateFrom || undefined}
                                             value={dateTo}
                                             onChange={e => setDateTo(e.target.value)}
-                                            className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400/50"
+                                            className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400/50"
                                         />
                                     </div>
                                 </div>
@@ -993,7 +993,7 @@ export default function Transactions({
                                         step="0.01"
                                         value={editData.amount}
                                         onChange={e => setEditData('amount', e.target.value)}
-                                        className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white"
+                                        className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-3 text-sm text-white"
                                     />
                                     {editErrors.amount && (
                                         <p className="mt-1 text-xs text-red-400">
@@ -1012,7 +1012,7 @@ export default function Transactions({
                                         step="0.01"
                                         value={editData.fee}
                                         onChange={e => setEditData('fee', e.target.value)}
-                                        className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white"
+                                        className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-3 text-sm text-white"
                                     />
                                     {editErrors.fee && (
                                         <p className="mt-1 text-xs text-red-400">
@@ -1031,7 +1031,7 @@ export default function Transactions({
                                     type="date"
                                     value={editData.occurred_at}
                                     onChange={e => setEditData('occurred_at', e.target.value)}
-                                    className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white"
+                                    className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-3 text-sm text-white"
                                 />
                                 {editErrors.occurred_at && (
                                     <p className="mt-1 text-xs text-red-400">
@@ -1048,7 +1048,7 @@ export default function Transactions({
                                     rows="3"
                                     value={editData.notes}
                                     onChange={e => setEditData('notes', e.target.value)}
-                                    className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white"
+                                    className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-3 text-sm text-white"
                                 />
                                 {editErrors.notes && (
                                     <p className="mt-1 text-xs text-red-400">
