@@ -1101,16 +1101,16 @@ const safeCollectionPage = Math.min(
                         </div>
 
                         {chartHistory.length > 0 ? (
-                            <div className="h-72 w-full">
+                            <div className="h-80 w-full">
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <ComposedChart data={chartHistory}>
+                                    <ComposedChart data={chartHistory} margin={{ top: 12, right: 16, left: 4, bottom: 2 }}>
                                         <defs>
                                             <linearGradient id="portfolioValueGradient" x1="0" y1="0" x2="0" y2="1">
                                                 <stop offset="0%" stopColor="var(--sv-accent)" stopOpacity={0.3} />
                                                 <stop offset="95%" stopColor="var(--sv-accent)" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
-                                        <CartesianGrid stroke="var(--sv-chart-grid)" strokeDasharray="3 3" />
+                                        <CartesianGrid vertical={false} stroke="var(--sv-chart-grid)" strokeDasharray="3 5" />
                                         <XAxis
                                             dataKey="label"
                                             ticks={chartHistory
@@ -1128,7 +1128,7 @@ const safeCollectionPage = Math.min(
                                             tickFormatter={value => formatMoney(value)}
                                             tickLine={false}
                                             axisLine={false}
-                                            width={100}
+                                            width={88}
                                         />
                                         <Tooltip
                                             labelFormatter={(label) => {
@@ -1141,6 +1141,7 @@ const safeCollectionPage = Math.min(
                                                 borderRadius: 12,
                                                 color: 'var(--sv-text)',
                                             }}
+                                            cursor={{ stroke: "var(--sv-accent)", strokeDasharray: "4 4", strokeOpacity: 0.35 }}
                                             filterNull
                                             formatter={(value) => {
                                                 const numericValue = Number(value);
@@ -1163,7 +1164,8 @@ const safeCollectionPage = Math.min(
                                             stroke="var(--sv-accent)"
                                             strokeWidth={2}
                                             fill="url(#portfolioValueGradient)"
-                                            activeDot={{ r: 5 }}
+                                            dot={false}
+                                            activeDot={{ r: 5, stroke: "var(--sv-surface)", strokeWidth: 2, fill: "var(--sv-accent)" }}
                                         />
                                         <ActivityMarkerOverlay markers={activityMarkers} onSelect={setSelectedActivity} />
                                     </ComposedChart>
@@ -1506,10 +1508,10 @@ const safeCollectionPage = Math.min(
                             item.unrealized_profit !== null &&
                             item.unrealized_profit !== undefined
                         ) ? (
-                            <div className="relative h-72 overflow-hidden rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171a2c] via-[#111525] to-[#0d121e] p-4 shadow-inner shadow-black/20 sm:p-5">
+                            <div className="relative h-80 overflow-hidden rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-3 sm:p-4">
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <ComposedChart data={chartHistory}>
-                                        <CartesianGrid stroke="var(--sv-chart-grid)" strokeDasharray="3 3" />
+                                    <ComposedChart data={chartHistory} margin={{ top: 12, right: 16, left: 4, bottom: 2 }}>
+                                        <CartesianGrid vertical={false} stroke="var(--sv-chart-grid)" strokeDasharray="3 5" />
                                         <XAxis
                                             dataKey="label"
                                             stroke="var(--sv-muted)"
@@ -1523,9 +1525,9 @@ const safeCollectionPage = Math.min(
                                             tickFormatter={value => formatMoney(value)}
                                             tickLine={false}
                                             axisLine={false}
-                                            width={100}
+                                            width={88}
                                         />
-                                        <ReferenceLine y={0} stroke="#ffffff30" />
+                                        <ReferenceLine y={0} stroke="var(--sv-chart-grid)" strokeDasharray="4 4" />
                                         <Tooltip
                                             labelFormatter={(label) => {
                                                 const date = chartHistory.find((item) => item.label === label)?.date;
@@ -1537,6 +1539,7 @@ const safeCollectionPage = Math.min(
                                                 borderRadius: 12,
                                                 color: 'var(--sv-text)',
                                             }}
+                                            cursor={{ stroke: "var(--sv-accent)", strokeDasharray: "4 4", strokeOpacity: 0.35 }}
                                             formatter={(value) => [
                                                 formatMoney(value),
                                                 'Profit / loss',
@@ -1545,9 +1548,17 @@ const safeCollectionPage = Math.min(
                                         <Bar
                                             dataKey="unrealized_profit"
                                             name="Unrealised profit"
-                                            fill="#34d399"
                                             radius={[4, 4, 0, 0]}
-                                        />
+                                        >
+                                            {chartHistory.map((entry, index) => (
+                                                <Cell
+                                                    key={entry.date || index}
+                                                    fill={Number(entry.unrealized_profit) >= 0
+                                                        ? 'var(--sv-positive)'
+                                                        : 'var(--sv-negative)'}
+                                                />
+                                            ))}
+                                        </Bar>
                                     </ComposedChart>
                                 </ResponsiveContainer>
                             </div>
