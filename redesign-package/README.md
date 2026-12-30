@@ -17,6 +17,9 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - Added shared app preferences for compact layout, reduced motion, portfolio default sorting and destructive-action confirmations.
 - Kept the existing account-backed hide-untradable preference and clarified its supported scope.
 - Refined the dashboard, portfolio, market explorer, watchlist, collections, alerts, library and Steam Community page presentation.
+- Rebuilt Market Intelligence and the Steam Community Leaderboard using the shared workspace components.
+- Added reusable theme-aware page surfaces, typography, actions and data-state colours.
+- Replaced generic sidebar security copy with a practical portfolio snapshot description.
 - Updated the shared theme tokens and app shell so appearance settings apply consistently.
 
 ## Preferences
@@ -42,12 +45,14 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - `resources/js/Pages/Library/Category.jsx`
 - `resources/js/Pages/Library/Index.jsx`
 - `resources/js/Pages/Market/Index.jsx`
+- `resources/js/Pages/Market/Intelligence.jsx`
 - `resources/js/Pages/Portfolio/Index.jsx`
 - `resources/js/Pages/PriceAlerts/Index.jsx`
 - `resources/js/Pages/Settings/Index.jsx`
 - `resources/js/Pages/Skins/Show.jsx`
 - `resources/js/Pages/Steam.jsx`
 - `resources/js/Pages/SteamCommunity/Dashboard/Index.jsx`
+- `resources/js/Pages/SteamCommunity/Leaderboard/Index.jsx`
 - `resources/js/Pages/SteamCommunity/Portfolio/Index.jsx`
 - `resources/js/Pages/Transactions.jsx`
 - `resources/js/Pages/Watchlist/Index.jsx`
