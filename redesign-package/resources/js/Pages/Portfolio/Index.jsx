@@ -795,11 +795,6 @@ const safeCollectionPage = Math.min(
 
         return counts;
     }, [skins]);
-    const hasInvestedCapitalHistory = chartHistory.some((point) =>
-        point.invested_capital !== null &&
-        point.invested_capital !== undefined &&
-        Number.isFinite(Number(point.invested_capital))
-    );
 
     const chartHistory = useMemo(() => {
         const valid = Array.from(
@@ -876,6 +871,12 @@ const safeCollectionPage = Math.min(
                 ),
         }));
     }, [history, historyRange, activities]);
+
+    const hasInvestedCapitalHistory = chartHistory.some((point) =>
+        point.invested_capital !== null &&
+        point.invested_capital !== undefined &&
+        Number.isFinite(Number(point.invested_capital))
+    );
 
     const activityMarkers = useMemo(() => {
         if (!activities.length || !chartHistory.length) return [];
