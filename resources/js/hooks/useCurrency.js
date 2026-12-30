@@ -26,7 +26,8 @@ const formatCurrency = (value, currency, decimals = '2') => {
         }).format(value);
     } catch {
         const amount = new Intl.NumberFormat('da-DK', {
-            maximumFractionDigits: 2,
+            minimumFractionDigits: precision,
+            maximumFractionDigits: precision,
         }).format(value);
 
         return `${amount} ${code}`.trim();
