@@ -1,6 +1,7 @@
 
 import React, { useMemo, useState } from 'react';
 import useCurrency from '@/hooks/useCurrency';
+import { getAppSettings } from '@/lib/appSettings';
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import {
@@ -23,10 +24,13 @@ const wearOrder = [
 ];
 
 function money(value, currency) {
+    const precision = getAppSettings().decimals === '0' ? 0 : 2;
+
     return new Intl.NumberFormat('da-DK', {
         style: 'currency',
         currency,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: precision,
+        maximumFractionDigits: precision,
     }).format(Number(value || 0));
 }
 
