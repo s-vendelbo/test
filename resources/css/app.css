@@ -195,3 +195,75 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 :root[data-theme='light'] .sb-action { color: #fff; }
 :root[data-theme='light'] .sb-panel,
 :root[data-theme='light'] .sb-panel-soft { box-shadow: 0 8px 28px rgba(15, 23, 42, .035); }
+
+
+/* Portfolio uses the same theme as the rest of SkinBuddy. Older utility
+   classes remain in the page for layout, but no longer define its palette. */
+.sb-portfolio [class*="bg-gradient-to-"],
+.sb-portfolio [class*="bg-[radial-gradient"] {
+    background-image: none !important;
+    background-color: var(--sv-surface-secondary) !important;
+}
+.sb-portfolio [class*="border-violet-"],
+.sb-portfolio [class*="border-cyan-"],
+.sb-portfolio [class*="border-sky-"],
+.sb-portfolio [class*="border-emerald-"] {
+    border-color: var(--sv-border) !important;
+}
+.sb-portfolio [class*="text-violet-"],
+.sb-portfolio [class*="text-cyan-"],
+.sb-portfolio [class*="text-sky-"] {
+    color: var(--sv-accent) !important;
+}
+.sb-portfolio [class*="bg-violet-"],
+.sb-portfolio [class*="bg-cyan-"],
+.sb-portfolio [class*="bg-sky-"] {
+    background-color: var(--sv-accent-soft) !important;
+}
+.sb-portfolio [class*="hover:border-violet-"]:hover,
+.sb-portfolio [class*="hover:border-cyan-"]:hover,
+.sb-portfolio [class*="hover:border-sky-"]:hover {
+    border-color: color-mix(in srgb, var(--sv-accent) 48%, var(--sv-border)) !important;
+}
+.sb-portfolio [class~="text-white"],
+.sb-portfolio [class~="text-zinc-100"],
+.sb-portfolio [class~="text-zinc-200"],
+.sb-portfolio [class~="text-gray-100"],
+.sb-portfolio [class~="text-gray-200"] {
+    color: var(--sv-text) !important;
+}
+.sb-portfolio [class~="text-zinc-500"],
+.sb-portfolio [class~="text-zinc-600"],
+.sb-portfolio [class~="text-gray-400"],
+.sb-portfolio [class~="text-gray-500"] {
+    color: var(--sv-muted) !important;
+}
+.sb-portfolio [class*="border-white/"] {
+    border-color: var(--sv-border) !important;
+}
+.sb-portfolio [class*="bg-white/"] {
+    background-color: var(--sv-surface-secondary) !important;
+}
+.sb-portfolio [class*="hover:bg-violet-"]:hover,
+.sb-portfolio [class*="hover:bg-cyan-"]:hover,
+.sb-portfolio [class*="hover:bg-sky-"]:hover {
+    background-color: var(--sv-accent-soft) !important;
+}
+.sb-portfolio input,
+.sb-portfolio select {
+    color: var(--sv-text);
+    background-color: var(--sv-surface-secondary);
+    border-color: var(--sv-border);
+}
+.sb-portfolio input::placeholder {
+    color: var(--sv-subtle);
+}
+.sb-portfolio .recharts-cartesian-grid line {
+    stroke: var(--sv-chart-grid);
+}
+.sb-portfolio .recharts-cartesian-axis-tick text {
+    fill: var(--sv-muted);
+}
+.sb-portfolio .recharts-tooltip-wrapper {
+    outline: none;
+}
