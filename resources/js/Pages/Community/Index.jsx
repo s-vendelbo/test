@@ -100,7 +100,7 @@ export default function Index({ game = 'cs2', users = [] }) {
         return (
             <div className={`font-medium ${
                 positive
-                    ? 'sv-accent'
+                    ? 'text-emerald-400'
                     : negative
                         ? 'text-red-400'
                         : 'text-zinc-400'
@@ -178,25 +178,25 @@ export default function Index({ game = 'cs2', users = [] }) {
                                                                 <thead className="border-b border-white/10 text-xs uppercase text-zinc-500">
                                     <tr>
                                         <th className="px-5 py-4">
-                                            <button onClick={() => handleSort('rank')} className="hover:sv-accent">Rank {sortIndicator('rank')}</button>
+                                            <button onClick={() => handleSort('rank')} className="hover:text-[var(--sv-accent)]">Rank {sortIndicator('rank')}</button>
                                         </th>
                                         <th className="px-5 py-4">
-                                            <button onClick={() => handleSort('player')} className="hover:sv-accent">Player {sortIndicator('player')}</button>
+                                            <button onClick={() => handleSort('player')} className="hover:text-[var(--sv-accent)]">Player {sortIndicator('player')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('skins')} className="hover:sv-accent">Skins {sortIndicator('skins')}</button>
+                                            <button onClick={() => handleSort('skins')} className="hover:text-[var(--sv-accent)]">Skins {sortIndicator('skins')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('inventory_value')} className="hover:sv-accent">Inventory value ({currency}) {sortIndicator('inventory_value')}</button>
+                                            <button onClick={() => handleSort('inventory_value')} className="hover:text-[var(--sv-accent)]">Inventory value ({currency}) {sortIndicator('inventory_value')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('1d')} className="hover:sv-accent">1D {sortIndicator('1d')}</button>
+                                            <button onClick={() => handleSort('1d')} className="hover:text-[var(--sv-accent)]">1D {sortIndicator('1d')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('7d')} className="hover:sv-accent">7D {sortIndicator('7d')}</button>
+                                            <button onClick={() => handleSort('7d')} className="hover:text-[var(--sv-accent)]">7D {sortIndicator('7d')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('30d')} className="hover:sv-accent">30D {sortIndicator('30d')}</button>
+                                            <button onClick={() => handleSort('30d')} className="hover:text-[var(--sv-accent)]">30D {sortIndicator('30d')}</button>
                                         </th>
                                     </tr>
                                 </thead>
@@ -214,7 +214,7 @@ export default function Index({ game = 'cs2', users = [] }) {
                                             <td className="px-5 py-4 font-medium">
                                                 <Link
                                                     href={`/${game}/community/${user.id}`}
-                                                    className="text-white transition hover:sv-accent"
+                                                    className="text-white transition hover:text-[var(--sv-accent)]"
                                                 >
                                                     {user.name}
                                                 </Link>
