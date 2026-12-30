@@ -154,7 +154,7 @@ export default function SettingsIndex() {
                             <h1 className="text-3xl font-semibold tracking-tight sv-text sm:text-4xl">Settings</h1>
                             <p className="mt-2 max-w-xl text-sm leading-6 sv-muted">Tune how SkinBuddy presents your portfolio and market data.</p>
                         </div>
-                        <span className="rounded-full border sv-border px-3 py-1.5 text-[11px] sv-muted">Preferences save automatically</span>
+                        <span className="rounded-full border sv-border px-3 py-1.5 text-[11px] sv-muted">Changes apply across the workspace</span>
                     </div>
                 </header>
 
@@ -183,7 +183,7 @@ export default function SettingsIndex() {
                         <p className="mt-3 text-xs sv-muted">This changes display formatting only. It never rounds stored transaction or market values.</p>
                     </SettingSection>
 
-                    <SettingSection icon={Monitor} title="Appearance" description="Choose the overall interface theme.">
+                    <SettingSection icon={Monitor} title="Appearance" description="Dark or light mode is applied across the entire workspace.">
                         <div className="grid grid-cols-2 gap-2">
                             {themeOptions.map((option) => {
                                 const selected = theme.theme === option.value;
@@ -197,7 +197,7 @@ export default function SettingsIndex() {
                         </div>
                     </SettingSection>
 
-                    <SettingSection icon={Palette} title="Accent colour" description="A restrained highlight used for active states and key actions.">
+                    <SettingSection icon={Palette} title="SkinBuddy accent" description="One shared highlight colour for navigation, charts, controls and active states across the app.">
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {accentOptions.map((option) => {
                                 const selected = theme.accent === option.value;
