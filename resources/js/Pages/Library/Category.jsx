@@ -33,7 +33,7 @@ export default function Category({ game = 'cs2', category, items = [] }) {
             <div className="mx-auto max-w-7xl space-y-8">
                 <Link
                     href={`/${game}/library`}
-                    className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
+                    className="inline-flex items-center gap-2 text-sm sv-muted transition hover:text-[var(--sv-accent)]"
                 >
                     <ArrowLeft size={17} />
                     Back to Item Library
@@ -43,12 +43,12 @@ export default function Category({ game = 'cs2', category, items = [] }) {
                     <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-violet-500/10 blur-3xl" />
 
                     <div className="relative">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-violet-400">
+                        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] sv-accent">
                             <Library size={17} />
                             SKINVAULT PRO
                         </div>
 
-                        <h1 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
+                        <h1 className="mt-4 text-3xl font-semibold tracking-tight sv-text sm:text-4xl">
                             {category.name}
                         </h1>
 
