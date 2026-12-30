@@ -217,6 +217,7 @@ useEffect(() => {
     const [souvenirFilter, setSouvenirFilter] = useState('all');
     const [collectionPage, setCollectionPage] = useState(1);
     const [expandedAssetGroups, setExpandedAssetGroups] = useState(() => new Set());
+    const [holdingsView, setHoldingsView] = useState('table');
 
     useEffect(() => {
         setCollectionPage(1);
@@ -412,7 +413,7 @@ useEffect(() => {
                 ? Math.round((withSteamPrice.length / marketable.length) * 100)
                 : 0,
         };
-   }, [skins, portfolioSkins]);
+   }, [skins]);
 
     const allocationSource = Object.keys(allocation || {}).length
         ? allocation
@@ -705,17 +706,17 @@ const safeCollectionPage = Math.min(
     safeCollectionPage * collectionPageSize
 );
 
-    const exteriors = [...new Set(
+    const exteriors = useMemo(() => [...new Set(
         skins.map((skin) => skin.exterior).filter(Boolean)
-    )];
+    )], [skins]);
 
-    const weapons = [...new Set(
+    const weapons = useMemo(() => [...new Set(
         skins.map((skin) => skin.weapon).filter(Boolean)
-    )].sort();
+    )].sort(), [skins]);
 
-    const rarities = [...new Set(
+    const rarities = useMemo(() => [...new Set(
         skins.map((skin) => skin.rarity).filter(Boolean)
-    )].sort();
+    )].sort(), [skins]);
 
     const collectionInsights = useMemo(() => {
         const variants = new Set(
@@ -753,7 +754,21 @@ const safeCollectionPage = Math.min(
         };
     }, [skins, portfolioSkins]);
 
-    const allocationData = allocationSource?.[allocationType] || [];
+    const allocationData = useMemo(
+        () => allocationSource?.[allocationType] || [],
+        [allocationSource, allocationType]
+    );
+    const allocationTotal = useMemo(
+        () => allocationData.reduce((total, item) => total + Number(item.value || 0), 0),
+        [allocationData]
+    );
+    const largestAllocation = useMemo(
+        () => allocationData.reduce(
+            (largest, item) => Number(item.value || 0) > Number(largest?.value || 0) ? item : largest,
+            null
+        ),
+        [allocationData]
+    );
 
     const chartHistory = useMemo(() => {
         const valid = Array.from(
@@ -974,6 +989,13 @@ const safeCollectionPage = Math.min(
                             </div>
                         </div>
                     </section>
+
+                    <nav className="sb-portfolio-nav" aria-label="Portfolio sections">
+                        <a href="#portfolio-performance">Performance</a>
+                        <a href="#portfolio-breakdown">Allocation &amp; movers</a>
+                        <a href="#portfolio-holdings">Holdings</a>
+                    </nav>
+
                     {metrics.accounting_complete === false && profitTrackingAvailable && (
                         <div className="relative flex items-start gap-3 overflow-hidden rounded-2xl border border-amber-300/20 bg-gradient-to-r from-amber-400/[0.10] via-amber-400/[0.045] to-transparent px-5 py-4 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
                             <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-300" />
@@ -1064,6 +1086,7 @@ const safeCollectionPage = Math.min(
                         </div>
                     </div>
 
+                    <div id="portfolio-performance">
                     <Panel
                         title="Portfolio performance history"
                         subtitle={`Daily portfolio snapshots. Values displayed in ${currency}. Weekly and monthly views show the latest snapshot in each period.`}
@@ -1170,7 +1193,8 @@ const safeCollectionPage = Math.min(
                             </EmptyChart>
                         )}
 
-                                             </Panel>
+                    </Panel>
+                    </div>
 
                     {selectedActivity && (
                         <Panel
@@ -1265,7 +1289,7 @@ const safeCollectionPage = Math.min(
                         </Panel>
                     )}
 
-                    <div className="grid gap-5 xl:grid-cols-2">
+                    <div id="portfolio-breakdown" className="grid gap-5 xl:grid-cols-2">
                         <Panel
                             title="Portfolio allocation"
                             subtitle={`Distribution of your collection. Monetary values are displayed in ${currency}.`}
@@ -1289,6 +1313,13 @@ const safeCollectionPage = Math.min(
                                     </button>
                                 ))}
                             </div>
+
+                            {largestAllocation && allocationTotal > 0 && (
+                                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2.5">
+                                    <span className="text-xs sv-muted">Largest allocation · {largestAllocation.name}</span>
+                                    <span className="text-xs font-semibold sv-text">{number((Number(largestAllocation.value) / allocationTotal) * 100)}%</span>
+                                </div>
+                            )}
 
                             {allocationData.length > 0 ? (
                                 <>
@@ -1452,6 +1483,11 @@ const safeCollectionPage = Math.min(
                         </Panel>
                     </div>
 
+                    <details className="sb-portfolio-details">
+                        <summary>
+                            <span>Profit and loss history</span>
+                            <span className="sb-portfolio-details-hint">More performance detail</span>
+                        </summary>
                     <Panel
                         title="Profit and loss breakdown"
                         subtitle={`Unrealised profit and loss over time. Values displayed in ${currency}.`}
@@ -1521,6 +1557,13 @@ const safeCollectionPage = Math.min(
                         )}
                     </Panel>
 
+                    </details>
+
+                    <details className="sb-portfolio-details">
+                        <summary>
+                            <span>Collection breakdown</span>
+                            <span className="sb-portfolio-details-hint">Rarity, exterior and duplicate counts</span>
+                        </summary>
                     <Panel
                         title="Collection insights"
                         subtitle="A breakdown of the skins and variants in your collection."
@@ -1595,9 +1638,12 @@ const safeCollectionPage = Math.min(
                         </div>
                     </Panel>
 
+                    </details>
+
+                    <div id="portfolio-holdings">
                     <Panel
-                        title="Your collection"
-                        subtitle={`Only items with DKK market prices are included in portfolio valuation. Values displayed in ${currency}.`}
+                        title="Holdings"
+                        subtitle={`Your grouped inventory with estimated market value, recorded cost basis and item-level return. Unpriced or incomplete records stay clearly marked. Values displayed in ${currency}.`}
                     >
                         <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="relative sm:col-span-2">
@@ -1628,6 +1674,9 @@ const safeCollectionPage = Math.min(
                                 <option value="acquired-new">Recently acquired</option>
                             </select>
 
+                            <details className="sb-portfolio-filter-details sm:col-span-2 lg:col-span-4">
+                                <summary>More filters <span>Exterior, weapon, rarity and item attributes</span></summary>
+                                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                             <select
                                 value={exterior}
                                 onChange={event => setExterior(event.target.value)}
@@ -1691,6 +1740,8 @@ const safeCollectionPage = Math.min(
                                 <option value="loss">At a loss</option>
                                 <option value="unknown">Unknown P/L</option>
                             </select>
+                                </div>
+                            </details>
                         </div>
 
                         {game === 'rust' && (
@@ -1723,16 +1774,46 @@ const safeCollectionPage = Math.min(
                             </div>
                         )}
 
-                        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-300/[0.12] bg-gradient-to-r from-violet-400/[0.075] via-white/[0.025] to-cyan-300/[0.045] px-5 py-4 shadow-inner shadow-black/10">
-                            <p className="text-xs text-zinc-500">
-                                Showing {visibleGroupedSkins.length} of {groupedSkins.length} grouped variants
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                                Page {collectionPage} of {totalCollectionPages}
-                            </p>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-xs sv-muted">Showing {visibleGroupedSkins.length} of {groupedSkins.length} holdings <span className="mx-1">·</span> Page {safeCollectionPage} of {totalCollectionPages}</p>
+                                <div className="inline-flex rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-1">
+                                    <button type="button" onClick={() => setHoldingsView('table')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${holdingsView === 'table' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted'}`}>Table</button>
+                                    <button type="button" onClick={() => setHoldingsView('cards')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${holdingsView === 'cards' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted'}`}>Detailed cards</button>
+                                </div>
                         </div>
 
                         {visibleGroupedSkins.length > 0 ? (
+                            holdingsView === 'table' ? (
+                                <div className="sb-portfolio-table-wrap">
+                                    <table className="sb-portfolio-table">
+                                        <thead><tr>
+                                            <th>Holding</th><th>Qty.</th><th>Market value</th><th>Cost basis</th><th>Profit / loss</th><th>ROI</th><th></th>
+                                        </tr></thead>
+                                        <tbody>
+                                            {visibleGroupedSkins.map((skin) => {
+                                                const completeProfit = skin.profitCount === skin.quantity && skin.costCount === skin.quantity;
+                                                const returnPercent = completeProfit && skin.totalCostBasis > 0 ? (skin.totalProfit / skin.totalCostBasis) * 100 : null;
+                                                return (
+                                                    <tr key={skin.id ?? ((skin.game || 'cs2') + '|' + (skin.market_hash_name || 'unknown'))}>
+                                                        <td>
+                                                            <div className="flex min-w-0 items-center gap-3">
+                                                                {skin.image_url ? <img src={skin.image_url} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-lg bg-[var(--sv-surface-secondary)] object-contain p-1" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--sv-surface-secondary)]"><Package size={17} /></span>}
+                                                                <div className="min-w-0"><p className="max-w-[260px] truncate font-semibold sv-text">{skin.market_hash_name}</p><p className="mt-1 text-[11px] sv-muted">{skin.weapon || skin.weapon_name || skin.category || 'Item'}{skin.exterior ? ' · ' + exteriorLabel(skin.exterior) : ''}{skin.is_stattrak ? ' · StatTrak' : ''}{skin.is_souvenir ? ' · Souvenir' : ''}</p></div>
+                                                            </div>
+                                                        </td>
+                                                        <td className="tabular-nums">{skin.quantity}</td>
+                                                        <td className="font-semibold tabular-nums sv-text">{skin.pricedCount > 0 ? formatMoney(skin.totalValue) : '—'}</td>
+                                                        <td className="tabular-nums">{skin.costCount > 0 ? formatMoney(skin.totalCostBasis) : '—'}</td>
+                                                        <td className={`font-semibold tabular-nums ${completeProfit ? (skin.totalProfit >= 0 ? 'sv-positive' : 'sv-negative') : 'sv-muted'}`}>{completeProfit ? formatMoney(skin.totalProfit) : '—'}</td>
+                                                        <td><ReturnBadge value={returnPercent} /></td>
+                                                        <td><button type="button" onClick={() => setHoldingsView('cards')} className="sb-portfolio-manage">Manage</button></td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
                             <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
                                 {visibleGroupedSkins.map(skin => {
                                     const averageCurrentValue =
@@ -2146,6 +2227,7 @@ const safeCollectionPage = Math.min(
                                     );
                                 })}
                             </div>
+                            )
                         ) : (
                             <EmptyChart>
                                 No skins match your current filters.
@@ -2174,6 +2256,7 @@ const safeCollectionPage = Math.min(
                             </div>
                         )}
                     </Panel>
+                    </div>
                 </div>
             </AppLayout>
         </>
