@@ -296,9 +296,6 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 .sb-analytics [class*="border-emerald-"] {
     border-color: color-mix(in srgb, var(--sv-accent) 32%, var(--sv-border)) !important;
 }
-.sb-analytics [class*="text-emerald-"] {
-    color: var(--sv-accent) !important;
-}
 .sb-analytics [class*="hover:bg-emerald-"]:hover {
     background-color: var(--sv-accent-soft) !important;
 }
