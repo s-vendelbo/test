@@ -4,7 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import {
     Check, Moon, Sun, Palette, Monitor, Coins,
     SlidersHorizontal, RotateCcw, ShieldCheck, LayoutGrid,
-    Zap, BriefcaseBusiness, EyeOff,
+    BriefcaseBusiness, EyeOff,
 } from 'lucide-react';
 import {
     accentOptions,
@@ -13,7 +13,6 @@ import {
     themeOptions,
 } from '@/lib/theme';
 import {
-    DEFAULT_APP_SETTINGS,
     getAppSettings,
     saveAppSettings,
     resetAppSettings,
