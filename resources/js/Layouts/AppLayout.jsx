@@ -785,14 +785,14 @@ const switchGame = (game) => {
 
 
     {!collapsed && (
-        <div className="mx-1 mt-10 rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.09] to-indigo-500/[0.025] p-4 shadow-lg shadow-violet-950/10">
-            <div className="flex items-center gap-2 text-xs font-semibold text-violet-200">
-                <Gem size={15} className="text-violet-300" />
-                Your private vault
+        <div className="mx-1 mt-10 rounded-2xl border sv-border bg-[var(--sv-surface)] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold sv-text">
+                <Gem size={15} className="sv-accent" />
+                Portfolio snapshot
             </div>
 
             <p className="mt-2 text-[11px] leading-5 sv-muted">
-                Your collection and financial information are protected by your account.
+                Keep an eye on collection value, item performance and recent changes.
             </p>
         </div>
     )}
