@@ -416,3 +416,28 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 .sb-login [class*="text-emerald-400"] {
     color: var(--sv-accent) !important;
 }
+
+
+/* Public-facing pages share the same appearance preferences as the app. */
+:root[data-theme='light'] [class*="bg-[#080d0b]"] {
+    background-color: var(--sv-page) !important;
+}
+:root[data-theme='light'] [class*="bg-[#0b1018]"] {
+    background-color: var(--sv-surface) !important;
+}
+.sb-landing [class*="text-emerald-400"],
+.sb-landing [class*="text-emerald-300"] {
+    color: var(--sv-accent) !important;
+}
+.sb-landing [class*="border-emerald-"] {
+    border-color: color-mix(in srgb, var(--sv-accent) 25%, transparent) !important;
+}
+.sb-landing a[class*="bg-emerald-400"],
+.sb-landing a[class*="bg-violet-500"] {
+    background-color: var(--sv-accent-strong) !important;
+    color: #07120f !important;
+}
+.sb-landing a[class*="bg-emerald-400"]:hover,
+.sb-landing a[class*="bg-violet-500"]:hover {
+    filter: brightness(1.08);
+}
