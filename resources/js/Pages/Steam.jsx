@@ -1,6 +1,7 @@
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { confirmAction } from '@/lib/appSettings';
 import {
     ArrowLeft,
     CheckCircle2,
@@ -227,7 +228,7 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
 
                                     <button
     onClick={() => {
-        if (window.confirm('Disconnect your Steam account? Existing portfolio items will be preserved.')) {
+        if (confirmAction('Disconnect your Steam account? Existing portfolio items will be preserved.')) {
             router.delete('/steam/disconnect');
         }
     }}
