@@ -1408,8 +1408,8 @@ const safeCollectionPage = Math.min(
                                             {item.image_url ? (
                                                 <img
                                                     src={item.image_url}
-                                                    alt={item.market_hash_name || 'Skin'}loading="lazy"
-
+                                                    alt={item.market_hash_name || 'Skin'}
+                                                    loading="lazy"
                                                     decoding="async"
 
                                                     className="h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
@@ -1457,8 +1457,8 @@ const safeCollectionPage = Math.min(
                                             {item.image_url ? (
                                                 <img
                                                     src={item.image_url}
-                                                    alt={item.market_hash_name || 'Skin'}loading="lazy"
-
+                                                    alt={item.market_hash_name || 'Skin'}
+                                                    loading="lazy"
                                                     decoding="async"
 
                                                     className="h-14 w-14 rounded-xl border border-white/10 object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
