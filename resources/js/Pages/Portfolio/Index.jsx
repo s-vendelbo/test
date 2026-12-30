@@ -945,10 +945,10 @@ const safeCollectionPage = Math.min(
                                     {game.toUpperCase()} / Portfolio
                                 </div>
                                 <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sv-text sm:text-4xl">
-                                    Your portfolio, at a glance.
+                                    Your collection, clearly in view.
                                 </h2>
                                 <p className="mt-3 max-w-xl text-sm leading-6 sv-muted">
-                                    See what your collection is worth, what you have invested and how your items are performing. Market estimates stay separate from recorded profit and loss.
+                                    Track market value, invested capital and item performance in one place. Estimated resale value is kept separate from recorded profit and loss.
                                 </p>
                                 <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium">
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{metrics.total_items ?? skins.length} items tracked</span>
@@ -1363,47 +1363,6 @@ const safeCollectionPage = Math.min(
                             )}
                         </Panel>
 
-                        <Panel
-                            title="Latest portfolio snapshot"
-                            subtitle="Most recent recorded portfolio valuation."
-                        >
-                            {latestSnapshot ? (
-                                <div className="space-y-5 rounded-[24px] border border-white/[0.10] bg-gradient-to-br from-[#202238]/90 via-[#171a2c]/80 to-[#111525]/90 p-5 shadow-inner shadow-black/20">
-                                    <div>
-                                        <p className="text-xs text-zinc-500">Portfolio value</p>
-                                        <p className="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">
-                                            {formatMoney(latestSnapshot.portfolio_value)}
-                                        </p>
-                                        <p className="mt-1 text-xs text-zinc-500">
-                                            Snapshot date: {latestSnapshot.date}
-                                        </p>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4">
-                                        <div>
-                                            <p className="text-xs text-zinc-500">Unrealised profit</p>
-                                            <p className={`mt-2 text-lg font-semibold ${
-                                                Number(latestSnapshot.unrealized_profit || 0) >= 0
-                                                    ? 'text-emerald-400'
-                                                    : 'text-rose-400'
-                                            }`}>
-                                                {profitTrackingAvailable && latestSnapshot.unrealized_profit != null ? formatMoney(latestSnapshot.unrealized_profit) : '—'}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-zinc-500">Owned items</p>
-                                            <p className="mt-2 text-lg font-semibold text-white">
-                                                {latestSnapshot.owned_items ?? '—'}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                <EmptyChart>
-                                    Your latest portfolio snapshot will appear here.
-                                </EmptyChart>
-                            )}
-                        </Panel>
                     </div>
 
                     <div className="grid gap-5 xl:grid-cols-2">
