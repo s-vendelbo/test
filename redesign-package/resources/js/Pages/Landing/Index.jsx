@@ -5,426 +5,353 @@ const games = [
     {
         name: 'Counter-Strike 2',
         short: 'CS2',
-        description: 'Explore skins, inspect market prices and keep track of your collection.',
-        color: 'from-amber-500/20 to-orange-500/5',
-        border: 'border-amber-400/20',
-        accent: 'text-amber-300',
+        description: 'Track your loadout, follow skin prices and understand how your collection moves.',
         image: '/images/games/cs2-artwork.png',
+        tone: 'amber',
     },
     {
         name: 'Rust',
         short: 'RUST',
-        description: 'Follow Rust item values and discover what is happening in the market.',
-        color: 'from-orange-500/20 to-red-500/5',
-        border: 'border-orange-400/20',
-        accent: 'text-orange-300',
+        description: 'Keep tabs on Rust items and explore the market around your inventory.',
         image: '/images/games/rust-artwork.png',
+        tone: 'orange',
     },
     {
         name: 'Team Fortress 2',
         short: 'TF2',
-        description: 'Browse item values and follow your TF2 inventory.',
-        color: 'from-red-500/20 to-rose-500/5',
-        border: 'border-red-400/20',
-        accent: 'text-red-300',
+        description: 'Bring your TF2 items into one place and follow their available market values.',
         image: '/images/games/tf2-artwork.png',
+        tone: 'red',
     },
     {
         name: 'Steam Community',
         short: 'STEAM',
-        description: 'Explore Steam Community Market data and your wider inventory.',
-        color: 'from-sky-500/20 to-blue-500/5',
-        border: 'border-sky-400/20',
-        accent: 'text-sky-300',
+        description: 'Explore supported Steam inventory and Community Market information.',
         image: '/images/games/steam-artwork.png',
+        tone: 'blue',
     },
 ];
 
-const features = [
+const pillars = [
     {
         number: '01',
-        title: 'Inventory tracking',
-        description: 'Keep your gaming items organised and get a clearer picture of what your collection contains.',
+        title: 'Know what you own',
+        description: 'Bring supported inventories together and get a clearer view of the items in your collection.',
+        detail: 'Inventory',
     },
     {
         number: '02',
-        title: 'Market insights',
-        description: 'Explore available market prices and follow how item values change over time.',
+        title: 'Understand the market',
+        description: 'Explore available prices, price history and market movement without treating estimates as guarantees.',
+        detail: 'Market data',
     },
     {
         number: '03',
-        title: 'Portfolio overview',
-        description: 'See your collection in one place and understand how its estimated value develops.',
+        title: 'Follow your performance',
+        description: 'Keep track of portfolio value, purchases and sales as your collection changes over time.',
+        detail: 'Portfolio',
+    },
+];
+
+const questions = [
+    {
+        question: 'Which games does SkinBuddy support?',
+        answer: 'SkinBuddy currently brings together supported inventory and market information for Counter-Strike 2, Rust, Team Fortress 2 and the Steam Community Market. Available data varies by game and item.',
+    },
+    {
+        question: 'How do I connect my account?',
+        answer: 'Use the Sign in with Steam button. Authentication is handled by Steam, so SkinBuddy does not ask you for your Steam password.',
+    },
+    {
+        question: 'Are the displayed prices guaranteed selling prices?',
+        answer: 'No. Values are estimates based on available market data. Actual sale proceeds can differ because of fees, liquidity, demand and market conditions.',
+    },
+    {
+        question: 'Can I use SkinBuddy for free?',
+        answer: 'SkinBuddy is currently in Early Access. You can connect your Steam account and explore the features that are available today.',
     },
 ];
 
 export default function Index({ earlyAccess, marketLastUpdated }) {
     const formattedUpdate = marketLastUpdated
-        ? new Intl.DateTimeFormat('en-GB', {
+        ? new Intl.DateTimeFormat(undefined, {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
             hour: '2-digit',
             minute: '2-digit',
-            timeZone: 'Europe/Copenhagen',
         }).format(new Date(marketLastUpdated))
-        : 'Update time unavailable';
+        : null;
 
     return (
         <>
             <Head>
-                <title>SkinBuddy – Gaming Inventory & Skin Market Insights</title>
+                <title>SkinBuddy — Your gaming inventory, in perspective</title>
                 <meta
                     head-key="description"
                     name="description"
-                    content="Track your CS2, Rust and TF2 inventory with SkinBuddy. Explore skin prices, market trends and your gaming portfolio in one place."
+                    content="Bring your CS2, Rust, TF2 and Steam items together. Track your gaming inventory, explore market prices and follow your portfolio with SkinBuddy."
                 />
                 <meta head-key="robots" name="robots" content="index, follow" />
                 <link head-key="canonical" rel="canonical" href="https://skinbuddy.org/" />
                 <meta property="og:type" content="website" />
                 <meta property="og:site_name" content="SkinBuddy" />
-                <meta property="og:title" content="SkinBuddy – Your Gaming Inventory" />
+                <meta property="og:title" content="SkinBuddy — Your gaming inventory, in perspective" />
                 <meta
                     property="og:description"
-                    content="Explore gaming inventories, skin prices and market insights for CS2, Rust, TF2 and Steam."
+                    content="Track your gaming inventory, explore market prices and follow your portfolio across CS2, Rust, TF2 and Steam."
                 />
                 <meta property="og:url" content="https://skinbuddy.org/" />
                 <script type="application/ld+json">
-    {JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "SkinBuddy",
-        "url": "https://skinbuddy.org/",
-        "applicationCategory": "GameApplication",
-        "operatingSystem": "Web",
-        "description": "Track CS2, Rust and TF2 gaming inventories, explore skin prices and follow market trends with SkinBuddy.",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-        }
-    })}
-</script>
+                    {JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'SoftwareApplication',
+                        name: 'SkinBuddy',
+                        url: 'https://skinbuddy.org/',
+                        applicationCategory: 'GameApplication',
+                        operatingSystem: 'Web',
+                        description: 'Gaming inventory tracking and market insights for CS2, Rust, TF2 and supported Steam items.',
+                        offers: {
+                            '@type': 'Offer',
+                            price: '0',
+                            priceCurrency: 'USD',
+                        },
+                    })}
+                </script>
             </Head>
 
-            <div className="sb-landing min-h-screen overflow-hidden bg-[#080d0b] text-white">
-                <header className="border-b border-white/[0.07]">
-                    <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-                        <a href="/" className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-300/25 bg-gradient-to-br from-violet-400 via-purple-500 to-indigo-700 text-xl font-black text-white shadow-lg shadow-purple-950/40">
-    S
-</div>
-                            <div>
-                                <div className="text-lg font-bold tracking-tight">SkinBuddy</div>
-                                <div className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">Your gaming inventory</div>
-                            </div>
+            <div className="sb-landing min-h-screen">
+                <header className="sb-landing-header">
+                    <div className="sb-landing-shell flex min-h-[76px] items-center justify-between gap-5">
+                        <a href="/" className="sb-brand" aria-label="SkinBuddy home">
+                            <span className="sb-brand-mark">S</span>
+                            <span className="min-w-0">
+                                <span className="block text-lg font-semibold tracking-tight">SkinBuddy</span>
+                                <span className="block text-[10px] uppercase tracking-[0.2em] sb-landing-muted">Inventory · Market · Insight</span>
+                            </span>
                         </a>
 
-                        <nav className="flex items-center gap-3">
-                            <a href="/login" className="px-3 py-2 text-sm font-medium text-zinc-300 transition hover:text-white">
-                                Log in
+                        <nav className="flex items-center gap-3" aria-label="Main navigation">
+                            <a href="#games" className="hidden px-3 py-2 text-sm font-medium sb-landing-muted transition hover:text-[var(--sv-text)] sm:inline-flex">
+                                Supported games
                             </a>
-                            <a href="/auth/steam/redirect" className="rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-bold text-[#06110c] transition hover:bg-emerald-300">
-                                Sign in with Steam
+                            <a href="#how-it-works" className="hidden px-3 py-2 text-sm font-medium sb-landing-muted transition hover:text-[var(--sv-text)] md:inline-flex">
+                                What you can do
+                            </a>
+                            <a href="/auth/steam/redirect" className="sb-landing-button">
+                                <SteamMark />
+                                <span>Sign in with Steam</span>
                             </a>
                         </nav>
                     </div>
                 </header>
 
                 {earlyAccess?.enabled && (
-                    <div className="border-b border-emerald-400/10 bg-emerald-400/[0.045]">
-                        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs leading-relaxed text-emerald-100/80">
-                                <span className="mr-2 font-bold uppercase tracking-wider text-emerald-300">Early Access</span>
+                    <div className="sb-landing-notice">
+                        <div className="sb-landing-shell flex flex-col gap-2 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+                            <p className="leading-5">
+                                <span className="mr-2 font-semibold uppercase tracking-[0.14em] sb-landing-accent">Early Access</span>
                                 {earlyAccess.message}
                             </p>
-                            <p className="shrink-0 text-[11px] text-zinc-400">
-                                Latest market data: {formattedUpdate} · Copenhagen time
-                            </p>
+                            {formattedUpdate && (
+                                <p className="shrink-0 sb-landing-muted">
+                                    Market data updated {formattedUpdate}
+                                </p>
+                            )}
                         </div>
                     </div>
                 )}
 
                 <main>
-                    <section className="relative">
-                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.13),transparent_60%)]" />
-                        <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-24 sm:pb-32 sm:pt-32">
-                            <div className="max-w-3xl">
-                                <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1.5 text-xs font-semibold text-emerald-300">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                                    Built for the gaming community
-                                </div>
-
-                                <h1 className="text-5xl font-black leading-[1.05] tracking-tight sm:text-7xl">
-                                    Your inventory.
-                                    <br />
-                                    <span className="bg-gradient-to-r from-emerald-300 to-teal-500 bg-clip-text text-transparent">
-                                        Your market.
-                                    </span>
-                                    <br />
-                                    One place.
-                                </h1>
-
-                                <p className="mt-7 max-w-2xl text-base leading-8 text-zinc-400 sm:text-lg">
-                                    Keep an eye on your gaming collection, explore skin prices and follow market movements.
-                                    SkinBuddy brings your CS2, Rust, TF2 and Steam items together.
+                    <section className="sb-landing-hero">
+                        <div className="sb-landing-shell sb-landing-hero-grid">
+                            <div className="relative z-10 max-w-2xl">
+                                <p className="sb-landing-kicker">
+                                    <span className="sb-landing-kicker-dot" />
+                                    A clearer view of your digital collection
                                 </p>
 
-                                <div className="mt-9 flex flex-wrap gap-3">
-    <a href="/auth/steam/redirect" className="rounded-xl bg-violet-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:bg-violet-400">
-        Sign in with Steam →
-    </a>
-</div>
+                                <h1 className="sb-landing-title">
+                                    Your skins have a story.
+                                    <span>See the whole picture.</span>
+                                </h1>
+
+                                <p className="sb-landing-lead">
+                                    Your gaming inventory, market prices and portfolio activity — brought together in one place.
+                                    Less guesswork. A better view of what you own.
+                                </p>
+
+                                <div className="mt-8 flex flex-wrap items-center gap-3">
+                                    <a href="/auth/steam/redirect" className="sb-landing-button sb-landing-button-large">
+                                        <SteamMark />
+                                        Sign in with Steam
+                                        <span aria-hidden="true">↗</span>
+                                    </a>
+                                    <a href="#how-it-works" className="sb-landing-secondary-link">
+                                        Explore SkinBuddy <span aria-hidden="true">↓</span>
+                                    </a>
+                                </div>
+
+                                <div className="sb-landing-trustline">
+                                    <span>Steam authentication</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>Market estimates, clearly labelled</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span>Early Access</span>
+                                </div>
                             </div>
 
-                            
-<div className="mt-20 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-    {games.map((game) => (
-        <article
-            key={game.short}
-            className={`group relative min-h-[280px] overflow-hidden rounded-2xl border ${game.border} bg-gradient-to-br ${game.color} transition duration-300 hover:-translate-y-2 hover:shadow-2xl`}
-        >
-            <img
-                src={game.image}
-                alt={`${game.name} artwork`}
-                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                loading="lazy"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08080f] via-[#08080f]/65 to-black/10" />
-
-            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-40" />
-
-            <div className="relative flex min-h-[280px] flex-col justify-end p-5">
-                <span className={`mb-2 text-[10px] font-black tracking-[0.2em] ${game.accent}`}>
-                    {game.short}
-                </span>
-
-                <h2 className="text-xl font-black text-white">
-                    {game.name}
-                </h2>
-
-                <p className="mt-2 text-sm leading-6 text-zinc-300">
-                    {game.description}
-                </p>
-
-                <div className={`mt-4 h-1 w-10 rounded-full ${game.accent.replace('text-', 'bg-')}`} />
-            </div>
-        </article>
-    ))}
-</div>
-
+                            <div className="sb-landing-art" aria-label="Supported gaming collections">
+                                <div className="sb-landing-art-glow" />
+                                <div className="sb-landing-art-label">
+                                    <span className="sb-landing-art-dot" />
+                                    YOUR COLLECTION, IN FOCUS
+                                </div>
+                                <div className="sb-landing-art-stack">
+                                    <div className="sb-landing-art-card sb-landing-art-card-back">
+                                        <img src="/images/games/rust-artwork.png" alt="" loading="lazy" decoding="async" />
+                                    </div>
+                                    <div className="sb-landing-art-card sb-landing-art-card-mid">
+                                        <img src="/images/games/tf2-artwork.png" alt="" loading="lazy" decoding="async" />
+                                    </div>
+                                    <div className="sb-landing-art-card sb-landing-art-card-front">
+                                        <img src="/images/games/cs2-artwork.png" alt="" loading="eager" fetchPriority="high" decoding="async" />
+                                        <div className="sb-landing-art-caption">
+                                            <span>COUNTER-STRIKE 2</span>
+                                            <strong>Inventory meets insight.</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="sb-landing-art-footnote">CS2 · RUST · TF2 · STEAM</div>
+                            </div>
                         </div>
                     </section>
 
-                    <section className="border-y border-white/[0.06] bg-white/[0.015]">
-                        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-24">
-                            <div className="max-w-2xl">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Made to keep things clear</p>
-                                <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-                                    More than a list of items.
-                                </h2>
-                                <p className="mt-4 leading-7 text-zinc-400">
-                                    Whether you collect, trade or simply like keeping track of your items,
-                                    SkinBuddy gives you useful information without getting in the way.
-                                </p>
+                    <section id="how-it-works" className="sb-landing-section">
+                        <div className="sb-landing-shell">
+                            <div className="sb-landing-section-heading">
+                                <p className="sb-landing-eyebrow">Built around your collection</p>
+                                <h2>More context. Better decisions.</h2>
+                                <p>SkinBuddy connects the pieces that usually live in separate places, so you can spend less time piecing together information.</p>
                             </div>
 
-                            <div className="mt-12 grid gap-8 md:grid-cols-3">
-                                {features.map((feature) => (
-                                    <article key={feature.number} className="border-t border-emerald-400/20 pt-5">
-                                        <span className="text-xs font-bold tracking-widest text-emerald-400">{feature.number}</span>
-                                        <h3 className="mt-5 text-xl font-bold">{feature.title}</h3>
-                                        <p className="mt-3 text-sm leading-7 text-zinc-400">{feature.description}</p>
+                            <div className="sb-landing-pillars">
+                                {pillars.map((pillar) => (
+                                    <article className="sb-landing-pillar" key={pillar.number}>
+                                        <div className="flex items-center justify-between gap-4">
+                                            <span className="sb-landing-number">{pillar.number}</span>
+                                            <span className="sb-landing-pill">{pillar.detail}</span>
+                                        </div>
+                                        <h3>{pillar.title}</h3>
+                                        <p>{pillar.description}</p>
                                     </article>
                                 ))}
                             </div>
                         </div>
                     </section>
-<section className="border-t border-white/[0.06] bg-[#0b1018]">
-    <div className="mx-auto max-w-7xl px-6 py-20 sm:py-24">
-        <div className="max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-400">
-                Explore the markets
-            </p>
 
-            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-                One place for your gaming inventory and market insights
-            </h2>
+                    <section id="games" className="sb-landing-games-section">
+                        <div className="sb-landing-shell">
+                            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+                                <div className="sb-landing-section-heading mb-0">
+                                    <p className="sb-landing-eyebrow">One home for your items</p>
+                                    <h2>Your games. One overview.</h2>
+                                    <p>Explore the supported ecosystems and the inventory and market information available for each.</p>
+                                </div>
+                                <a href="/auth/steam/redirect" className="sb-landing-text-link">
+                                    Connect with Steam <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
 
-            <p className="mt-5 leading-8 text-zinc-400">
-                SkinBuddy brings gaming inventory tracking and market information
-                together. Whether you collect skins, trade items or simply want
-                to understand what your collection contains, you can explore
-                supported games from one place.
-            </p>
-        </div>
+                            <div className="sb-landing-game-grid">
+                                {games.map((game) => (
+                                    <article className={`sb-landing-game-card sb-game-${game.tone}`} key={game.short}>
+                                        <img
+                                            src={game.image}
+                                            alt={`${game.name} artwork`}
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                        <div className="sb-landing-game-overlay" />
+                                        <div className="sb-landing-game-copy">
+                                            <span>{game.short}</span>
+                                            <h3>{game.name}</h3>
+                                            <p>{game.description}</p>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-2">
-            <article>
-                <h3 className="text-xl font-bold text-white">
-                    CS2 skin inventory and price tracking
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    Explore Counter-Strike 2 skins, follow available market prices
-                    and review the estimated value of your inventory. SkinBuddy
-                    helps you keep track of your collection and see how item
-                    prices change over time.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-xl font-bold text-white">
-                    Rust item values and market trends
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    Keep an overview of your Rust items and explore market values.
-                    Follow price movements and get a clearer picture of the items
-                    in your collection.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-xl font-bold text-white">
-                    Team Fortress 2 item collection
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    Browse your TF2 items and follow their estimated market values.
-                    Keep your collection organised and explore the information
-                    available for supported items.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-xl font-bold text-white">
-                    Steam inventory overview
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    Bring your supported Steam inventory information into one
-                    convenient overview. SkinBuddy uses Steam sign-in to connect
-                    your account and help organise your gaming items.
-                </p>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section className="border-t border-white/[0.06] bg-[#0b1018]">
-    <div className="mx-auto max-w-7xl px-6 py-20 sm:py-24">
-        <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-400">
-                Frequently asked questions
-            </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-                Questions about SkinBuddy
-            </h2>
-            <p className="mt-4 leading-7 text-zinc-400">
-                A few things worth knowing before connecting your Steam account.
-            </p>
-        </div>
-
-        <div className="mt-10 grid gap-8 md:grid-cols-2">
-            <article>
-                <h3 className="text-lg font-bold text-white">
-                    What is SkinBuddy?
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    SkinBuddy is a gaming inventory and market insights platform
-                    for players who want a clearer overview of their CS2, Rust,
-                    TF2 and supported Steam items.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-lg font-bold text-white">
-                    Can I track my CS2 inventory?
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    Yes. SkinBuddy can connect to your Steam account and display
-                    supported CS2 inventory items, including available item
-                    details and estimated market values.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-lg font-bold text-white">
-                    Does SkinBuddy support Rust and TF2?
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    SkinBuddy includes support for Rust and Team Fortress 2
-                    inventory and market information. Data coverage can vary
-                    between games and items while the platform is in Early Access.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-lg font-bold text-white">
-                    How does Steam sign-in work?
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    You sign in through Steam's authentication service.
-                    SkinBuddy uses your Steam account to identify your profile
-                    and access supported public inventory information.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-lg font-bold text-white">
-                    Are market values guaranteed selling prices?
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    No. Displayed values are estimates based on available market
-                    data. Actual selling prices can differ due to demand,
-                    fees, liquidity and market conditions.
-                </p>
-            </article>
-
-            <article>
-                <h3 className="text-lg font-bold text-white">
-                    Is SkinBuddy finished?
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">
-                    SkinBuddy is currently in Early Access. We're continuing
-                    to collect market data, improve coverage and refine the
-                    platform.
-                </p>
-            </article>
-        </div>
-    </div>
-</section>
-
-                    <section className="mx-auto max-w-7xl px-6 py-20 sm:py-24">
-                        <div className="rounded-3xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.10] to-transparent p-8 sm:p-12">
-                            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Sign in with Steam</p>
-                            <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
-                                Your collection deserves a better overview.
-                            </h2>
-                            <p className="mt-4 max-w-xl leading-7 text-zinc-400">
-                                Join SkinBuddy and start exploring your gaming inventory and market data.
-                                The platform is in Early Access, and we're continuing to improve it.
+                    <section className="sb-landing-data-note">
+                        <div className="sb-landing-shell sb-landing-data-note-inner">
+                            <div>
+                                <p className="sb-landing-eyebrow">Clarity over hype</p>
+                                <h2>Know what the numbers mean.</h2>
+                            </div>
+                            <p>
+                                Market values are estimates based on available data, not guaranteed sale prices.
+                                Fees, demand and liquidity all matter. SkinBuddy keeps that distinction clear so
+                                you can use the information with the right context.
                             </p>
-                            <a href="/auth/steam/redirect" className="mt-8 inline-flex rounded-xl bg-emerald-400 px-6 py-3.5 text-sm font-bold text-[#06110c] transition hover:bg-emerald-300">
-                                Connect your Steam account <span className="ml-2" aria-hidden="true">→</span>
-                            </a>
+                        </div>
+                    </section>
+
+                    <section className="sb-landing-faq">
+                        <div className="sb-landing-shell">
+                            <div className="sb-landing-section-heading">
+                                <p className="sb-landing-eyebrow">A few useful details</p>
+                                <h2>Before you connect.</h2>
+                            </div>
+                            <div className="sb-landing-faq-grid">
+                                {questions.map((item) => (
+                                    <article key={item.question} className="sb-landing-faq-item">
+                                        <h3>{item.question}</h3>
+                                        <p>{item.answer}</p>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="sb-landing-final">
+                        <div className="sb-landing-shell">
+                            <div className="sb-landing-final-panel">
+                                <div>
+                                    <p className="sb-landing-eyebrow">Start with your Steam account</p>
+                                    <h2>Bring your collection into focus.</h2>
+                                    <p>Connect once and explore the inventory and market tools available in SkinBuddy.</p>
+                                </div>
+                                <a href="/auth/steam/redirect" className="sb-landing-button sb-landing-button-large">
+                                    <SteamMark />
+                                    Sign in with Steam
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
                         </div>
                     </section>
                 </main>
 
-                <footer className="border-t border-white/[0.07]">
-                    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-                        <p>© {new Date().getFullYear()} SkinBuddy. Built for the gaming community.</p>
-        <div className="flex items-center gap-4">
-    <Link href="/privacy" className="transition hover:text-white">
-        Privacy Policy
-    </Link>
-    <Link href="/terms" className="transition hover:text-white">
-        Terms of Service
-    </Link>
-    <span>CS2 · Rust · TF2 · Steam</span>
-</div>
+                <footer className="sb-landing-footer">
+                    <div className="sb-landing-shell flex flex-col gap-4 py-7 text-xs sm:flex-row sm:items-center sm:justify-between">
+                        <p>© {new Date().getFullYear()} SkinBuddy. Built for people who care about their collections.</p>
+                        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <Link href="/privacy">Privacy</Link>
+                            <Link href="/terms">Terms</Link>
+                            <span>CS2 · Rust · TF2 · Steam</span>
+                        </div>
                     </div>
                 </footer>
             </div>
         </>
+    );
+}
+
+function SteamMark() {
+    return (
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor">
+            <path d="M12.1 0C5.7 0 .5 5 .1 11.3l6.4 2.7a3.7 3.7 0 0 1 2.1-.6l2.9-4.2v-.1a5 5 0 1 1 5 5h-.2l-4.2 3a3.8 3.8 0 0 1-7.5.7L0 15.9C1.8 20.6 6.4 24 11.8 24 18.5 24 24 18.6 24 12S18.7 0 12.1 0ZM8.5 18.2l-1.5-.6a2.8 2.8 0 0 0 5.3-.6c0-.1 0-.3-.1-.4l3.1-2.2h.1a4 4 0 1 0-4-4v.1l-2.1 3.1c-.2 0-.4-.1-.6-.1-.5 0-1 .1-1.4.4l1.5.6a2.1 2.1 0 0 1-.3 4.1Z" />
+        </svg>
     );
 }
