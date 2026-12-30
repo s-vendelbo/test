@@ -1797,7 +1797,7 @@ const safeCollectionPage = Math.min(
                                 <div className="sb-portfolio-table-wrap">
                                     <table className="sb-portfolio-table">
                                         <thead><tr>
-                                            <th>Holding</th><th>Qty.</th><th>Market value</th><th>Cost basis</th><th>Profit / loss</th><th>ROI</th><th></th>
+                                            <th>Holding</th><th>Qty.</th><th>Estimated value</th><th>Cost basis</th><th>Profit / loss</th><th>ROI</th><th></th>
                                         </tr></thead>
                                         <tbody>
                                             {visibleGroupedSkins.map((skin) => {
@@ -1808,7 +1808,7 @@ const safeCollectionPage = Math.min(
                                                         <td>
                                                             <div className="flex min-w-0 items-center gap-3">
                                                                 {skin.image_url ? <img src={skin.image_url} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-lg bg-[var(--sv-surface-secondary)] object-contain p-1" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--sv-surface-secondary)]"><Package size={17} /></span>}
-                                                                <div className="min-w-0"><p className="max-w-[260px] truncate font-semibold sv-text">{skin.market_hash_name}</p><p className="mt-1 text-[11px] sv-muted">{skin.weapon || skin.weapon_name || skin.category || 'Item'}{skin.exterior ? ' · ' + exteriorLabel(skin.exterior) : ''}{skin.is_stattrak ? ' · StatTrak' : ''}{skin.is_souvenir ? ' · Souvenir' : ''}</p></div>
+                                                                <div className="min-w-0"><p className="max-w-[260px] truncate font-semibold sv-text">{skin.market_hash_name}</p><p className="mt-1 text-[11px] sv-muted">{skin.weapon || skin.weapon_name || skin.category || 'Item'}{skin.exterior ? ' · ' + exteriorLabel(skin.exterior) : ''}{skin.is_stattrak ? ' · StatTrak' : ''}{skin.is_souvenir ? ' · Souvenir' : ''}{' · Priced ' + skin.pricedCount + '/' + skin.quantity}</p></div>
                                                             </div>
                                                         </td>
                                                         <td className="tabular-nums">{skin.quantity}</td>
