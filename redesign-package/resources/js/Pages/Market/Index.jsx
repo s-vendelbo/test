@@ -701,21 +701,23 @@ predictionHistory = [],
                                     Explore {game === 'steam' ? 'Steam Community items' : game === 'cs2' ? 'CS2 skins' : game === 'rust' ? 'Rust items' : 'TF2 items'}, market prices and historical performance. Forecasts are shown separately from observed market data.
                                 </p>
                             </div>
-                            <Link
-                                href={`/${game}/watchlist`}
-                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-3 text-sm font-medium sv-text transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)]"
-                            >
-                                <Bookmark size={16} />
-                                My Watchlist
-                                <span className="rounded-md bg-[var(--sv-accent-soft)] px-1.5 py-0.5 text-xs sv-accent">{savedIds.length}</span>
-                            </Link>
+                            {game !== 'steam' && (
+                                <Link
+                                    href={`/${game}/watchlist`}
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-3 text-sm font-medium sv-text transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)]"
+                                >
+                                    <Bookmark size={16} />
+                                    My Watchlist
+                                    <span className="rounded-md bg-[var(--sv-accent-soft)] px-1.5 py-0.5 text-xs sv-accent">{savedIds.length}</span>
+                                </Link>
+                            )}
                         </div>
                         <div className="h-px bg-gradient-to-r from-[var(--sv-accent)]/50 via-[var(--sv-border)] to-transparent" />
                     </header>
 
                     <section className="sb-market-summary mb-8" aria-label="Market catalogue summary">
                         <div className="sb-market-summary-lead"><div><p className="sb-market-kicker">Market snapshot</p><h2>Know the market before you buy.</h2><p>Browse the priced catalogue, check recorded movement and save items worth following.</p></div><div className="sb-market-summary-note"><span className="sb-market-live-dot" /><span>Market data workspace</span></div></div>
-                        <div className="sb-market-stat-grid">
+                        <div className={`sb-market-stat-grid ${game === 'steam' ? 'sb-market-stat-grid-three' : ''}`}>
                             <div className="sb-market-stat"><span>Catalogue</span><strong>{Number(catalogueStats.total || 0).toLocaleString('en-US')}</strong><small>Items in this game catalogue</small></div>
                             <div className="sb-market-stat"><span>Currently priced</span><strong>{Number(catalogueStats.priced || 0).toLocaleString('en-US')}</strong><small>Items with a current market price</small></div>
                             <div className="sb-market-stat"><span>Tracked today</span><strong>{Number(catalogueStats.history || 0).toLocaleString('en-US')}</strong><small>Items with a price snapshot today</small></div>
