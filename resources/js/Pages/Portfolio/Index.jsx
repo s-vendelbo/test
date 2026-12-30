@@ -1206,6 +1206,8 @@ const safeCollectionPage = Math.min(
                                     <img
                                         src={selectedActivity.image_url}
                                         alt={selectedActivity.market_hash_name || 'Skin'}
+                                        loading="lazy"
+                                        decoding="async"
                                         className="h-16 w-16 rounded-lg object-cover"
                                     />
                                 )}
@@ -1264,6 +1266,8 @@ const safeCollectionPage = Math.min(
                                                 <img
                                                     src={item.image_url}
                                                     alt={item.market_hash_name || 'Skin'}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
                                                 />
                                             )}
@@ -1867,6 +1871,8 @@ const safeCollectionPage = Math.min(
                                                         src={skin.image_url}
                                                         style={rarityStyle.glow}
                                                         alt={skin.market_hash_name}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="h-28 w-28 shrink-0 rounded-2xl border border-white/[0.12] bg-[radial-gradient(circle_at_50%_35%,rgba(139,92,246,0.16),rgba(255,255,255,0.025)_68%)] object-contain p-2 drop-shadow-2xl transition duration-500 group-hover:scale-110 sm:h-32 sm:w-32"
                                                     />
                                                 ) : (
