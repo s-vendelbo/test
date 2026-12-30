@@ -1614,8 +1614,8 @@ const safeCollectionPage = Math.min(
 
                     <div id="portfolio-holdings">
                     <Panel
-                        title="Your holdings"
-                        subtitle={`Only items with DKK market prices are included in portfolio valuation. Values displayed in ${currency}.`}
+                        title="Holdings"
+                        subtitle={`Your grouped inventory with estimated market value, recorded cost basis and item-level return. Unpriced or incomplete records stay clearly marked. Values displayed in ${currency}.`}
                     >
                         <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="relative sm:col-span-2">
@@ -1646,6 +1646,9 @@ const safeCollectionPage = Math.min(
                                 <option value="acquired-new">Recently acquired</option>
                             </select>
 
+                            <details className="sb-portfolio-filter-details sm:col-span-2 lg:col-span-4">
+                                <summary>More filters <span>Exterior, weapon, rarity and item attributes</span></summary>
+                                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                             <select
                                 value={exterior}
                                 onChange={event => setExterior(event.target.value)}
@@ -1709,6 +1712,8 @@ const safeCollectionPage = Math.min(
                                 <option value="loss">At a loss</option>
                                 <option value="unknown">Unknown P/L</option>
                             </select>
+                                </div>
+                            </details>
                         </div>
 
                         {game === 'rust' && (
@@ -1741,24 +1746,13 @@ const safeCollectionPage = Math.min(
                             </div>
                         )}
 
-                        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-300/[0.12] bg-gradient-to-r from-violet-400/[0.075] via-white/[0.025] to-cyan-300/[0.045] px-5 py-4 shadow-inner shadow-black/10">
-                            <p className="text-xs text-zinc-500">
-                                Showing {visibleGroupedSkins.length} of {groupedSkins.length} grouped variants
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                                Page {collectionPage} of {totalCollectionPages}
-                            </p>
-                        </div>
-
-                        {visibleGroupedSkins.length > 0 && (
-                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                                <p className="text-xs sv-muted">Showing {visibleGroupedSkins.length} of {groupedSkins.length} holdings</p>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-xs sv-muted">Showing {visibleGroupedSkins.length} of {groupedSkins.length} holdings <span className="mx-1">·</span> Page {safeCollectionPage} of {totalCollectionPages}</p>
                                 <div className="inline-flex rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-1">
                                     <button type="button" onClick={() => setHoldingsView('table')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${holdingsView === 'table' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted'}`}>Table</button>
                                     <button type="button" onClick={() => setHoldingsView('cards')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${holdingsView === 'cards' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted'}`}>Detailed cards</button>
                                 </div>
-                            </div>
-                        )}
+                        </div>
 
                         {visibleGroupedSkins.length > 0 ? (
                             holdingsView === 'table' ? (
