@@ -252,7 +252,7 @@ export default function Dashboard({
                                 </div>
                             )}
                         </div>
-                        <Link href={isSteam ? '/steam-community/portfolio' : `/${game}/market/intelligence`} className="sb-dashboard-primary-action">
+                        <Link href={isSteam ? '/steam-community/portfolio' : `/${game}/market-intelligence`} className="sb-dashboard-primary-action">
                             {isSteam ? 'Open portfolio' : 'Explore market insights'}<ArrowRight size={15} />
                         </Link>
                     </div>
@@ -299,7 +299,7 @@ export default function Dashboard({
                             <SectionHeading eyebrow="Market pulse" title="A quick read on current activity" description="Counts below describe the items returned in this market snapshot, not the entire market." icon={Activity} />
                             <div className="grid gap-3 sm:grid-cols-3">
                                 <Metric label="Items with listing data" value={number(mostListed.length)} detail="Highest-supply items in this snapshot" icon={Package} href={marketPath} />
-                                <Metric label="Price movers" value={number(gainers.length + losers.length)} detail={`${number(gainers.length)} rising · ${number(losers.length)} falling`} icon={TrendingUp} tone="positive" href={`/${game}/analytics`} />
+                                <Metric label="Price movers" value={number(gainers.length + losers.length)} detail={`${number(gainers.length)} rising · ${number(losers.length)} falling`} icon={TrendingUp} href={`/${game}/market-intelligence`} />
                                 <Metric label="Active forecasts" value={number(forecasts.length)} detail="Pending model predictions with positive expected net profit" icon={BrainCircuit} href={`/${game}/analytics`} />
                             </div>
                         </section>
@@ -335,7 +335,7 @@ export default function Dashboard({
 
                         {collections.length > 0 && (
                             <section>
-                                <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href="/collections" action="All collections" icon={Layers3} />
+                                <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href={`/${game}/collections`} action="All collections" icon={Layers3} />
                                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                                     {collections.slice(0, 5).map((collection) => (
                                         <Link key={collection.id} href={`/${game}/collections/${collection.slug}`} className="sb-dashboard-collection">
