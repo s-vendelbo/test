@@ -18,6 +18,8 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - Kept the existing account-backed hide-untradable preference and clarified its supported scope.
 - Refined the dashboard, portfolio, market explorer, watchlist, collections, alerts, library and Steam Community page presentation.
 - Rebuilt Market Intelligence and the Steam Community Leaderboard using the shared workspace components.
+- Refined portfolio history and profit/loss charts with theme-aware axes, lighter grid lines, clearer hover focus and correct positive/negative bar colours.
+- Normalised legacy portfolio surfaces and accent colours so the selected global theme carries through the full page.
 - Added reusable theme-aware page surfaces, typography, actions and data-state colours.
 - Replaced generic sidebar security copy with a useful note about estimated market prices and actual sale-price differences.
 - Unified the shared theme tokens, legacy page accents and app shell so the selected appearance and accent carry through navigation, panels, controls and charts.
