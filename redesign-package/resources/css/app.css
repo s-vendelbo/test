@@ -29,7 +29,7 @@
     --sv-warning: #fbbf24;
     --sv-accent: #34d399;
     --sv-accent-strong: #10b981;
-    --sv-accent-soft: rgba(52, 211, 153, 0.10);
+    --sv-accent-soft: color-mix(in srgb, var(--sv-accent) 10%, transparent);
     --sv-chart-2: #60a5fa;
     --sv-chart-3: #a78bfa;
     --sv-chart-4: #fbbf24;
@@ -55,7 +55,7 @@
     --sv-positive: #059669;
     --sv-negative: #dc2626;
     --sv-warning: #d97706;
-    --sv-accent-soft: rgba(16, 185, 129, 0.09);
+    --sv-accent-soft: color-mix(in srgb, var(--sv-accent) 9%, transparent);
 }
 
 :root[data-accent='emerald'] { --sv-accent: #34d399; --sv-accent-strong: #10b981; }
