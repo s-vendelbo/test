@@ -14,6 +14,7 @@ import {
     X,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
+import { confirmAction } from '@/lib/appSettings';
 
 const formatPrice = (price, currency = 'DKK') => {
     if (price === null || price === undefined || price === '') {
@@ -111,7 +112,7 @@ export default function WatchlistIndex({
     }).length;
 
     const removeItem = (marketItemId) => {
-        if (!window.confirm('Remove this skin from your watchlist?')) {
+        if (!confirmAction('Remove this skin from your watchlist?')) {
             return;
         }
 
