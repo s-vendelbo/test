@@ -33,7 +33,7 @@ No database migration or backend route replacement is included. The Steam authen
 - Replaced the old generic AI pick cards with clearly labelled model forecasts, including explicit handling for missing profit, ROI and confidence values. Added market-data caveats so estimated values and forecasts are not presented as guaranteed selling outcomes.
 - Applied the global theme tokens to the Dashboard and added responsive item, allocation and market-signal layouts without changing controller queries or routes.
 
-## Existing workspace features retained
+- Reworked Market Explorer into a discovery workspace with a clearer catalogue snapshot, a dedicated search/filter/sort bar for game markets, theme-aware result rows and responsive layouts. The existing Steam Community search flow, watchlist actions, market movement panels, forecasts and prediction tracking remain in place.\n- Corrected the catalogue row layout so price movement is shown once rather than duplicated, keeping the columns aligned with their headings.\n\n## Existing workspace features retained
 
 The earlier redesign work remains included: shared theme and accent preferences, currency and decimal formatting, compact layout, reduced motion, portfolio sorting, confirmation preferences, account-backed untradable filtering, the refreshed dashboard and portfolio, market intelligence, leaderboard, community, Steam Community pages, watchlist, transactions, alerts and library.
 
