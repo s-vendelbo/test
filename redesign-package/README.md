@@ -18,6 +18,7 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - Kept the existing account-backed hide-untradable preference and clarified its supported scope.
 - Refined the dashboard, portfolio, market explorer, watchlist, collections, alerts, library and Steam Community page presentation.
 - Finished the shared theme pass across Steam Community analytics and market, public community listings and profiles, and the Steam sign-in screen. Community profiles now use the same navigation shell as the rest of the app.
+- Applied the selected appearance to the public landing and legal pages too, while keeping game-specific identity colours distinct from the workspace accent.
 - Rebuilt Market Intelligence and the Steam Community Leaderboard using the shared workspace components.
 - Refined portfolio history and profit/loss charts with theme-aware axes, lighter grid lines, clearer hover focus and correct positive/negative bar colours.
 - Simplified the portfolio overview by removing a repeated snapshot panel; allocation now has room to breathe while the performance and inventory tools remain available.
@@ -52,6 +53,9 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - `resources/js/Pages/Dashboard.jsx`
 - `resources/js/Pages/Library/Category.jsx`
 - `resources/js/Pages/Library/Index.jsx`
+- `resources/js/Pages/Landing/Index.jsx`
+- `resources/js/Pages/Legal/Privacy.jsx`
+- `resources/js/Pages/Legal/Terms.jsx`
 - `resources/js/Pages/Market/Index.jsx`
 - `resources/js/Pages/Market/Intelligence.jsx`
 - `resources/js/Pages/Portfolio/Index.jsx`
