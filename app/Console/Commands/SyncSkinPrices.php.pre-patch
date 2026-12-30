@@ -1,0 +1,230 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\PriceHistory;
+use App\Models\Skin;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use Throwable;
+
+class SyncSkinPrices extends Command
+{
+    protected $signature = 'prices:sync';
+
+    protected $description = 'Synchronize CS2 skin prices from Skinport';
+
+    public function handle(): int
+    {
+        $this->info('Downloading CS2 prices from Skinport...');
+
+        try {
+            $response = Http::timeout(90)
+                ->withHeaders([
+                    'Accept' => 'application/json',
+                    'Accept-Encoding' => 'br',
+                ])
+                ->get('https://api.skinport.com/v1/items', [
+                    'app_id' => 730,
+                    'currency' => 'DKK',
+                    'tradable' => 0,
+                ]);
+
+            if (!$response->successful()) {
+                throw new RuntimeException(
+                    'Skinport returned HTTP ' . $response->status()
+                );
+            }
+
+            $items = $response->json();
+
+            if (!is_array($items) || empty($items)) {
+                throw new RuntimeException(
+                    'Skinport returned an invalid or empty response. Existing prices were left untouched.'
+                );
+            }
+
+            /*
+             * Build a market price lookup.
+             */
+            $priceMap = [];
+
+            foreach ($items as $item) {
+                $name = $item['market_hash_name'] ?? null;
+                $price = $item['min_price'] ?? null;
+
+                // Avoid ambiguous phase/variant prices.
+                if (!empty($item['version'])) {
+                    continue;
+                }
+
+                if (
+                    !$name ||
+                    !is_numeric($price) ||
+                    (float) $price <= 0
+                ) {
+                    continue;
+                }
+
+                $priceMap[$name] = (float) $price;
+            }
+
+            if (empty($priceMap)) {
+                throw new RuntimeException(
+                    'Skinport did not provide any valid prices. Existing prices were left untouched.'
+                );
+            }
+
+            $updated = 0;
+            $unavailable = 0;
+            $now = now();
+
+            /*
+             * Process owned skins in batches.
+             *
+             * One batch transaction replaces the previous
+             * individual transaction for every skin.
+             */
+            Skin::query()
+                ->where('status', 'owned')
+                ->whereNotNull('market_hash_name')
+                ->select([
+                    'id',
+                    'user_id',
+                    'market_hash_name',
+                ])
+                ->chunkById(200, function ($skins) use (
+                    $priceMap,
+                    $now,
+                    &$updated,
+                    &$unavailable
+                ) {
+                    $priceRows = [];
+
+                    foreach ($skins as $skin) {
+                        $price = $priceMap[$skin->market_hash_name] ?? null;
+
+                        if ($price === null) {
+                            $unavailable++;
+                            continue;
+                        }
+
+                        $priceRows[] = [
+                            'id' => $skin->id,
+                            'user_id' => $skin->user_id,
+                            'price' => $price,
+                        ];
+                    }
+
+                    if (empty($priceRows)) {
+                        return;
+                    }
+
+                    DB::transaction(function () use (
+                        $priceRows,
+                        $now,
+                        &$updated
+                    ) {
+                        /*
+                         * Update different skin prices in one
+                         * parameterized CASE statement.
+                         */
+                        $caseParts = [];
+                        $bindings = [];
+                        $ids = [];
+
+                        foreach ($priceRows as $row) {
+                            $caseParts[] = 'WHEN ? THEN ?';
+
+                            $bindings[] = $row['id'];
+                            $bindings[] = $row['price'];
+
+                            $ids[] = $row['id'];
+                        }
+
+                        $idPlaceholders = implode(
+                            ', ',
+                            array_fill(0, count($ids), '?')
+                        );
+
+                        $bindings[] = 'DKK';
+                        $bindings[] = 'Skinport';
+                        $bindings[] = $now;
+                        $bindings = array_merge($bindings, $ids);
+
+                        $sql = '
+                            UPDATE skins
+                            SET
+                                current_price = CASE id
+                                    ' . implode(' ', $caseParts) . '
+                                    ELSE current_price
+                                END,
+                                current_price_currency = ?,
+                                price_source = ?,
+                                price_updated_at = ?,
+                                updated_at = ?
+                            WHERE id IN (' . $idPlaceholders . ')
+                        ';
+
+                        // Add the updated_at binding in its SQL position.
+                        array_splice(
+                            $bindings,
+                            count($priceRows) * 2 + 3,
+                            0,
+                            [$now]
+                        );
+
+                        DB::update($sql, $bindings);
+
+                        /*
+                         * Insert all price history rows in batches.
+                         */
+                        $historyRows = [];
+
+                        foreach ($priceRows as $row) {
+                            $historyRows[] = [
+                                'user_id' => $row['user_id'],
+                                'skin_id' => $row['id'],
+                                'provider' => 'Skinport',
+                                'price' => $row['price'],
+                                'currency' => 'DKK',
+                                'captured_at' => $now,
+                                'created_at' => $now,
+                                'updated_at' => $now,
+                            ];
+                        }
+
+                        foreach (array_chunk($historyRows, 500) as $historyBatch) {
+                            PriceHistory::insert($historyBatch);
+                        }
+
+                        $updated += count($priceRows);
+                    });
+                });
+
+            $this->info('Pricing synchronization completed.');
+            $this->info("Items updated: {$updated}");
+            $this->info("Items without a matching price: {$unavailable}");
+
+            Log::info('Skinport pricing sync completed', [
+                'updated' => $updated,
+                'unavailable' => $unavailable,
+            ]);
+
+            return self::SUCCESS;
+
+        } catch (Throwable $exception) {
+            Log::error('Skinport pricing sync failed', [
+                'message' => $exception->getMessage(),
+            ]);
+
+            $this->error('Pricing synchronization failed.');
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+    }
+}
