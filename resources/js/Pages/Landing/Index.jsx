@@ -201,7 +201,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                 </div>
                             </div>
 
-                            <div className="sb-landing-art" aria-label="Supported gaming collections">
+                            <div className="sb-landing-art" role="img" aria-label="Artwork representing supported gaming collections">
                                 <div className="sb-landing-art-glow" />
                                 <div className="sb-landing-art-label">
                                     <span className="sb-landing-art-dot" />
