@@ -215,7 +215,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                         <img src="/images/games/tf2-artwork.png" alt="" loading="lazy" decoding="async" />
                                     </div>
                                     <div className="sb-landing-art-card sb-landing-art-card-front">
-                                        <img src="/images/games/cs2-artwork.png" alt="" loading="lazy" decoding="async" />
+                                        <img src="/images/games/cs2-artwork.png" alt="" loading="eager" fetchPriority="high" decoding="async" />
                                         <div className="sb-landing-art-caption">
                                             <span>COUNTER-STRIKE 2</span>
                                             <strong>Inventory meets insight.</strong>
