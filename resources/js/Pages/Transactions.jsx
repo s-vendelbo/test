@@ -38,11 +38,11 @@ const localDate = () => {
 };
 
 const formatDate = (value) => {
-    if (!value) return 'Ã¢â‚¬â€';
+    if (!value) return '—';
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) return 'Ã¢â‚¬â€';
+    if (Number.isNaN(date.getTime())) return '—';
 
     return date.toLocaleDateString('da-DK');
 };
@@ -81,10 +81,10 @@ function PurchaseForm({ skins = [], steamItems = [], defaultCurrency, game }) {
     }
 
     const inputClass =
-        'w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white outline-none focus:border-emerald-400/50';
+        'w-full rounded-xl border sv-border bg-[var(--sv-page)] px-3 py-3 text-sm sv-text outline-none focus:border-[var(--sv-accent)]';
 
     return (
-        <form onSubmit={submit} className="rounded-2xl border border-white/[0.07] bg-[#111719] p-5">
+        <form onSubmit={submit} className="sb-transaction-form rounded-2xl border sv-border sv-surface p-5">
             <div className="mb-5 flex items-center gap-3">
                 <div className="rounded-xl bg-blue-400/10 p-2.5 text-blue-300">
                     <ArrowDownLeft size={18} />
@@ -294,7 +294,7 @@ function SaleForm({ skins = [], steamItems = [], defaultCurrency, game }) {
         'w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white outline-none focus:border-emerald-400/50';
 
     return (
-        <form onSubmit={submit} className="rounded-2xl border border-white/[0.07] bg-[#111719] p-5">
+        <form onSubmit={submit} className="sb-transaction-metric rounded-2xl border sv-border sv-surface p-5">
             <div className="mb-5 flex items-center gap-3">
                 <div className="rounded-xl bg-emerald-400/10 p-2.5 text-emerald-400">
                     <Plus size={18} />
@@ -554,7 +554,7 @@ export default function Transactions({
         {
             label: `Realized profit (${currency})`,
             value: summary.realized_profit_dkk === null || summary.realized_profit_dkk === undefined
-                ? '?'
+                ? ''—'
                 : formatConvertedMoney(summary.realized_profit_dkk),
             icon: TrendingUp,
         },
@@ -609,7 +609,7 @@ export default function Transactions({
         <AppLayout>
             <Head title="Transactions" />
 
-            <div className="min-h-screen bg-transparent px-5 py-8 text-zinc-100 sm:px-8">
+            <div className="sb-transactions min-h-screen sv-page sv-text px-5 py-8 sm:px-8">
                 <div className="mx-auto max-w-7xl">
                     <Link
                         href={game === 'steam' ? '/steam-community/dashboard' : `/${game}/dashboard`}
@@ -656,7 +656,7 @@ export default function Transactions({
                     </div>
 
                     <div className="mb-6 grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-white/[0.07] bg-[#111719] p-4">
+                        <div className="sb-transaction-secondary rounded-2xl border sv-border sv-surface p-4">
                             <div className="text-[10px] uppercase tracking-wider text-zinc-500">
                                 Total purchases ({currency})
                             </div>
@@ -683,7 +683,7 @@ export default function Transactions({
                     </div>
 
                     <div className="grid items-start gap-6 xl:grid-cols-[1fr_380px]">
-                        <section className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111719]">
+                        <section className="sb-transaction-history overflow-hidden rounded-2xl border sv-border sv-surface">
                             <div className="border-b border-white/[0.06] px-5 py-5">
                                 <h2 className="text-sm font-semibold">
                                     Transaction history
@@ -775,7 +775,7 @@ export default function Transactions({
                             </div>
 
                             <div className="overflow-x-auto">
-                                <table className="w-full min-w-[720px] text-left">
+                                <table className="sb-transaction-table w-full min-w-[720px] text-left">
                                     <thead className="bg-white/[0.02] text-[9px] uppercase tracking-wider text-zinc-600">
                                         <tr>
                                             <th className="px-5 py-3">Transaction</th>
@@ -885,7 +885,7 @@ export default function Transactions({
                                                     <td className="px-5 py-4 text-right text-xs text-zinc-500">
                                                         {feeConverted
                                                             ? formatConvertedMoney(transaction.fee_dkk)
-                                                            : 'Ã¢â‚¬â€'}
+                                                            : '—'}
                                                     </td>
                                                 </tr>
                                             );
@@ -937,7 +937,7 @@ export default function Transactions({
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
                     <form
                         onSubmit={submitEdit}
-                        className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#111719] p-6 shadow-2xl"
+                        className="sb-transaction-modal w-full max-w-lg rounded-2xl border sv-border sv-surface p-6 shadow-2xl"
                     >
                         <div className="mb-5 flex items-center justify-between">
                             <div>
@@ -966,7 +966,7 @@ export default function Transactions({
                                 <select
                                     value={editData.currency}
                                     onChange={e => setEditData('currency', e.target.value)}
-                                    className="w-full rounded-xl border border-white/10 bg-[#0b1112] px-3 py-3 text-sm text-white"
+                                    className="sb-transaction-edit-input w-full rounded-xl border sv-border bg-[var(--sv-page)] px-3 py-3 text-sm sv-text"
                                 >
                                     {currencies.map(currency => (
                                         <option key={currency} value={currency}>
@@ -1068,7 +1068,7 @@ export default function Transactions({
                             <button
                                 type="button"
                                 onClick={closeEdit}
-                                className="flex-1 rounded-xl border border-white/10 py-3 text-xs text-zinc-300 hover:bg-white/5"
+                                className="sb-transaction-cancel flex-1 rounded-xl border py-3 text-xs"
                             >
                                 Cancel
                             </button>
@@ -1076,7 +1076,7 @@ export default function Transactions({
                             <button
                                 type="submit"
                                 disabled={editProcessing}
-                                className="flex-1 rounded-xl bg-emerald-400 py-3 text-xs font-bold text-black hover:bg-emerald-300 disabled:opacity-50"
+                                className="sb-transaction-save flex-1 rounded-xl py-3 text-xs font-bold disabled:opacity-50"
                             >
                                 {editProcessing ? 'Saving...' : 'Save changes'}
                             </button>
