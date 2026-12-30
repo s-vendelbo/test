@@ -583,6 +583,10 @@ predictionHistory = [],
 }) {
     const { currency, formatMoney } = useCurrency();
     const [search, setSearch] = useState(filters.search || '');
+    const [weapon, setWeapon] = useState(filters.weapon || '');
+    const [exterior, setExterior] = useState(filters.exterior || '');
+    const [rarity, setRarity] = useState(filters.rarity || '');
+    const [sort, setSort] = useState(filters.sort || 'name');
     const [steamType, setSteamType] = useState(filters.type || '');
     const [steamSort, setSteamSort] = useState(() => typeof filters.sort === 'string' ? filters.sort : 'popular');
     const [minimumDiscount, setMinimumDiscount] = useState('10');
@@ -682,10 +686,8 @@ predictionHistory = [],
         <AppLayout>
             <Head title="Market Explorer" />
 
-            <div className="relative min-h-screen overflow-hidden sv-page sv-text">
-                <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-violet-500/[0.07] blur-[130px]" />
-                <div className="pointer-events-none absolute -right-40 top-[850px] h-[30rem] w-[30rem] rounded-full bg-indigo-500/[0.06] blur-[140px]" />
-    <div className="relative mx-auto max-w-[1800px] px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
+            <div className="sb-market-explorer min-h-screen sv-page sv-text">
+    <div className="mx-auto max-w-[1680px] px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
 
                     <header className="relative mb-7 overflow-hidden rounded-2xl border sv-border sv-surface">
                         <div className="flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
@@ -711,36 +713,15 @@ predictionHistory = [],
                         <div className="h-px bg-gradient-to-r from-[var(--sv-accent)]/50 via-[var(--sv-border)] to-transparent" />
                     </header>
 
-                    <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#1b1d30] via-[#141626] to-[#10121e] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:shadow-xl hover:shadow-violet-950/15">
-                            <p className="text-xs uppercase tracking-wider text-zinc-500">Catalogue items</p>
-                            <p className="mt-2 text-2xl font-semibold tabular-nums">
-                                {Number(catalogueStats.total || 0).toLocaleString('da-DK')}
-                            </p>
+                    <section className="sb-market-summary mb-8" aria-label="Market catalogue summary">
+                        <div className="sb-market-summary-lead"><div><p className="sb-market-kicker">Market snapshot</p><h2>Know the market before you buy.</h2><p>Browse the priced catalogue, check recorded movement and save items worth following.</p></div><div className="sb-market-summary-note"><span className="sb-market-live-dot" /><span>Market data workspace</span></div></div>
+                        <div className="sb-market-stat-grid">
+                            <div className="sb-market-stat"><span>Catalogue</span><strong>{Number(catalogueStats.total || 0).toLocaleString('en-US')}</strong><small>Items in this game catalogue</small></div>
+                            <div className="sb-market-stat"><span>Currently priced</span><strong>{Number(catalogueStats.priced || 0).toLocaleString('en-US')}</strong><small>Items with a current market price</small></div>
+                            <div className="sb-market-stat"><span>Tracked today</span><strong>{Number(catalogueStats.history || 0).toLocaleString('en-US')}</strong><small>Items with a price snapshot today</small></div>
+                            {game !== 'steam' && <div className="sb-market-stat sb-market-stat-accent"><span>Below 7-day average</span><strong>{opportunities.length.toLocaleString('en-US')}</strong><small>At least 10% below their recorded average</small></div>}
                         </div>
-
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#1b1d30] via-[#141626] to-[#10121e] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:shadow-xl hover:shadow-violet-950/15">
-                            <p className="text-xs uppercase tracking-wider text-zinc-500">Items with prices</p>
-                            <p className="mt-2 text-2xl font-semibold text-emerald-400 tabular-nums">
-                                {Number(catalogueStats.priced || 0).toLocaleString('da-DK')}
-                            </p>
-                        </div>
-
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#1b1d30] via-[#141626] to-[#10121e] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:shadow-xl hover:shadow-violet-950/15">
-                            <p className="text-xs uppercase tracking-wider text-zinc-500">Today's price snapshots</p>
-                            <p className="mt-2 text-2xl font-semibold tabular-nums">
-                                {Number(catalogueStats.history || 0).toLocaleString('da-DK')}
-                            </p>
-                        </div>
-
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#1b1d30] via-[#141626] to-[#10121e] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:shadow-xl hover:shadow-violet-950/15">
-                            <p className="text-xs uppercase tracking-wider text-zinc-500">Market opportunities</p>
-                            <p className="mt-2 text-2xl font-semibold text-emerald-400 tabular-nums">
-                                {opportunities.length.toLocaleString('da-DK')}
-                            </p>
-                            <p className="mt-1 text-xs text-zinc-600">At least 10% below 7-day average</p>
-                        </div>
-                    </div>
+                    </section>
 
                     {game !== 'steam' && (
                     <div className="mb-5 space-y-4">
@@ -1002,6 +983,20 @@ predictionHistory = [],
                         </>
                     )}
 
+                    {game !== 'steam' && (
+                        <form onSubmit={(event) => { event.preventDefault(); applyFilters({ search, weapon, exterior, rarity, sort }); }} className="sb-market-filters mb-6">
+                            <div className="sb-market-filter-heading"><div><p className="sb-market-kicker">Find an item</p><h2>Explore the catalogue</h2></div><span>{Number(skins.total || 0).toLocaleString('en-US')} matching results</span></div>
+                            <div className="sb-market-filter-grid">
+                                <label className="sb-market-search"><span>Search by skin or item name</span><div className="sb-market-search-field"><Search size={18} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={game === 'cs2' ? 'Try AK-47 | Redline…' : 'Search the market catalogue…'} /></div></label>
+                                <FilterSelect label="Weapon" value={weapon} options={weapons} onChange={setWeapon} />
+                                <FilterSelect label="Exterior" value={exterior} options={exteriors} onChange={setExterior} />
+                                <FilterSelect label="Rarity" value={rarity} options={rarities} onChange={setRarity} />
+                                <label className="sb-market-sort"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="name">Name</option><option value="price_low">Lowest price</option><option value="price_high">Highest price</option><option value="newest">Recently updated</option></select></label>
+                            </div>
+                            <div className="sb-market-filter-actions"><p>Price movement appears when historical snapshots are available.</p><div><button type="button" onClick={() => { setSearch(''); setWeapon(''); setExterior(''); setRarity(''); setSort('name'); resetFilters(); }}>Clear filters</button><button type="submit"><Search size={15} /> Apply filters</button></div></div>
+                        </form>
+                    )}
+
                     {game === 'steam' && (
                         <form
                             onSubmit={(event) => {
@@ -1067,7 +1062,7 @@ predictionHistory = [],
                             </div>
                         </form>
                     )}
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-gradient-to-r from-[#171a2b] to-[#111321] px-5 py-4 shadow-lg shadow-black/10">
+                    <div className="sb-market-results-heading mb-4 flex flex-wrap items-center justify-between gap-3">
     <div>
         <h2 className="text-base font-semibold text-white">{game === 'steam' ? 'Steam Community Market' : 'Available skins'}</h2>
         <p className="mt-1 text-xs text-zinc-500">
@@ -1080,7 +1075,7 @@ predictionHistory = [],
     </span>
 </div>
 
-                   <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#15182a] to-[#10121e] shadow-xl shadow-black/10">
+                   <div className="sb-market-results overflow-hidden rounded-2xl border sv-border sv-surface">
                         <div className={`hidden gap-4 border-b border-white/10 px-6 py-4 text-xs font-medium uppercase tracking-wider text-zinc-500 xl:grid ${game === 'steam' ? 'grid-cols-[minmax(0,2fr)_1fr_0.8fr_0.8fr_1fr]' : 'grid-cols-[minmax(0,2fr)_0.8fr_0.8fr_0.8fr_1fr_auto]'}`}>
                             <span>{game === 'steam' ? 'Item' : 'Skin'}</span>
                             <span>{game === 'steam' ? 'Type' : 'Exterior'}</span>
@@ -1181,25 +1176,7 @@ predictionHistory = [],
         </div>
     )}
 </div>
-<div className="flex items-center justify-between xl:block">
-                                            <span className="text-xs text-zinc-500 xl:hidden">Price movement</span>
-                                            <div className="flex gap-3 xl:flex-col xl:gap-1">
-                                                <div>
-                                                    <span className="mr-1 text-[10px] text-zinc-600">24h</span>
-                                                    <PriceChange
-                                                        current={skin.current_price}
-                                                        previous={skin.price_24h_ago}
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <span className="mr-1 text-[10px] text-zinc-600">7d</span>
-                                                    <PriceChange
-                                                        current={skin.current_price}
-                                                        previous={skin.price_7d_ago}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
+
 
                                         <div className="flex items-center justify-between xl:justify-end">
                                             <span className="text-xs text-zinc-500 xl:hidden">Market price</span>
