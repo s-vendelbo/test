@@ -831,13 +831,6 @@ const safeCollectionPage = Math.min(
         }));
     }, [history, historyRange, activities]);
 
-    const latestSnapshot = [...history]
-        .reverse()
-        .find((point) =>
-            point.portfolio_value !== null &&
-            point.portfolio_value !== undefined
-        );
-
     const activityMarkers = useMemo(() => {
         if (!activities.length || !chartHistory.length) return [];
 
