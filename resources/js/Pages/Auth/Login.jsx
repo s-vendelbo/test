@@ -9,10 +9,10 @@ export default function Login() {
         <>
             <Head title="Sign In" />
 
-            <div className="min-h-screen bg-[#080d12] text-white flex items-center justify-center px-4 py-12">
+            <div className="sb-login min-h-screen flex items-center justify-center px-4 py-12">
                 <div className="w-full max-w-md">
                     <div className="text-center mb-10">
-                        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 mb-5">
+                        <div className="sb-login-mark inline-flex items-center justify-center w-14 h-14 rounded-2xl border mb-5">
                             <ShieldCheck size={30} className="text-emerald-400" />
                         </div>
 
@@ -25,7 +25,7 @@ export default function Login() {
                         </p>
                     </div>
 
-                    <div className="bg-[#101820] border border-white/10 rounded-2xl p-8 shadow-2xl">
+                    <div className="sb-login-panel rounded-2xl border p-8 shadow-2xl">
                         <h2 className="text-2xl font-semibold mb-2">
                             Welcome to SkinBuddy
                         </h2>
@@ -42,7 +42,7 @@ export default function Login() {
 
                         <a
                             href="/auth/steam/redirect"
-                            className="w-full flex items-center justify-center gap-3 bg-[#171a21] hover:bg-[#222832] border border-white/10 text-white font-semibold rounded-xl py-4 transition"
+                            className="sb-login-button w-full flex items-center justify-center gap-3 border font-semibold rounded-xl py-4 transition"
                         >
                             <Gamepad2 size={22} />
                             Continue with Steam
