@@ -228,7 +228,7 @@ export default function SettingsIndex() {
                 </SettingSection>
 
                 <SettingSection icon={EyeOff} title="Inventory visibility" description="This preference is saved to your account and follows you between browsers.">
-                    <ToggleSetting title="Hide untradable items" description="Exclude items that cannot currently be traded from your supported inventory views." checked={hideUntradables} onChange={updateHideUntradables} />
+                    <ToggleSetting title="Hide untradable items" description="Hide non-tradable skins from supported game portfolios." checked={hideUntradables} onChange={updateHideUntradables} />
                     {savingAccountSetting && <p className="mt-2 text-[11px] sv-muted">Saving account preference…</p>}
                 </SettingSection>
 
