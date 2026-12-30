@@ -108,7 +108,7 @@ export default function Index({ items, types = [], filters = {}, catalogueStats 
         <AppLayout title="Steam Community Market">
             <Head title="Steam Community Market | SkinVault Pro" />
 
-            <div className="space-y-7">
+            <div className="sb-steam-market space-y-7">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
