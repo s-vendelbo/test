@@ -246,7 +246,7 @@ export default function Dashboard({
                             </p>
                             {isSteam && steamAccount.name && (
                                 <div className="mt-5 flex items-center gap-2.5">
-                                    {steamAccount.avatar && <img src={steamAccount.avatar} alt="" className="h-7 w-7 rounded-full" loading="lazy" />}
+                                    {steamAccount.avatar && <img src={steamAccount.avatar} alt="" className="h-7 w-7 rounded-full" loading="lazy" decoding="async" />}
                                     <span className="text-xs font-medium sv-text">{steamAccount.name}</span>
                                     <span className="text-[10px] sv-muted">Connected Steam account</span>
                                 </div>
