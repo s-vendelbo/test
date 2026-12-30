@@ -43,12 +43,12 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
         return gameTag?.localized_tag_name || 'Steam';
     };
 
-    const communityGames = [
+    const communityGames = React.useMemo(() => [
         'All',
         ...new Set(communityItems.map(getGame))
-    ].sort((a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b));
+    ].sort((a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)), [communityItems]);
 
-    const filteredCommunityItems = communityItems.filter(item => {
+    const filteredCommunityItems = React.useMemo(() => communityItems.filter(item => {
         const matchesSearch = (item.name || '')
             .toLowerCase()
             .includes(communitySearch.toLowerCase());
@@ -62,7 +62,7 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
             getGame(item) === communityGame;
 
         return matchesSearch && matchesCategory && matchesGame;
-    });
+    }), [communityItems, communitySearch, communityCategory, communityGame]);
 
     const communityPageSize = 30;
     const communityPageCount = Math.max(
@@ -70,10 +70,10 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
         Math.ceil(filteredCommunityItems.length / communityPageSize)
     );
 
-    const paginatedCommunityItems = filteredCommunityItems.slice(
+    const paginatedCommunityItems = React.useMemo(() => filteredCommunityItems.slice(
         (communityPage - 1) * communityPageSize,
         communityPage * communityPageSize
-    );
+    ), [filteredCommunityItems, communityPage]);
 
     return (
         <AppLayout title="Steam Integration">
