@@ -1248,3 +1248,7 @@ html, body, #app { overflow-x: clip; }
  .sb-watchlist-row { align-items:flex-start; }
  .sb-watchlist-row>div:last-child { width:100%; justify-content:space-between; }
 }
+
+.sb-watchlist-list .divide-y > * + * { border-color:var(--sv-border); }
+.sb-watchlist-empty-icon { background:var(--sv-accent-soft); }
+.sb-watchlist-empty-icon-symbol { color:var(--sv-accent); }
