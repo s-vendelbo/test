@@ -65,7 +65,7 @@ const ActivityMarkerOverlay = ({ markers, onSelect }) => {
                     >
                         <circle
                             r={9}
-                            fill={isAdded ? '#34d399' : '#f87171'}
+                            fill={isAdded ? 'var(--sv-positive)' : 'var(--sv-negative)'}
                             stroke="var(--sv-surface)"
                             strokeWidth={3}
                         />
@@ -936,7 +936,7 @@ const safeCollectionPage = Math.min(
             <Head title="My Portfolio" />
 
             <AppLayout title="My Portfolio">
-               <div className="space-y-6 pb-10">
+               <div className="sb-portfolio space-y-6 pb-10">
                     <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
                         <div className="grid gap-6 p-5 sm:p-7 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)] xl:items-center">
                             <div>
