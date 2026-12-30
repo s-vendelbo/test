@@ -46,11 +46,12 @@ export default function Index({
 
             <div className="space-y-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-white">
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">{gameName} / Item catalogue</p>
+                    <h1 className="text-3xl font-semibold tracking-tight sv-text">
                         Collections
                     </h1>
 
-                    <p className="mt-2 text-sm text-gray-400">
+                    <p className="mt-2 text-sm leading-6 sv-muted">
                         Explore collections, cases, weapon finishes and more.
                     </p>
                 </div>
