@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import useCurrency from '@/hooks/useCurrency';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '../Layouts/AppLayout';
+import { getAppSettings } from '@/lib/appSettings';
 import {
     Area,
     AreaChart,
@@ -25,10 +26,13 @@ import {
 
 const originalMoney = (value, currency) => {
     try {
+        const precision = getAppSettings().decimals === '0' ? 0 : 2;
+
         return new Intl.NumberFormat('da-DK', {
             style: 'currency',
             currency: currency || 'DKK',
-            maximumFractionDigits: 2,
+            minimumFractionDigits: precision,
+            maximumFractionDigits: precision,
         }).format(Number(value || 0));
     } catch {
         return `${number(value)} ${currency || ''}`;
