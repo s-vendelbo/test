@@ -51,10 +51,10 @@ const dateLabel = (value) =>
 
 function MetricCard({ icon: Icon, label, value, description, color = 'emerald' }) {
     const colors = {
-        emerald: 'bg-emerald-400/10 text-emerald-400',
-        blue: 'bg-sky-400/10 text-sky-400',
-        violet: 'bg-violet-400/10 text-violet-400',
-        amber: 'bg-amber-400/10 text-amber-400',
+        emerald: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
+        blue: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
+        violet: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
+        amber: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
     };
 
     return (
@@ -83,7 +83,7 @@ function SectionHeading({ title, description, link }) {
             {link && (
                 <Link
                     href={link.href}
-                    className="text-xs text-emerald-400 transition hover:text-emerald-300"
+                    className="text-xs sv-accent transition hover:opacity-80"
                 >
                     {link.label} →
                 </Link>
@@ -253,7 +253,7 @@ export default function Analytics({
 
                     <section className="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] sv-accent">
                                 Global CS2 market
                             </p>
                             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
