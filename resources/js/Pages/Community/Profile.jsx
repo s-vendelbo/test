@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AppLayout from '@/Layouts/AppLayout';
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -85,7 +86,7 @@ const rarityBorderColors = {
 };
 
     return (
-        <>
+        <AppLayout title="Community Profile">
             <Head title={`${player.name} - Community Profile`} />
 
             <div className="sb-community-profile mx-auto w-full max-w-[1400px] min-w-0 space-y-8">
@@ -586,6 +587,6 @@ const rarityBorderColors = {
                     )}
                 </div>
             </div>
-        </>
+        </AppLayout>
     );
 }
