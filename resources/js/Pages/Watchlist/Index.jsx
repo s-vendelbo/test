@@ -41,6 +41,8 @@ export default function WatchlistIndex({
 }) {
     const items = watchlist?.data ?? [];
     const { currency, exchangeRate, formatConverted } = useCurrency();
+    const conversionRate = exchangeRate ?? 1;
+    const displayCurrency = exchangeRate ? currency : 'DKK';
 
     const [sortBy, setSortBy] = useState('closest');
 
@@ -163,7 +165,7 @@ export default function WatchlistIndex({
         <AppLayout>
             <Head title="Watchlist" />
 
-            <div className="min-h-screen sv-page sv-text">
+            <div className="sb-watchlist min-h-screen sv-page sv-text">
                 <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
 
                     <header className="mb-7 border-b sv-border pb-6">
@@ -181,7 +183,8 @@ export default function WatchlistIndex({
                                     {game.toUpperCase()} / Saved items
                                 </div>
                                 <h1 className="text-3xl font-semibold tracking-[-0.035em] sv-text sm:text-4xl">My Watchlist</h1>
-                                <p className="mt-2 text-sm sv-muted">Track prices, set target levels and keep an eye on the items that matter.</p>
+                                <p className="mt-2 text-sm sv-muted">Follow market prices, set your own entry levels and see when an item reaches your target.</p>
+                                <p className="mt-2 text-[11px] sv-subtle">Skinport price references · targets are stored in DKK</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 <Link href={`/${game}/market`} className="inline-flex items-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-2.5 text-xs font-medium sv-text transition hover:border-[var(--sv-accent)]">
@@ -194,72 +197,15 @@ export default function WatchlistIndex({
                         </div>
                     </header>
 
-                    <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                        <div className="rounded-2xl border border-white/10 bg-[#101816] p-5">
-                            <div className="flex items-center gap-3">
-                                <Bookmark size={19} className="text-emerald-400" />
-                                <div>
-                                    <p className="text-sm text-gray-400">Saved skins</p>
-                                    <p className="mt-1 text-2xl font-bold">
-                                        {watchlist?.total ?? items.length}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/10 bg-[#101816] p-5">
-                            <div className="flex items-center gap-3">
-                                <TrendingUp size={19} className="text-emerald-400" />
-                                <div>
-                                    <p className="text-sm text-gray-400">Market tracking</p>
-                                    <p className="mt-1 text-sm font-semibold text-white">
-                                        Skinport market prices
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/10 bg-[#101816] p-5">
-                            <div className="flex items-center gap-3">
-                                <Target size={19} className="text-emerald-400" />
-                                <div>
-                                    <p className="text-sm text-gray-400">Active targets</p>
-                                    <p className="mt-1 text-2xl font-bold">
-                                        {targetedItems.length}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/10 bg-[#101816] p-5">
-                            <div className="flex items-center gap-3">
-                                <TrendingUp size={19} className="text-emerald-400" />
-                                <div>
-                                    <p className="text-sm text-gray-400">Targets reached</p>
-                                    <p className="mt-1 text-2xl font-bold text-emerald-400">
-                                        {reachedTargets}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/10 bg-[#101816] p-5">
-                            <div className="flex items-center gap-3">
-                                <Package size={19} className="text-emerald-400" />
-                                <div>
-                                    <p className="text-sm text-gray-400">
-                                        Total watchlist value
-                                    </p>
-                                    <p className="mt-1 text-2xl font-bold text-white">
-                                        {formatConverted(totalWatchlistValue)}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                    <div className="sb-watchlist-metrics mb-6">
+                        <div className="sb-watchlist-metric"><div><Bookmark size={17} /><span>Saved items</span></div><strong>{watchlist?.total ?? items.length}</strong><small>Items you're keeping an eye on</small></div>
+                        <div className="sb-watchlist-metric"><div><Target size={17} /><span>Active targets</span></div><strong>{targetedItems.length}</strong><small>Items with a target price set</small></div>
+                        <div className="sb-watchlist-metric"><div><TrendingUp size={17} /><span>Targets reached</span></div><strong className="sb-watchlist-positive">{reachedTargets}</strong><small>Current reference at or below target</small></div>
+                        <div className="sb-watchlist-metric sb-watchlist-metric-value"><div><Package size={17} /><span>Tracked value</span></div><strong>{formatConverted(totalWatchlistValue)}</strong><small>Estimated current value · {displayCurrency}</small></div>
                     </div>
 
                     {!watchlistValueComplete && (
-                        <div className="mb-6 rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-4">
+                        <div className="sb-watchlist-warning mb-6 rounded-xl border px-5 py-4">
                             <p className="text-sm font-semibold text-amber-400">
                                 Some prices couldn't be converted
                             </p>
@@ -272,47 +218,46 @@ export default function WatchlistIndex({
                     )}
 
                     {items.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-white/10 bg-[#101816] px-6 py-20 text-center">
+                        <div className="sb-watchlist-empty rounded-2xl border border-dashed px-6 py-20 text-center">
                             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10">
                                 <Package size={30} className="text-emerald-400" />
                             </div>
 
                             <h2 className="text-xl font-bold">
-                                Your watchlist is empty
+                                Nothing on your watchlist yet
                             </h2>
 
                             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-400">
-                                Save interesting CS2 skins from the Market Explorer
-                                and keep an eye on their prices here.
+                                Save items from Market Explorer and follow their prices here.
                             </p>
 
                             <Link
                                 href={`/${game}/market`}
-                                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-black transition hover:bg-emerald-400"
+                                className="sb-watchlist-primary mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition"
                             >
-                                Explore skins
+                                Explore market
                                 <ExternalLink size={16} />
                             </Link>
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101816]">
+                        <div className="sb-watchlist-list overflow-hidden rounded-2xl border">
                             <div className="border-b border-white/10 px-5 py-4">
                                 <h2 className="font-semibold">Tracked skins</h2>
                                 <p className="mt-1 text-xs text-gray-500">
-                                    Monitor market prices and set your own target prices in {currency}.
+                                    Monitor market prices and set target levels in {displayCurrency}.
                                 </p>
                             </div>
 
                             <div className="divide-y divide-white/5">
                                 <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
                                     <p className="text-xs text-gray-500">
-                                        Sort buying opportunities
+                                        Sort items
                                     </p>
 
                                     <select
                                         value={sortBy}
                                         onChange={(event) => setSortBy(event.target.value)}
-                                        className="rounded-lg border border-white/10 bg-[#080d0c] px-3 py-2 text-xs text-white"
+                                        className="sb-watchlist-sort rounded-lg border px-3 py-2 text-xs"
                                     >
                                         <option value="closest">Closest to target</option>
                                         <option value="lowest">Lowest price</option>
@@ -366,10 +311,10 @@ export default function WatchlistIndex({
                                     return (
                                         <div
                                             key={entry.id}
-                                            className="flex flex-wrap items-center justify-between gap-5 px-5 py-5 transition hover:bg-white/[0.02]"
+                                            className="sb-watchlist-row flex flex-wrap items-center justify-between gap-5 px-5 py-5 transition"
                                         >
                                             <div className="flex min-w-0 items-center gap-4">
-                                                <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl border border-white/5 bg-[#080d0c] p-2">
+                                                <div className="sb-watchlist-art flex h-16 w-20 shrink-0 items-center justify-center rounded-xl border p-2">
                                                     {skin.image_url ? (
                                                         <img
                                                             src={skin.image_url}
@@ -382,7 +327,7 @@ export default function WatchlistIndex({
                                                 </div>
 
                                                 <div className="min-w-0">
-                                                    <h3 className="truncate font-semibold text-white">
+                                                    <h3 className="truncate font-semibold sv-text">
                                                         {skin.market_hash_name}
                                                     </h3>
 
@@ -403,7 +348,7 @@ export default function WatchlistIndex({
                                             <div className="flex flex-wrap items-end gap-5">
                                                 <div>
                                                     <p className="text-xs text-gray-500">
-                                                        Current price ({currency})
+                                                        Current price ({displayCurrency})
                                                     </p>
                                                     <p className="mt-1 font-semibold text-emerald-400">
                                                         {hasCurrentPrice
@@ -420,7 +365,7 @@ export default function WatchlistIndex({
                                                 <div className="min-w-[190px]">
                                                     <p className="mb-2 flex items-center gap-1 text-xs text-gray-500">
                                                         <Target size={13} />
-                                                        Target price ({currency})
+                                                        Target price ({displayCurrency})
                                                     </p>
 
                                                     <div className="flex items-center gap-2">
@@ -442,7 +387,7 @@ export default function WatchlistIndex({
                                                                 }))
                                                             }
                                                             placeholder="e.g. 400"
-                                                            className="w-32 rounded-lg border border-white/10 bg-[#080d0c] px-3 py-2 text-sm text-white outline-none transition focus:border-emerald-500"
+                                                            className="sb-watchlist-target-input w-32 rounded-lg border px-3 py-2 text-sm outline-none transition"
                                                         />
 
                                                         <button
@@ -450,7 +395,7 @@ export default function WatchlistIndex({
                                                             onClick={() => saveTarget(skin.id)}
                                                             disabled={isSaving}
                                                             title="Save target price"
-                                                            className="rounded-lg bg-emerald-500 p-2.5 text-black transition hover:bg-emerald-400 disabled:opacity-50"
+                                                            className="sb-watchlist-save rounded-lg p-2.5 transition disabled:opacity-50"
                                                         >
                                                             <Save size={16} />
                                                         </button>
@@ -461,7 +406,7 @@ export default function WatchlistIndex({
                                                                 onClick={() => clearTarget(skin.id)}
                                                                 disabled={isSaving}
                                                                 title="Clear target price"
-                                                                className="rounded-lg border border-white/10 p-2.5 text-gray-400 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                                                                className="sb-watchlist-clear rounded-lg border p-2.5 transition disabled:opacity-50"
                                                             >
                                                                 <X size={16} />
                                                             </button>
@@ -522,7 +467,7 @@ export default function WatchlistIndex({
                                                     type="button"
                                                     onClick={() => removeItem(skin.id)}
                                                     title="Remove from watchlist"
-                                                    className="rounded-lg border border-red-500/20 bg-red-500/5 p-2.5 text-red-400 transition hover:bg-red-500/15"
+                                                    className="sb-watchlist-remove rounded-lg border p-2.5 transition"
                                                 >
                                                     <Trash2 size={17} />
                                                 </button>
@@ -547,8 +492,8 @@ export default function WatchlistIndex({
                                                 onClick={() => link.url && router.visit(link.url)}
                                                 className={`rounded-lg px-3 py-2 text-xs ${
                                                     link.active
-                                                        ? 'bg-emerald-500 text-black'
-                                                        : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                                                        ? 'bg-[var(--sv-accent)] text-[#07110e]'
+                                                        : 'bg-[var(--sv-surface-secondary)] sv-text hover:bg-[var(--sv-surface-hover)]'
                                                 } disabled:cursor-not-allowed disabled:opacity-30`}
                                                 dangerouslySetInnerHTML={{ __html: link.label }}
                                             />
