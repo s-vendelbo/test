@@ -39,7 +39,7 @@ function getRarityStyle(rarity) {
 }
 function StatCard({ label, value, icon: Icon }) {
     return (
-        <div className="group rounded-2xl border sv-border sv-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div className="sb-market-detail-stat rounded-2xl border sv-border sv-surface p-5">
             <div className="flex items-center justify-between">
                 <p className="text-[10px] font-semibold uppercase tracking-wider sv-muted">
                     {label}
@@ -156,7 +156,7 @@ const priceMovement = useMemo(() => {
         <AppLayout title="Skin Details">
             <Head title={`${item.name} - SkinBuddy`} />
 
-            <div className="sb-market-show mx-auto max-w-7xl space-y-7">
+            <div className="sb-market-detail sb-market-show mx-auto max-w-7xl space-y-7">
                 <Link
                     href={`/${game}/market`}
                     className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"
@@ -166,13 +166,13 @@ const priceMovement = useMemo(() => {
                 </Link>
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-                    <div className="relative overflow-hidden rounded-3xl border sv-border sv-surface p-6 sm:p-7 shadow-xl">
-                        <div className="flex min-h-[300px] items-center justify-center rounded-2xl bg-black/20 p-6">
+                    <div className="sb-market-item-panel relative overflow-hidden rounded-3xl border sv-border sv-surface p-6 sm:p-7 shadow-xl">
+                        <div className="sb-market-item-art flex min-h-[300px] items-center justify-center rounded-2xl p-6">
                             {item.image_url ? (
                                 <img
                                     src={item.image_url}
                                     alt={item.name}
-                                    className="max-h-64 max-w-full object-contain"
+                                    className="max-h-64 max-w-full object-contain" loading="eager" decoding="async"
                                 />
                             ) : (
                                 <Package size={80} className="text-zinc-700" />
@@ -180,10 +180,10 @@ const priceMovement = useMemo(() => {
                         </div>
 
                         <div className="mt-6">
-                            <p className="text-xs uppercase tracking-widest text-emerald-400">
+                            <p className="sb-market-item-category text-xs uppercase tracking-widest">
                                 {item.weapon_name || 'CS2 Market Item'}
                             </p>
-                            <h1 className="mt-2 text-2xl font-bold text-white">
+                            <h1 className="sb-market-item-title mt-2 text-2xl font-bold">
                                 {item.name}
                             </h1>
                             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -203,7 +203,7 @@ const priceMovement = useMemo(() => {
 
                         <button
                             onClick={saveToWatchlist}
-                            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
+                            className="sb-market-watch-button mt-6 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition"
                         >
                             {watchlist.saved ? (
                                 <>
@@ -227,11 +227,11 @@ const priceMovement = useMemo(() => {
                     </div>
 
                     <div className="space-y-6">
-                        <div className="relative overflow-hidden rounded-3xl border sv-border sv-surface p-6 sm:p-7 shadow-xl">
-                            <p className="text-sm text-zinc-500">
-                                Current lowest listed price
+                        <div className="sb-market-price-panel relative overflow-hidden rounded-3xl border sv-border sv-surface p-6 sm:p-7 shadow-xl">
+                            <p className="sb-market-kicker">
+                                Lowest listed price
                             </p>
-                            <p className="mt-3 text-4xl font-bold text-white">
+                            <p className="sb-market-current-price mt-3 text-4xl font-bold">
                                 {formatMoney(item.price)}
                             </p>
                             {priceMovement && (
@@ -252,8 +252,8 @@ const priceMovement = useMemo(() => {
         {priceMovement.change.toFixed(2)}% since first recorded price
     </div>
 )}
-                            <p className="mt-1 text-xs text-zinc-500">
-                                Displayed in {currency}
+                            <p className="mt-2 text-xs text-zinc-500">
+                                Displayed in {currency} · indicative listing price, not guaranteed sale proceeds
                             </p>
                             <div className="mt-4 flex items-center gap-2 text-xs text-zinc-500">
                                 <Clock size={14} />
@@ -264,7 +264,7 @@ const priceMovement = useMemo(() => {
                             </div>
                         </div>
 
-                        <div className="rounded-3xl border border-violet-500/20 sv-surface p-6 shadow-lg">
+                        <div className="sb-market-target-panel rounded-3xl border sv-border sv-surface p-6">
                             <div className="flex items-center gap-3">
                                 <Target size={20} className="text-emerald-400" />
                                 <div>
@@ -358,15 +358,15 @@ const priceMovement = useMemo(() => {
                     </div>
                 </div>
 
-                <section className="rounded-3xl border sv-border sv-surface p-6 shadow-xl">
+                <section className="sb-market-history-panel rounded-3xl border sv-border sv-surface p-6 shadow-xl">
                     <div className="mb-6">
-                        <h2 className="text-lg font-bold text-white">
-                            Price History
+                        <h2 className="text-lg font-bold sv-text">
+                            Price history
                         </h2>
 
 
                         <p className="mt-1 text-sm text-zinc-500">
-                            Historical lowest listed price · {currency}
+                            Recorded lowest listed price · {currency}
                         </p>
                         <div className="mt-4 flex gap-2">
     {[
@@ -377,10 +377,8 @@ const priceMovement = useMemo(() => {
         <button
             key={period.value}
             onClick={() => setHistoryPeriod(period.value)}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                historyPeriod === period.value
-                    ? 'bg-violet-500 text-white'
-                    : 'border sv-border sv-muted'
+            className={`sb-market-period-button rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                historyPeriod === period.value ? 'is-active' : ''
             }`}
         >
             {period.label}
@@ -419,13 +417,13 @@ const priceMovement = useMemo(() => {
         <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    Market trend analysis
+                    Historical direction
                 </p>
                 <h3 className="mt-2 text-xl font-bold text-white">
                     {prediction.direction}
                 </h3>
                 <p className="mt-1 text-sm text-zinc-400">
-                    Based on historical prices in the selected period.
+                    Calculated from the first and latest recorded prices in this period.
                 </p>
             </div>
 
@@ -441,7 +439,7 @@ const priceMovement = useMemo(() => {
         </div>
 
         <p className="mt-4 border-t border-white/10 pt-3 text-xs text-zinc-500">
-            This is a historical trend indicator, not a guaranteed price prediction or financial advice.
+            This describes the selected historical period. It is not a forecast of future prices.
         </p>
     </div>
 )}
@@ -461,7 +459,7 @@ const priceMovement = useMemo(() => {
                                         >
                                             <stop
                                                 offset="0%"
-                                                stopColor="#10b981"
+                                                stopColor="var(--sv-accent)"
                                                 stopOpacity={0.3}
                                             />
                                             <stop
@@ -472,12 +470,12 @@ const priceMovement = useMemo(() => {
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid
-                                        stroke="#ffffff0c"
+                                        stroke="var(--sv-chart-grid)"
                                         vertical={false}
                                     />
                                     <XAxis
                                         dataKey="date"
-                                        stroke="#71717a"
+                                        stroke="var(--sv-muted)"
                                         tickLine={false}
                                         axisLine={false}
                                     />
@@ -492,8 +490,9 @@ const priceMovement = useMemo(() => {
                                     />
                                     <Tooltip
                                         contentStyle={{
-                                            background: '#111713',
-                                            border: '1px solid #ffffff15',
+                                            background: 'var(--sv-surface)',
+                                            border: '1px solid var(--sv-border-strong)',
+                                            color: 'var(--sv-text)',
                                             borderRadius: 12,
                                         }}
                                         formatter={(value) => [
@@ -504,7 +503,7 @@ const priceMovement = useMemo(() => {
                                     <Area
                                         type="monotone"
                                         dataKey="price"
-                                        stroke="#10b981"
+                                        stroke="var(--sv-accent)"
                                         strokeWidth={2}
                                         fill="url(#marketPriceGradient)"
                                     />
