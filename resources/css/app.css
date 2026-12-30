@@ -884,3 +884,31 @@ html, body, #app { overflow-x: clip; }
     .sb-portfolio-filter-details summary span { display: none; }
     .sb-portfolio-table { min-width: 740px; }
 }
+
+
+.sb-portfolio-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    border-bottom: 1px solid var(--sv-border);
+    padding: 0 0 .85rem;
+}
+.sb-portfolio-nav a {
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: .6rem;
+    padding: .4rem .7rem;
+    color: var(--sv-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.sb-portfolio-nav a:hover {
+    border-color: var(--sv-border);
+    background: var(--sv-surface-secondary);
+    color: var(--sv-accent);
+}
+.sb-portfolio-nav a:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
+#portfolio-performance, #portfolio-breakdown, #portfolio-holdings { scroll-margin-top: 6rem; }
