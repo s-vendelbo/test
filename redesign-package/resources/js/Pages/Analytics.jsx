@@ -51,10 +51,10 @@ const dateLabel = (value) =>
 
 function MetricCard({ icon: Icon, label, value, description, color = 'emerald' }) {
     const colors = {
-        emerald: 'bg-emerald-400/10 text-emerald-400',
-        blue: 'bg-sky-400/10 text-sky-400',
-        violet: 'bg-violet-400/10 text-violet-400',
-        amber: 'bg-amber-400/10 text-amber-400',
+        emerald: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
+        blue: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
+        violet: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
+        amber: 'bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]',
     };
 
     return (
@@ -83,7 +83,7 @@ function SectionHeading({ title, description, link }) {
             {link && (
                 <Link
                     href={link.href}
-                    className="text-xs text-emerald-400 transition hover:text-emerald-300"
+                    className="text-xs sv-accent transition hover:opacity-80"
                 >
                     {link.label} →
                 </Link>
@@ -249,11 +249,11 @@ export default function Analytics({
             <Head title="Market Insights" />
 
             <AppLayout title="Market Insights">
-                <div className="space-y-8">
+                <div className="sb-analytics space-y-8">
 
                     <section className="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] sv-accent">
                                 Global CS2 market
                             </p>
                             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
@@ -339,7 +339,7 @@ export default function Analytics({
                                     >
                                         <defs>
                                             <linearGradient id="marketGradient" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0%" stopColor="#34d399" stopOpacity={0.25} />
+                                                <stop offset="0%" stopColor="var(--sv-accent)" stopOpacity={0.25} />
                                                 <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
@@ -348,8 +348,8 @@ export default function Analytics({
                                         <XAxis
                                             dataKey="date"
                                             tickFormatter={dateLabel}
-                                            stroke="#647067"
-                                            tick={{ fill: '#78847c', fontSize: 11 }}
+                                            stroke="var(--sv-muted)"
+                                            tick={{ fill: 'var(--sv-muted)', fontSize: 11 }}
                                             axisLine={false}
                                             tickLine={false}
                                         />
@@ -372,20 +372,20 @@ export default function Analytics({
                                                     : 'Tracked items',
                                             ]}
                                             contentStyle={{
-                                                background: '#101915',
-                                                border: '1px solid #ffffff18',
+                                                background: 'var(--sv-surface)',
+                                                border: '1px solid var(--sv-border-strong)',
                                                 borderRadius: 12,
-                                                color: '#fff',
+                                                color: 'var(--sv-text)',
                                             }}
                                         />
                                         <Area
                                             type="monotone"
                                             dataKey="average_price"
                                             name="average_price"
-                                            stroke="#34d399"
+                                            stroke="var(--sv-accent)"
                                             strokeWidth={2.5}
                                             fill="url(#marketGradient)"
-                                            activeDot={{ r: 5, fill: '#34d399' }}
+                                            activeDot={{ r: 5, fill: 'var(--sv-accent)', stroke: 'var(--sv-surface)', strokeWidth: 2 }}
                                         />
                                     </AreaChart>
                                 </ResponsiveContainer>
@@ -427,7 +427,7 @@ export default function Analytics({
                                         onClick={() => selectPeriod(item.value)}
                                         className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
                                             Number(period) === item.value
-                                                ? 'bg-emerald-400 text-black'
+                                                ? 'bg-[var(--sv-accent-strong)] text-[#07120f]'
                                                 : 'text-gray-400 hover:text-white'
                                         }`}
                                     >
