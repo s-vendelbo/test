@@ -89,7 +89,7 @@ export default function Terms() {
                 <link rel="canonical" href="https://skinbuddy.org/terms" />
             </Head>
 
-            <div className="min-h-screen bg-[#080d0b] text-white">
+            <div className="sb-legal min-h-screen bg-[#080d0b] text-white">
                 <header className="border-b border-white/[0.07]">
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
                         <Link href="/" className="flex items-center gap-3">
