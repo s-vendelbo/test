@@ -88,7 +88,7 @@ const rarityBorderColors = {
         <>
             <Head title={`${player.name} - Community Profile`} />
 
-            <div className="mx-auto w-full max-w-[1400px] min-w-0 space-y-8">
+            <div className="sb-community-profile mx-auto w-full max-w-[1400px] min-w-0 space-y-8">
                 <Link
                     href={`/${game}/community`}
                     className="inline-flex items-center gap-2 text-sm sv-muted transition hover:text-emerald-400"
