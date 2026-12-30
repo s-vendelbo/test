@@ -758,3 +758,157 @@ html, body, #app { overflow-x: clip; }
 /* Hover lift was making some cards escape their clipping ancestors. Keep the
    feedback in colour and shadow instead of moving the whole card. */
 [class*="hover:-translate-y-"]:hover { translate: 0 0 !important; }
+
+
+/* Portfolio: a compact investment workspace with secondary collection detail
+   kept available without competing with the main performance story. */
+.sb-portfolio {
+    min-width: 0;
+    color: var(--sv-text);
+}
+.sb-portfolio > section,
+.sb-portfolio > div > section {
+    min-width: 0;
+}
+.sb-portfolio-details,
+.sb-portfolio-filter-details {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--sv-border);
+    border-radius: 1rem;
+    background: var(--sv-surface);
+}
+.sb-portfolio-details > summary,
+.sb-portfolio-filter-details > summary {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    padding: .95rem 1.1rem;
+    color: var(--sv-text);
+    font-size: .82rem;
+    font-weight: 650;
+}
+.sb-portfolio-details > summary::-webkit-details-marker,
+.sb-portfolio-filter-details > summary::-webkit-details-marker { display: none; }
+.sb-portfolio-details > summary::after,
+.sb-portfolio-filter-details > summary::after {
+    content: "+";
+    color: var(--sv-accent);
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+.sb-portfolio-details[open] > summary::after,
+.sb-portfolio-filter-details[open] > summary::after { content: "−"; }
+.sb-portfolio-details-hint,
+.sb-portfolio-filter-details summary span {
+    margin-left: auto;
+    color: var(--sv-muted);
+    font-size: .68rem;
+    font-weight: 450;
+}
+.sb-portfolio-details > section {
+    border: 0;
+    border-top: 1px solid var(--sv-border);
+    border-radius: 0;
+    box-shadow: none;
+}
+.sb-portfolio-filter-details {
+    grid-column: 1 / -1;
+    overflow: visible;
+    background: var(--sv-surface-secondary);
+}
+.sb-portfolio-filter-details > summary {
+    min-height: 2.9rem;
+    padding: .7rem .9rem;
+    font-size: .74rem;
+}
+.sb-portfolio-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--sv-border);
+    border-radius: .9rem;
+    background: var(--sv-surface-secondary);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sv-border-strong) transparent;
+}
+.sb-portfolio-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: .75rem;
+}
+.sb-portfolio-table th {
+    border-bottom: 1px solid var(--sv-border);
+    background: var(--sv-surface);
+    padding: .85rem .9rem;
+    color: var(--sv-muted);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.sb-portfolio-table td {
+    border-bottom: 1px solid var(--sv-border);
+    padding: .75rem .9rem;
+    color: var(--sv-muted);
+    white-space: nowrap;
+}
+.sb-portfolio-table tbody tr:last-child td { border-bottom: 0; }
+.sb-portfolio-table tbody tr { transition: background-color .15s ease; }
+.sb-portfolio-table tbody tr:hover { background: var(--sv-surface-hover); }
+.sb-portfolio-manage {
+    border: 1px solid var(--sv-border-strong);
+    border-radius: .55rem;
+    background: var(--sv-surface);
+    padding: .4rem .65rem;
+    color: var(--sv-text);
+    font-size: .68rem;
+    font-weight: 650;
+    transition: border-color .15s ease, color .15s ease;
+}
+.sb-portfolio-manage:hover { border-color: var(--sv-accent); color: var(--sv-accent); }
+.sb-portfolio :is(button, input, select, summary, a):focus-visible {
+    outline: 2px solid var(--sv-accent);
+    outline-offset: 2px;
+}
+.sb-portfolio [class*="hover:-translate-y-"]:hover { translate: 0 0 !important; }
+@media (max-width: 640px) {
+    .sb-portfolio-details-hint,
+    .sb-portfolio-filter-details summary span { display: none; }
+    .sb-portfolio-table { min-width: 740px; }
+}
+
+
+.sb-portfolio-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    border-bottom: 1px solid var(--sv-border);
+    padding: 0 0 .85rem;
+}
+.sb-portfolio-nav a {
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: .6rem;
+    padding: .4rem .7rem;
+    color: var(--sv-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.sb-portfolio-nav a:hover {
+    border-color: var(--sv-border);
+    background: var(--sv-surface-secondary);
+    color: var(--sv-accent);
+}
+.sb-portfolio-nav a:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
+#portfolio-performance, #portfolio-breakdown, #portfolio-holdings { scroll-margin-top: 6rem; }
