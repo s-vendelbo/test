@@ -27,6 +27,7 @@ No database migration or backend route replacement is included. The Steam authen
 - Added quick section links, an allocation concentration indicator, and a compact holdings table as the default view. Existing detailed item cards remain available for purchase-cost edits, sale recording, drops, trade protection and per-asset management.
 - Moved secondary P/L history and collection composition into expandable sections, and tucked advanced inventory filters behind a disclosure control so the main holdings search stays focused.
 - Memoized inventory filter options, allocation summaries and Rust marketability coverage to reduce repeated derived calculations.
+- Added lazy loading and asynchronous image decoding for portfolio holdings and activity artwork so offscreen inventory images do not compete with the first viewport.
 
 ## Existing workspace features retained
 
