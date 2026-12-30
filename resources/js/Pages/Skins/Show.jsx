@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import useCurrency from '@/hooks/useCurrency';
+import { getAppSettings } from '@/lib/appSettings';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
     ArrowLeft, Package, ShieldCheck, Activity, Receipt,
@@ -467,7 +468,7 @@ note={performance.purchase_data_complete ? `Converted from DKK to ${currency}` :
                                             <tr key={transaction.id} className="border-t border-white/[0.045]">
                                                 <td className="px-5 py-4 text-xs capitalize text-zinc-200">{transaction.type}</td>
                                                 <td className="px-5 py-4 text-xs text-zinc-400">
-                                                    {transaction.occurred_at ? new Date(transaction.occurred_at).toLocaleDateString('da-DK') : 'â€”'}
+                                                    {transaction.occurred_at ? new Date(transaction.occurred_at).toLocaleDateString('da-DK')  : '—'}
                                                 </td>
                                                 <td className="px-5 py-4 text-right text-xs text-white">{formatMoney(transaction.amount, transaction.currency)}</td>
                                                 <td className="px-5 py-4 text-right text-xs text-zinc-400">{formatMoney(transaction.fee, transaction.currency)}</td>
