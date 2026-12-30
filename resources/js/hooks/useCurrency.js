@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getAppSettings } from '@/lib/appSettings';
 
 const readCurrency = () => {
     try {
@@ -12,14 +13,16 @@ const readCurrency = () => {
     }
 };
 
-const formatCurrency = (value, currency) => {
+const formatCurrency = (value, currency, decimals = '2') => {
+    const precision = decimals === '0' ? 0 : 2;
     const code = String(currency || '').toUpperCase();
 
     try {
         return new Intl.NumberFormat('da-DK', {
             style: 'currency',
             currency: code,
-            maximumFractionDigits: 2,
+            minimumFractionDigits: precision,
+            maximumFractionDigits: precision,
         }).format(value);
     } catch {
         const amount = new Intl.NumberFormat('da-DK', {
@@ -33,9 +36,13 @@ const formatCurrency = (value, currency) => {
 export default function useCurrency(sourceCurrency = 'DKK') {
     const [currency, setCurrency] = useState(readCurrency);
     const [rates, setRates] = useState(null);
+    const [decimals, setDecimals] = useState(() => getAppSettings().decimals);
 
     useEffect(() => {
-        const syncCurrency = () => setCurrency(readCurrency());
+        const syncCurrency = () => {
+            setCurrency(readCurrency());
+            setDecimals(getAppSettings().decimals);
+        };
 
         window.addEventListener('skinvault:currency-change', syncCurrency);
         window.addEventListener('skinvault:settings-change', syncCurrency);
@@ -124,7 +131,7 @@ export default function useCurrency(sourceCurrency = 'DKK') {
         const fromCode = String(valueCurrency || sourceCurrency).toUpperCase();
 
         if (fromCode === targetCode) {
-            return formatCurrency(amount, targetCode);
+            return formatCurrency(amount, targetCode, decimals);
         }
 
         const sourceRate = rates?.[fromCode];
@@ -136,11 +143,12 @@ export default function useCurrency(sourceCurrency = 'DKK') {
         ) {
             return formatCurrency(
                 (amount / sourceRate) * targetRate,
-                targetCode
+                targetCode,
+                decimals
             );
         }
 
-        return formatCurrency(amount, fromCode);
+        return formatCurrency(amount, fromCode, decimals);
     };
 
     return {
