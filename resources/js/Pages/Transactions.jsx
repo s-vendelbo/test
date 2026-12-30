@@ -17,7 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
-import { confirmAction } from '@/lib/appSettings';
+import { confirmAction, getAppSettings } from '@/lib/appSettings';
 
 const currencies = ['DKK', 'EUR', 'USD', 'GBP'];
 
