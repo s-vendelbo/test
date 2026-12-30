@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import useCurrency from '@/hooks/useCurrency';
 import AppLayout from '@/Layouts/AppLayout';
 import { Head, Link, router } from '@inertiajs/react';
@@ -84,67 +84,56 @@ const [historyPeriod, setHistoryPeriod] = useState('all');
             { preserveScroll: true }
         );
     };
-const chartData = history.map((record) => ({
+const chartData = useMemo(() => history.map((record) => ({
     date: new Date(record.date).toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
     }),
     timestamp: new Date(record.date).getTime(),
     price: Number(record.price),
-}));
+})), [history]);
 
-const filteredChartData = chartData.filter((record) => {
+const filteredChartData = useMemo(() => chartData.filter((record) => {
     if (historyPeriod === 'all') return true;
 
     const days = historyPeriod === '7d' ? 7 : 30;
     const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
 
     return record.timestamp >= cutoff;
-});
+}), [chartData, historyPeriod]);
 
-const periodPrices = filteredChartData.map((record) => record.price);
+const priceStats = useMemo(() => {
+    const prices = filteredChartData.map((record) => record.price);
+    if (prices.length === 0) return null;
 
-const priceStats = periodPrices.length > 0
-    ? {
-        highest: Math.max(...periodPrices),
-        lowest: Math.min(...periodPrices),
-        average: periodPrices.reduce((sum, price) => sum + price, 0) / periodPrices.length,
-    }
-    : null;
-const prediction = (() => {
-    if (filteredChartData.length < 2) {
-        return null;
-    }
+    return {
+        highest: Math.max(...prices),
+        lowest: Math.min(...prices),
+        average: prices.reduce((sum, price) => sum + price, 0) / prices.length,
+    };
+}, [filteredChartData]);
+
+const prediction = useMemo(() => {
+    if (filteredChartData.length < 2) return null;
 
     const firstPrice = filteredChartData[0].price;
     const latestPrice = filteredChartData[filteredChartData.length - 1].price;
-
-    if (firstPrice <= 0) {
-        return null;
-    }
+    if (firstPrice <= 0) return null;
 
     const change = ((latestPrice - firstPrice) / firstPrice) * 100;
 
     return {
         change,
-        direction: change > 2
-            ? 'Bullish'
-            : change < -2
-                ? 'Bearish'
-                : 'Stable',
+        direction: change > 2 ? 'Bullish' : change < -2 ? 'Bearish' : 'Stable',
     };
-})();
-    const priceMovement = (() => {
-    if (chartData.length < 2) {
-        return null;
-    }
+}, [filteredChartData]);
+
+const priceMovement = useMemo(() => {
+    if (chartData.length < 2) return null;
 
     const firstPrice = chartData[0].price;
     const latestPrice = chartData[chartData.length - 1].price;
-
-    if (firstPrice <= 0) {
-        return null;
-    }
+    if (firstPrice <= 0) return null;
 
     const change = ((latestPrice - firstPrice) / firstPrice) * 100;
 
@@ -153,7 +142,7 @@ const prediction = (() => {
         increased: change > 0,
         decreased: change < 0,
     };
-})();
+}, [chartData]);
 
     const saveToWatchlist = () => {
         if (watchlist.saved) {
