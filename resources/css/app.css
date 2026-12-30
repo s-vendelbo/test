@@ -757,4 +757,4 @@ html, body, #app { overflow-x: clip; }
 
 /* Hover lift was making some cards escape their clipping ancestors. Keep the
    feedback in colour and shadow instead of moving the whole card. */
-[class*="hover:-translate-y-"]:hover { transform: none !important; }
+[class*="hover:-translate-y-"]:hover { translate: 0 0 !important; }
