@@ -413,7 +413,7 @@ useEffect(() => {
                 ? Math.round((withSteamPrice.length / marketable.length) * 100)
                 : 0,
         };
-   }, [skins, portfolioSkins]);
+   }, [skins]);
 
     const allocationSource = Object.keys(allocation || {}).length
         ? allocation
@@ -706,17 +706,17 @@ const safeCollectionPage = Math.min(
     safeCollectionPage * collectionPageSize
 );
 
-    const exteriors = [...new Set(
+    const exteriors = useMemo(() => [...new Set(
         skins.map((skin) => skin.exterior).filter(Boolean)
-    )];
+    )], [skins]);
 
-    const weapons = [...new Set(
+    const weapons = useMemo(() => [...new Set(
         skins.map((skin) => skin.weapon).filter(Boolean)
-    )].sort();
+    )].sort(), [skins]);
 
-    const rarities = [...new Set(
+    const rarities = useMemo(() => [...new Set(
         skins.map((skin) => skin.rarity).filter(Boolean)
-    )].sort();
+    )].sort(), [skins]);
 
     const collectionInsights = useMemo(() => {
         const variants = new Set(
@@ -754,11 +754,20 @@ const safeCollectionPage = Math.min(
         };
     }, [skins, portfolioSkins]);
 
-    const allocationData = allocationSource?.[allocationType] || [];
-    const allocationTotal = allocationData.reduce((total, item) => total + Number(item.value || 0), 0);
-    const largestAllocation = allocationData.reduce(
-        (largest, item) => Number(item.value || 0) > Number(largest?.value || 0) ? item : largest,
-        null
+    const allocationData = useMemo(
+        () => allocationSource?.[allocationType] || [],
+        [allocationSource, allocationType]
+    );
+    const allocationTotal = useMemo(
+        () => allocationData.reduce((total, item) => total + Number(item.value || 0), 0),
+        [allocationData]
+    );
+    const largestAllocation = useMemo(
+        () => allocationData.reduce(
+            (largest, item) => Number(item.value || 0) > Number(largest?.value || 0) ? item : largest,
+            null
+        ),
+        [allocationData]
     );
 
     const chartHistory = useMemo(() => {
