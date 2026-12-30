@@ -1,0 +1,948 @@
+import AppLayout from '@/Layouts/AppLayout';
+import React, { useState } from 'react';
+import { Head, useForm, router, Link } from '@inertiajs/react';
+import {
+    Activity, Bell, BriefcaseBusiness, ChartNoAxesCombined,
+    CircleHelp, CreditCard, Gem, LayoutDashboard, LogOut,
+    Menu, Package, Plus, Search, Settings, ShieldCheck,
+    ShoppingBag, TrendingUp, Wallet, X, Trash2, Receipt,
+    AlertTriangle, ArrowUpRight, ArrowDownRight,
+} from 'lucide-react';
+
+const money = (value, currency = 'DKK') =>
+    new Intl.NumberFormat('da-DK', {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+
+const number = (value) =>
+    new Intl.NumberFormat('da-DK', {
+        maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+
+const percent = (value) =>
+    `${Number(value || 0) > 0 ? '+' : ''}${number(value)}%`;
+
+function NavItem({ icon: Icon, children, active = false, href = '#' }) {
+    return (
+        <Link
+            href={href}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
+                active
+            ? 'bg-violet-500/15 font-semibold text-violet-300'
+            : 'text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200'
+            }`}
+        >
+            <Icon size={17} />
+            {children}
+        </Link>
+    );
+}
+
+function Metric({ icon: Icon, label, value, note, positive, negative }) {
+    return (
+        <div className="rounded-2xl border border-violet-500/10 bg-[#151322] p-5 transition-colors hover:border-violet-500/25">
+            <div className="flex items-center justify-between">
+                <span className="text-[12px] text-zinc-500">{label}</span>
+                <div className="rounded-xl border border-white/[0.06] bg-white/[0.035] p-2 text-zinc-400">
+                    <Icon size={17} />
+                </div>
+            </div>
+
+            <div className={`mt-4 text-[25px] font-semibold tracking-tight ${
+                positive ? 'text-emerald-400'
+                    : negative ? 'text-rose-400'
+                        : 'text-white'
+            }`}>
+                {value}
+            </div>
+
+            <div className="mt-2 text-[11px] text-zinc-500">{note}</div>
+        </div>
+    );
+}
+
+function AddSkinModal({ show, close }) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        market_hash_name: '',
+        weapon_name: '',
+        skin_name: '',
+        category: '',
+        exterior: '',
+        rarity: '',
+        float_value: '',
+        paint_seed: '',
+        is_stattrak: false,
+        is_souvenir: false,
+        purchase_price: '',
+        purchase_currency: 'DKK',
+        acquired_at: '',
+        notes: '',
+    });
+
+    if (!show) return null;
+
+    const submit = (event) => {
+        event.preventDefault();
+
+        post('/skins', {
+            onSuccess: () => {
+                reset();
+                close();
+            },
+        });
+    };
+
+    const fieldClass = "w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-400/50";
+
+    return (
+        <div
+            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget) close();
+            }}
+        >
+            <form
+                onSubmit={submit}
+                className="my-6 w-full max-w-xl rounded-2xl border border-white/10 bg-[#121a1b] p-6 shadow-2xl"
+            >
+                <div className="mb-6 flex items-center justify-between">
+                    <div>
+                        <h2 className="text-lg font-semibold">Add portfolio item</h2>
+                        <p className="mt-1 text-xs text-zinc-500">
+                            Save a skin to your personal inventory.
+                        </p>
+                    </div>
+                    <button type="button" onClick={close} className="text-zinc-500 hover:text-white">
+                        <X size={19} />
+                    </button>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                        <label className="mb-2 block text-xs text-zinc-400">Full market name *</label>
+                        <input
+                            required
+                            value={data.market_hash_name}
+                            onChange={(e) => setData('market_hash_name', e.target.value)}
+                            placeholder="AK-47 | Redline (Field-Tested)"
+                            className={fieldClass}
+                        />
+                        {errors.market_hash_name && <p className="mt-1 text-xs text-red-400">{errors.market_hash_name}</p>}
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Weapon</label>
+                        <input value={data.weapon_name} onChange={(e) => setData('weapon_name', e.target.value)} placeholder="AK-47" className={fieldClass} />
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Skin name</label>
+                        <input value={data.skin_name} onChange={(e) => setData('skin_name', e.target.value)} placeholder="Redline" className={fieldClass} />
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Category</label>
+                        <select value={data.category} onChange={(e) => setData('category', e.target.value)} className={fieldClass}>
+                            <option value="">Select category</option>
+                            <option value="Rifle">Rifle</option>
+                            <option value="Pistol">Pistol</option>
+                            <option value="Knife">Knife</option>
+                            <option value="Gloves">Gloves</option>
+                            <option value="Sniper Rifle">Sniper rifle</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Exterior</label>
+                        <select value={data.exterior} onChange={(e) => setData('exterior', e.target.value)} className={fieldClass}>
+                            <option value="">Select exterior</option>
+                            <option value="Factory New">Factory New</option>
+                            <option value="Minimal Wear">Minimal Wear</option>
+                            <option value="Field-Tested">Field-Tested</option>
+                            <option value="Well-Worn">Well-Worn</option>
+                            <option value="Battle-Scarred">Battle-Scarred</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Float value</label>
+                        <input type="number" min="0" max="1" step="0.00000001" value={data.float_value} onChange={(e) => setData('float_value', e.target.value)} placeholder="0.12345678" className={fieldClass} />
+                        {errors.float_value && <p className="mt-1 text-xs text-red-400">{errors.float_value}</p>}
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Paint seed</label>
+                        <input type="number" min="0" max="65535" value={data.paint_seed} onChange={(e) => setData('paint_seed', e.target.value)} placeholder="Example: 661" className={fieldClass} />
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Purchase price</label>
+                        <input type="number" min="0" step="0.01" value={data.purchase_price} onChange={(e) => setData('purchase_price', e.target.value)} placeholder="0.00" className={fieldClass} />
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Currency</label>
+                        <select value={data.purchase_currency} onChange={(e) => setData('purchase_currency', e.target.value)} className={fieldClass}>
+                            <option value="DKK">DKK</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                            <option value="GBP">GBP</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">Acquisition date</label>
+                        <input type="date" value={data.acquired_at} onChange={(e) => setData('acquired_at', e.target.value)} className={fieldClass} />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+                        <label className="flex items-center gap-2 text-xs text-zinc-400">
+                            <input type="checkbox" checked={data.is_stattrak} onChange={(e) => setData('is_stattrak', e.target.checked)} />
+                            StatTrak
+                        </label>
+                        <label className="flex items-center gap-2 text-xs text-zinc-400">
+                            <input type="checkbox" checked={data.is_souvenir} onChange={(e) => setData('is_souvenir', e.target.checked)} />
+                            Souvenir
+                        </label>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                        <label className="mb-2 block text-xs text-zinc-400">Notes</label>
+                        <textarea rows="2" value={data.notes} onChange={(e) => setData('notes', e.target.value)} placeholder="Optional notes..." className={fieldClass} />
+                    </div>
+                </div>
+
+                <div className="mt-6 flex justify-end gap-2">
+                    <button type="button" onClick={close} className="rounded-xl border border-white/10 px-4 py-2.5 text-xs text-zinc-300">
+                        Cancel
+                    </button>
+                    <button disabled={processing} type="submit" className="rounded-xl bg-violet-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-violet-500/15 transition hover:bg-violet-400 disabled:opacity-50">
+                        {processing ? 'Saving...' : 'Save to portfolio'}
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+}
+
+function BulkPurchaseModal({ show, close, groups = [] }) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        market_hash_name: '',
+        amount: '',
+        fee: '0',
+        currency: 'DKK',
+        occurred_at: new Date().toLocaleDateString('en-CA'),
+    });
+
+    if (!show) return null;
+
+    const selectedGroup = groups.find(
+        (group) => group.market_hash_name === data.market_hash_name
+    );
+
+    const fieldClass =
+        "w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none focus:border-violet-400/50";
+
+    const submit = (event) => {
+        event.preventDefault();
+
+        if (!selectedGroup) return;
+
+        const confirmed = window.confirm(
+            `Set this purchase price for all ${selectedGroup.count} copies of ${selectedGroup.market_hash_name}? Existing purchase prices will be replaced.`
+        );
+
+        if (!confirmed) return;
+
+        post('/skins/bulk-purchase', {
+            onSuccess: () => {
+                reset();
+                close();
+            },
+        });
+    };
+
+    return (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm">
+            <form
+                onSubmit={submit}
+                className="my-6 w-full max-w-lg rounded-2xl border border-white/10 bg-[#121a1b] p-6 shadow-2xl"
+            >
+                <div className="mb-6 flex items-center justify-between">
+                    <div>
+                        <h2 className="text-lg font-semibold">Bulk buy price</h2>
+                        <p className="mt-1 text-xs text-zinc-500">
+                            Set one purchase price for every copy of a skin.
+                        </p>
+                    </div>
+                    <button type="button" onClick={close} className="text-zinc-500 hover:text-white">
+                        <X size={19} />
+                    </button>
+                </div>
+
+                <div className="space-y-4">
+                    <div>
+                        <label className="mb-2 block text-xs text-zinc-400">
+                            Skin type
+                        </label>
+                        <select
+                            required
+                            value={data.market_hash_name}
+                            onChange={(e) => setData('market_hash_name', e.target.value)}
+                            className={fieldClass}
+                        >
+                            <option value="">Select a skin type</option>
+                            {groups.map((group) => (
+                                <option
+                                    key={group.market_hash_name}
+                                    value={group.market_hash_name}
+                                >
+                                    {group.market_hash_name} ({group.count} copies)
+                                </option>
+                            ))}
+                        </select>
+                        {errors.market_hash_name && (
+                            <p className="mt-1 text-xs text-red-400">{errors.market_hash_name}</p>
+                        )}
+                    </div>
+
+                    {selectedGroup && (
+                        <div className="rounded-xl border border-violet-400/15 bg-violet-400/[0.04] p-3 text-xs text-violet-200">
+                            This will update {selectedGroup.count} owned copies.
+                        </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label className="mb-2 block text-xs text-zinc-400">
+                                Buy price per copy
+                            </label>
+                            <input
+                                required
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                value={data.amount}
+                                onChange={(e) => setData('amount', e.target.value)}
+                                placeholder="0.00"
+                                className={fieldClass}
+                            />
+                            {errors.amount && <p className="mt-1 text-xs text-red-400">{errors.amount}</p>}
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-xs text-zinc-400">
+                                Fee per copy
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={data.fee}
+                                onChange={(e) => setData('fee', e.target.value)}
+                                className={fieldClass}
+                            />
+                            {errors.fee && <p className="mt-1 text-xs text-red-400">{errors.fee}</p>}
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-xs text-zinc-400">
+                                Currency
+                            </label>
+                            <select
+                                value={data.currency}
+                                onChange={(e) => setData('currency', e.target.value)}
+                                className={fieldClass}
+                            >
+                                <option value="DKK">DKK</option>
+                                <option value="EUR">EUR</option>
+                                <option value="USD">USD</option>
+                                <option value="GBP">GBP</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-xs text-zinc-400">
+                                Purchase date
+                            </label>
+                            <input
+                                required
+                                type="date"
+                                value={data.occurred_at}
+                                onChange={(e) => setData('occurred_at', e.target.value)}
+                                className={fieldClass}
+                            />
+                        </div>
+                    </div>
+
+                    <p className="text-[11px] leading-5 text-amber-300/80">
+                        Existing purchase prices and purchase records for these copies will be replaced. Current market prices will not change.
+                    </p>
+                </div>
+
+                <div className="mt-6 flex justify-end gap-2">
+                    <button
+                        type="button"
+                        onClick={close}
+                        className="rounded-xl border border-white/10 px-4 py-2.5 text-xs text-zinc-300"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        disabled={processing || groups.length === 0}
+                        type="submit"
+                        className="rounded-xl bg-violet-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-violet-500/15 transition hover:bg-violet-400 disabled:opacity-50"
+                    >
+                        {processing ? 'Saving...' : 'Apply to all copies'}
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+}
+
+export default function Dashboard({
+    auth,
+    skins = {},
+    bulkPurchaseGroups = [],
+    filters = {},
+    metrics = {},
+    triggeredAlertsCount = 0,
+    pricingHealth = {},
+}) {
+    const [showAdd, setShowAdd] = useState(false);
+    const [showBulkPurchase, setShowBulkPurchase] = useState(false);
+   const [search, setSearch] = useState(filters.search || '');
+
+const filteredSkins = Array.isArray(skins.data) ? skins.data : [];
+
+const submitSearch = (event) => {
+    event.preventDefault();
+
+    router.get('/', { search, page: 1 }, {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
+};
+
+    const initials = (auth?.user?.name || 'SV')
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+
+    const removeSkin = (skin) => {
+        if (window.confirm(`Remove ${skin.market_hash_name} from your portfolio?`)) {
+            router.delete(`/skins/${skin.id}`);
+        }
+    };
+
+    const unrealized = Number(metrics.unrealized_profit || 0);
+    const realized = Number(metrics.realized_profit || 0);
+    const totalProfit = Number(metrics.total_profit || 0);
+
+    const totalRoi = Number(metrics.roi || 0);
+    const unrealizedRoi = Number(metrics.unrealized_roi || 0);
+    const realizedRoi = Number(metrics.realized_roi || 0);
+
+    const pricingCoverage = metrics.total_items
+        ? Math.round((Number(metrics.priced_items || 0) / Number(metrics.total_items)) * 100)
+        : 0;
+
+    const nav = (
+    <nav className="space-y-1">
+        <NavItem icon={LayoutDashboard} active href="/">Overview</NavItem>
+
+        <NavItem icon={BriefcaseBusiness} href="/skins">My portfolio</NavItem>
+        <NavItem icon={Package} href="/skins">Inventory</NavItem>
+        <NavItem icon={Activity} href="/transactions">Transactions</NavItem>
+
+        <NavItem icon={ShoppingBag} href="/market">Market explorer</NavItem>
+        <NavItem icon={ChartNoAxesCombined} href="/analytics">Market insights</NavItem>
+        <NavItem icon={TrendingUp} href="/watchlist">Watchlist</NavItem>
+        <NavItem icon={Bell} href="/price-alerts">Price alerts</NavItem>
+
+        <NavItem icon={Gem} href="/steam">Steam connection</NavItem>
+        <NavItem icon={BriefcaseBusiness} href="/community">Community</NavItem>
+    </nav>
+);
+
+    return (
+    <AppLayout title="Dashboard">
+            <Head title="Portfolio Dashboard" />
+
+            
+                    <div className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 sm:py-9">
+                        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+                            <div>
+                                <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-violet-400">
+                                   <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                                    Your command centre
+                                </div>
+                                <h1 className="text-[27px] font-semibold tracking-tight sm:text-[32px]">
+    Welcome, {auth?.user?.name || 'Investor'}<span className="text-violet-400">.</span>
+</h1>
+                                <p className="mt-1.5 text-[12px] text-zinc-500">
+                                    Your CS2 portfolio, investment costs and market performance.
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={() => setShowAdd(true)}
+                                className="flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-[12px] font-bold text-white shadow-lg shadow-violet-500/15 transition hover:bg-violet-400"
+                            >
+                                <Plus size={16} /> Add item
+                            </button>
+                        </div>
+
+                        <div className="mb-5 flex items-center gap-2 rounded-xl border border-sky-400/[0.15] bg-sky-400/[0.045] px-4 py-3 text-[11px] text-sky-200/80">
+                            <ShieldCheck size={14} className="shrink-0 text-sky-400" />
+                            Skinport market prices are shown in DKK when available. Pricing synchronization is configured hourly when the scheduler is running.
+                        </div>
+
+                        {metrics.accounting_complete === false && (
+                            <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.045] px-4 py-3">
+                                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-300" />
+                                <div>
+                                    <p className="text-xs font-semibold text-amber-200">
+                                        Some portfolio accounting data is incomplete
+                                    </p>
+                                    <p className="mt-1 text-[11px] leading-5 text-amber-100/60">
+                                        {metrics.incomplete_cost_basis_items || 0} item(s) have incomplete purchase cost data.
+                                        {metrics.incomplete_realized_sales
+                                            ? ` ${metrics.incomplete_realized_sales} sold item(s) have incomplete sale data.`
+                                            : ''}
+                                        Incomplete items are excluded from profit and ROI calculations.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            <Metric
+                                icon={Wallet}
+                                label="Current portfolio value"
+                                value={money(metrics.current_value)}
+                                note={`${metrics.priced_items || 0} of ${metrics.total_items || 0} owned items priced in DKK`}
+                            />
+
+                            <Metric
+                                icon={CreditCard}
+                                label="Lifetime invested capital"
+                                value={money(metrics.total_invested)}
+                                note={`${metrics.cost_basis_items || 0} items with complete DKK cost basis`}
+                            />
+
+                            <Metric
+    icon={ChartNoAxesCombined}
+    label="Total profit / loss"
+    value={money(metrics.total_profit)}
+    note={`${metrics.roi || 0}% total ROI on lifetime invested capital`}
+    positive={Number(metrics.total_profit || 0) > 0}
+    negative={Number(metrics.total_profit || 0) < 0}
+/>
+
+                            <Metric
+                                icon={TrendingUp}
+                                label="Total portfolio ROI"
+                                value={percent(totalRoi)}
+                                note="Total profit divided by lifetime invested capital"
+                                positive={totalProfit > 0}
+                                negative={totalProfit < 0}
+                            />
+
+                            <Metric
+                                icon={Activity}
+                                label="Unrealised profit / loss"
+                                value={money(unrealized)}
+                                note={`${percent(unrealizedRoi)} unrealised ROI on owned invested capital`}
+                                positive={unrealized > 0}
+                                negative={unrealized < 0}
+                            />
+
+                            <Metric
+                                icon={Receipt}
+                                label="Realised profit / loss"
+                                value={money(realized)}
+                                note={`${percent(realizedRoi)} realised ROI · ${metrics.realized_sales || 0} recorded sales`}
+                                positive={realized > 0}
+                                negative={realized < 0}
+                            />
+                        </section>
+
+                        <section className="mt-5 grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-2xl border border-white/[0.065] bg-[#151322] p-5">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-zinc-500">Items owned</span>
+                                    <Package size={17} className="text-zinc-500" />
+                                </div>
+                                <p className="mt-3 text-2xl font-semibold text-white">{metrics.total_items || 0}</p>
+                                <p className="mt-1 text-[11px] text-zinc-500">Currently in your portfolio</p>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/[0.065] bg-[#151322] p-5">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-zinc-500">Pricing coverage</span>
+                                    <Activity size={17} className="text-zinc-500" />
+                                </div>
+                                <p className="mt-3 text-2xl font-semibold text-white">{pricingCoverage}%</p>
+                                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/5">
+                                    <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-sky-400 transition-all"
+                                        style={{ width: `${Math.min(100, pricingCoverage)}%` }}
+                                    />
+                                </div>
+                                <p className="mt-2 text-[11px] text-zinc-500">
+                                    {metrics.unpriced_items || 0} items without a DKK market price
+                                </p>
+                            </div>
+                        </section>
+
+                        <section className="mt-5 rounded-2xl border border-violet-500/15 bg-[#151322] p-5 shadow-lg shadow-black/10">
+                            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-[14px] font-semibold">Price Intelligence</h2>
+                                    <p className="mt-1 text-[11px] text-zinc-500">
+                                        Freshness and reliability of your portfolio prices.
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.025] px-3 py-2">
+                                    <Activity size={14} className="text-emerald-400" />
+                                    <span className="text-xs font-semibold text-white">
+                                        {Number(pricingHealth.coverage_percent || 0)}% coverage
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
+                                <div className="rounded-xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.07] to-transparent p-4 transition-colors hover:border-emerald-400/25">
+                                    <p className="text-[11px] text-emerald-300">Fresh</p>
+                                    <p className="mt-2 text-2xl font-semibold text-white">
+                                        {pricingHealth.fresh || 0}
+                                    </p>
+                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                        Updated within 24h
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl border border-amber-400/15 bg-gradient-to-br from-amber-400/[0.07] to-transparent p-4 transition-colors hover:border-amber-400/25">
+                                    <p className="text-[11px] text-amber-300">Aging</p>
+                                    <p className="mt-2 text-2xl font-semibold text-white">
+                                        {pricingHealth.aging || 0}
+                                    </p>
+                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                        24–72 hours old
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl border border-orange-400/15 bg-gradient-to-br from-orange-400/[0.07] to-transparent p-4 transition-colors hover:border-orange-400/25">
+                                    <p className="text-[11px] text-orange-300">Stale</p>
+                                    <p className="mt-2 text-2xl font-semibold text-white">
+                                        {pricingHealth.stale || 0}
+                                    </p>
+                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                        Older than 72h
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl border border-rose-400/15 bg-gradient-to-br from-rose-400/[0.07] to-transparent p-4 transition-colors hover:border-rose-400/25">
+                                    <p className="text-[11px] text-rose-300">Missing</p>
+                                    <p className="mt-2 text-2xl font-semibold text-white">
+                                        {pricingHealth.missing || 0}
+                                    </p>
+                                    <p className="mt-1 text-[10px] text-zinc-500">
+                                        No DKK price available
+                                    </p>
+                                </div>
+                            </div>
+
+                            {(Number(pricingHealth.stale || 0) > 0 ||
+                                Number(pricingHealth.missing || 0) > 0) && (
+                                <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-400/15 bg-gradient-to-r from-amber-400/[0.07] to-transparent px-4 py-3.5">
+                                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-300" />
+                                    <p className="text-[11px] leading-5 text-amber-100/70">
+                                        {Number(pricingHealth.stale || 0)} prices are stale and{' '}
+                                        {Number(pricingHealth.missing || 0)} items have no DKK price.
+                                        Some portfolio values may therefore be incomplete or outdated.
+                                    </p>
+                                </div>
+                            )}
+
+                            <div className="mt-4 flex items-center justify-between text-[11px] text-zinc-400">
+                                <span>
+                                    {pricingHealth.total_items || 0} owned items checked
+                                </span>
+                                <Link
+                                    href="/skins"
+                                    className="font-semibold text-violet-400 hover:text-violet-300"
+                                >
+                                    View portfolio →
+                                </Link>
+                            </div>
+                        </section>
+
+                        <section className="mt-5 rounded-2xl border border-white/[0.065] bg-[#151322] p-5">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-[14px] font-semibold">Portfolio performance</h2>
+                                    <p className="mt-1 text-[11px] text-zinc-500">
+                                        Your lifetime results, separated by owned and sold items.
+                                    </p>
+                                </div>
+                                <Link href="/skins" className="text-xs font-semibold text-violet-400 hover:text-violet-300">
+                                    View portfolio →
+                                </Link>
+                            </div>
+
+                            <div className="grid gap-4 sm:grid-cols-3">
+                                <div className="rounded-xl border border-violet-400/10 bg-gradient-to-br from-violet-400/[0.07] to-transparent p-4 transition-colors hover:border-violet-400/25">
+                                    <p className="text-[11px] text-zinc-500">Unrealised ROI</p>
+                                    <p className={`mt-2 text-xl font-bold ${unrealized >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                        {percent(unrealizedRoi)}
+                                    </p>
+                                    <p className="mt-1 text-[11px] text-zinc-400">
+                                        {money(metrics.owned_invested)} owned capital
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl border border-sky-400/10 bg-gradient-to-br from-sky-400/[0.07] to-transparent p-4 transition-colors hover:border-sky-400/25">
+                                    <p className="text-[11px] text-zinc-500">Realised ROI</p>
+                                    <p className={`mt-2 text-xl font-bold ${realized >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                        {percent(realizedRoi)}
+                                    </p>
+                                    <p className="mt-1 text-[11px] text-zinc-400">
+                                        {money(metrics.sold_invested)} sold capital
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl border border-sky-400/10 bg-gradient-to-br from-sky-400/[0.07] to-transparent p-4 transition-colors hover:border-sky-400/25">
+                                    <p className="text-[11px] text-zinc-500">Total ROI</p>
+                                    <p className={`mt-2 text-xl font-bold ${totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                        {percent(totalRoi)}
+                                    </p>
+                                    <p className="mt-1 text-[11px] text-zinc-400">
+                                        {money(metrics.total_invested)} lifetime capital
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section id="inventory" className="mt-6 rounded-2xl border border-violet-500/15 bg-[#151322] shadow-lg shadow-black/10">
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.055] px-5 py-5 sm:px-6">
+                                <div>
+                                    <h2 className="text-[14px] font-semibold">Your inventory</h2>
+                                    <p className="mt-1 text-[11px] text-zinc-500">
+                                        Saved CS2 skins, purchase costs and market prices
+                                    </p>
+                                </div>
+                              <div className="flex items-center gap-4">
+    <button
+        onClick={() => setShowBulkPurchase(true)}
+        className="flex items-center gap-1.5 text-xs font-semibold text-violet-300 hover:text-violet-300"
+    >
+        <Receipt size={14} /> Bulk buy price
+    </button>
+
+    <button
+        onClick={() => setShowAdd(true)}
+        className="flex items-center gap-1.5 text-xs font-semibold text-violet-300 hover:text-violet-300"
+    >
+        <Plus size={14} /> Add holding
+    </button>
+</div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+    <form onSubmit={submitSearch} className="flex min-w-[190px] flex-1 gap-2 sm:max-w-md">
+        <div className="relative flex-1">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600" />
+            <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search your inventory..."
+                className="w-full rounded-lg border border-white/[0.07] bg-black/20 py-2 pl-9 pr-3 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-violet-400/50"
+            />
+        </div>
+        <button type="submit" className="rounded-lg border border-violet-400/15 bg-violet-500/[0.04] px-3 py-2 text-[11px] font-medium text-zinc-300 transition hover:border-violet-400/35 hover:bg-violet-500/[0.10] hover:text-violet-200">
+            Search
+        </button>
+    </form>
+
+    <span className="text-[11px] text-zinc-400">
+        {skins.total || 0} matching items
+    </span>
+</div>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[1050px] table-fixed text-left">
+                                    <thead className="border-b border-violet-500/10 bg-violet-500/[0.035] text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-300">
+                                        <tr>
+                                            <th className="w-[28%] px-6 py-3">Item</th>
+                                            <th className="w-[16%] px-4 py-3">Condition / float</th>
+                                            <th className="w-[14%] px-4 py-3 text-right">Purchase price</th>
+                                            <th className="w-[14%] px-4 py-3 text-right">Current price</th>
+                                            <th className="w-[14%] px-4 py-3 text-right">Profit / ROI</th>
+                                            <th className="w-[10%] px-4 py-3 text-right">Details</th>
+                                            <th className="w-[4%] px-5 py-3"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredSkins.map((skin) => (
+                                            <tr key={skin.id} className="border-t border-white/[0.045] transition-colors duration-200 hover:bg-violet-500/[0.045]">
+                                                <td className="px-6 py-4">
+                                                    <Link
+                                                        href={`/skins/${skin.id}`}
+                                                        className="block truncate text-xs font-semibold text-zinc-100 transition hover:text-violet-400"
+                                                    >
+                                                        {skin.market_hash_name}
+                                                    </Link>
+                                                    <div className="mt-1 text-[10px] text-zinc-500">
+                                                        {[
+                                                            skin.category,
+                                                            skin.is_stattrak ? 'StatTrak' : null,
+                                                            skin.is_souvenir ? 'Souvenir' : null,
+                                                        ].filter(Boolean).join(' · ') || 'CS2 skin'}
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-4 py-4">
+                                                    <div className="text-[11px] font-medium text-zinc-200">{skin.exterior || 'Not specified'}</div>
+                                                    <div className="mt-1 text-[10px] text-zinc-500">
+                                                        Float: {skin.float_value ?? '—'}
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-4 py-4 text-right text-xs font-medium text-zinc-300">
+                                                    {skin.purchase_price !== null
+                                                        ? money(skin.purchase_price, skin.purchase_currency || 'DKK')
+                                                        : '—'}
+                                                </td>
+
+                                                <td className="px-4 py-4 text-right text-xs font-bold text-white">
+                                                    {skin.current_price !== null
+                                                        ? money(skin.current_price, skin.current_price_currency || 'DKK')
+                                                        : 'Not priced'}
+                                                </td>
+
+                                                <td className="px-4 py-4 text-right">
+    {skin.portfolio_accounting_status === 'complete' ? (
+        <>
+            <div className={`text-xs font-bold ${
+                Number(skin.portfolio_profit) >= 0
+                    ? 'text-emerald-400'
+                    : 'text-rose-400'
+            }`}>
+                {money(skin.portfolio_profit)}
+            </div>
+            <div className="mt-1 text-[10px] font-medium text-zinc-400">
+                {percent(skin.portfolio_return_percent)}
+            </div>
+        </>
+    ) : (
+        <span className="text-[11px] text-zinc-400">
+            {skin.portfolio_accounting_status === 'missing_cost'
+                ? 'Cost unavailable'
+                : 'Price unavailable'}
+        </span>
+    )}
+</td>
+
+                                                <td className="px-4 py-4 text-right text-[10px] text-zinc-500">
+                                                    {skin.paint_seed !== null ? `Seed ${skin.paint_seed}` : '—'}
+                                                </td>
+
+                                                <td className="px-5 py-4 text-right">
+                                                    <button
+                                                        onClick={() => removeSkin(skin)}
+                                                        title="Remove item"
+                                                        className="rounded-lg p-2 text-zinc-600 transition-colors hover:bg-rose-400/10 hover:text-rose-400"
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+
+                                        {filteredSkins.length === 0 && (
+                                            <tr>
+                                                <td colSpan="7" className="px-6 py-14 text-center">
+                                                    <Package className="mx-auto mb-3 text-zinc-600" size={25} />
+                                                    <div className="text-sm font-medium text-zinc-300">
+                                                        {search ? 'No matching items found' : 'Your portfolio is empty'}
+                                                    </div>
+                                                    <p className="mt-1 text-xs text-zinc-600">
+                                                        {search ? 'Try another search.' : 'Add your first CS2 skin to get started.'}
+                                                    </p>
+                                                    {!search && (
+                                                        <button
+                                                            onClick={() => setShowAdd(true)}
+                                                            className="mt-4 rounded-lg bg-violet-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-violet-400"
+                                                        >
+                                                            Add your first skin
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-violet-500/10 bg-black/10 px-6 py-4">
+    <span className="text-[11px] text-zinc-400">
+        Showing {skins.from || 0}–{skins.to || 0} of {skins.total || 0} items
+    </span>
+
+    <div className="flex items-center gap-2">
+        <Link
+            href={skins.prev_page_url || '#'}
+            preserveScroll
+            className={`rounded-lg border border-white/10 px-3 py-2 text-[10px] transition-colors duration-200 ${
+                skins.prev_page_url
+                    ? 'text-zinc-300 hover:border-violet-400/40'
+                    : 'pointer-events-none text-zinc-700 opacity-40'
+            }`}
+        >
+            Previous
+        </Link>
+
+        <span className="text-[10px] text-zinc-500">
+            Page {skins.current_page || 1} of {skins.last_page || 1}
+        </span>
+
+        <Link
+            href={skins.next_page_url || '#'}
+            preserveScroll
+            className={`rounded-lg border border-white/10 px-3 py-2 text-[10px] ${
+                skins.next_page_url
+                    ? 'text-zinc-300 hover:border-violet-400/40'
+                    : 'pointer-events-none text-zinc-700 opacity-40'
+            }`}
+        >
+            Next
+        </Link>
+    </div>
+</div>
+                        </section>
+
+                        <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-white/[0.05] pt-5 text-[11px] text-zinc-400">
+                            <span>© 2026 SkinVault Pro</span>
+                            <span className="flex items-center gap-2">
+                                <ShieldCheck size={12} /> Account-protected portfolio
+                            </span>
+                        </footer>
+                    </div>
+                  <AddSkinModal show={showAdd} close={() => setShowAdd(false)} />
+                    <BulkPurchaseModal
+    show={showBulkPurchase}
+    close={() => setShowBulkPurchase(false)}
+    groups={bulkPurchaseGroups}
+/>
+       </AppLayout>
+    );
+}
