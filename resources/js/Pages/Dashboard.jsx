@@ -1,524 +1,369 @@
-import React, { useEffect, useState } from 'react';
-import useCurrency from '@/hooks/useCurrency';
+import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import useCurrency from '@/hooks/useCurrency';
 import {
     Activity,
     ArrowDownRight,
     ArrowRight,
     ArrowUpRight,
     BrainCircuit,
+    Boxes,
+    ChartNoAxesCombined,
     Layers3,
     Package,
     TrendingDown,
     TrendingUp,
-    Sparkles,
+    Wallet,
 } from 'lucide-react';
 
-const getSavedCurrency = () => {
-    try {
-        const settings = JSON.parse(localStorage.getItem('skinvault:settings') || '{}');
-        return settings.currency || 'EUR';
-    } catch {
-        return 'EUR';
-    }
-};
+const number = (value) => new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 0,
+}).format(Number(value || 0));
 
-
-const number = (value) =>
-    new Intl.NumberFormat('da-DK', {
-        maximumFractionDigits: 0,
-    }).format(Number(value || 0));
-
-function SectionHeader({ icon: Icon, title, subtitle, href, accent = 'violet' }) {
-    const colors = {
-        violet: 'text-violet-400',
-        emerald: 'text-emerald-400',
-        rose: 'text-rose-400',
-        sky: 'text-sky-400',
-        amber: 'text-amber-400',
-    };
-
+function SectionHeading({ eyebrow, title, description, href, action = 'View all', icon: Icon = Activity }) {
     return (
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <div className={`mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] ${colors[accent]}`}>
-                    <Icon size={14} />
-                    Market intelligence
+            <div className="min-w-0">
+                <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sv-accent">
+                    <Icon size={13} />
+                    {eyebrow}
                 </div>
-                <h2 className="text-lg font-semibold text-white">{title}</h2>
-                <p className="mt-1 text-xs text-zinc-400">{subtitle}</p>
+                <h2 className="text-lg font-semibold tracking-tight sv-text">{title}</h2>
+                {description && <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">{description}</p>}
             </div>
-
-           {href && (
-    <Link
-        href={href}
-        className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/[0.08] px-4 py-2.5 text-xs font-semibold text-violet-300 transition hover:border-violet-400/40 hover:bg-violet-500/[0.14]"
-    >
-        Explore market <ArrowRight size={14} />
-    </Link>
-)}
+            {href && (
+                <Link href={href} className="sb-dashboard-link">
+                    {action}<ArrowRight size={14} />
+                </Link>
+            )}
         </div>
     );
 }
 
-function SkinCard({ item, type = 'listed', formatMoney, game }) {
+function Metric({ label, value, detail, icon: Icon, tone = 'default', href }) {
+    const toneClass = tone === 'positive'
+        ? 'sb-dashboard-metric-positive'
+        : tone === 'negative'
+            ? 'sb-dashboard-metric-negative'
+            : '';
+
+    const content = (
+        <>
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.13em] sv-muted">{label}</p>
+                    <p className={`mt-3 break-words text-2xl font-semibold tracking-tight sv-text sm:text-[1.8rem] ${toneClass}`}>{value}</p>
+                </div>
+                {Icon && <span className="sb-dashboard-metric-icon"><Icon size={18} /></span>}
+            </div>
+            {detail && <p className="mt-3 text-[11px] leading-5 sv-muted">{detail}</p>}
+        </>
+    );
+
+    return href ? (
+        <Link href={href} className="sb-dashboard-metric sb-dashboard-metric-clickable">{content}</Link>
+    ) : (
+        <div className="sb-dashboard-metric">{content}</div>
+    );
+}
+
+function EmptyState({ children }) {
+    return (
+        <div className="flex min-h-[112px] items-center justify-center rounded-xl border border-dashed sv-border px-5 text-center text-xs leading-5 sv-muted">
+            {children}
+        </div>
+    );
+}
+
+function ItemCard({ item, game, formatMoney, mode = 'supply' }) {
     const change = Number(item.change_percent || 0);
     const positive = change > 0;
-
-    const name =
-        item.market_name ||
-        item.market_hash_name ||
-        'Unknown skin';
-
-    const image = item.image_url;
+    const name = item.market_name || item.market_hash_name || 'Unnamed item';
+    const marketHref = game === 'steam'
+        ? `/steam-community/market?search=${encodeURIComponent(item.market_hash_name || item.market_name || item.name || '')}`
+        : `/${game}/market/${item.id}`;
 
     return (
-        <Link
-            href={game === 'steam' ? `/steam-community/market?search=${encodeURIComponent(item.market_hash_name || item.market_name || item.name || '')}` : `/${game}/market/${item.id}`}
-            className="group relative flex w-[220px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111321] transition duration-200 hover:-translate-y-1 hover:border-violet-400/30 hover:bg-[#17192b] sm:w-[245px]"
-        >
-            <div className="relative flex h-[155px] items-center justify-center overflow-hidden bg-gradient-to-br from-[#22243a] via-[#181a2b] to-[#10111d] p-5">
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.12),transparent_70%)]" />
-                {image ? (
-                    <img
-                        src={image}
-                        alt={name}
-                        loading="lazy"
-                        className="relative z-10 h-full w-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.35)] transition duration-500 group-hover:scale-110"
-                    />
+        <Link href={marketHref} className="sb-dashboard-item-card group">
+            <div className="sb-dashboard-item-image">
+                {item.image_url ? (
+                    <img src={item.image_url} alt={name} loading="lazy" decoding="async" />
                 ) : (
-                    <Package size={38} className="text-zinc-700" />
+                    <Package size={32} className="sv-muted" />
                 )}
-
-                {type === 'movement' && (
-                    <div className={`absolute right-3 top-3 flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold ${
-                        positive
-                            ? 'bg-emerald-400/15 text-emerald-400'
-                            : 'bg-rose-400/15 text-rose-400'
-                    }`}>
+                {mode === 'movement' && (
+                    <span className={`sb-dashboard-change ${positive ? 'sv-positive' : 'sv-negative'}`}>
                         {positive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
                         {positive ? '+' : ''}{change.toFixed(2)}%
-                    </div>
-                )}
-
-                {type === 'ai' && (
-                    <div className="absolute right-3 top-3 flex items-center gap-1 rounded-lg border border-violet-400/20 bg-violet-500/15 px-2 py-1 text-[10px] font-bold text-violet-300">
-                        <Sparkles size={12} />
-                        AI PICK
-                    </div>
+                    </span>
                 )}
             </div>
-
-            <div className="relative flex flex-1 flex-col p-4">
-                <h3 className="min-h-[36px] text-xs font-semibold leading-5 text-zinc-100 line-clamp-2">
-                    {name}
-                </h3>
-
-                <div className="mt-auto flex items-end justify-between gap-2 border-t border-white/[0.06] pt-3">
-                    <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-500">{game === 'steam' ? 'Item value' : 'Market price'}</p>
-                        <p className="mt-1 text-base font-extrabold tracking-tight text-white">
-                            {formatMoney(item.min_price)}
+            <div className="flex min-w-0 flex-1 flex-col p-3.5">
+                <p className="line-clamp-2 min-h-10 text-xs font-semibold leading-5 sv-text">{name}</p>
+                <div className="mt-auto flex items-end justify-between gap-3 border-t sv-border pt-3">
+                    <div className="min-w-0">
+                        <p className="text-[9px] font-semibold uppercase tracking-wider sv-muted">
+                            {game === 'steam' ? 'Estimated item value' : 'Market price'}
                         </p>
+                        <p className="mt-1 truncate text-sm font-semibold tabular-nums sv-text">{formatMoney(item.min_price)}</p>
                     </div>
-
-                    {type === 'listed' && (
+                    {mode === 'supply' ? (
                         <div className="text-right">
-                            <p className="text-[10px] text-zinc-500">{game === 'steam' ? 'Quantity' : 'Listings'}</p>
-                            <p className="mt-1 text-sm font-semibold text-sky-300">
-                                {number(item.quantity)}
-                            </p>
+                            <p className="text-[9px] sv-muted">{game === 'steam' ? 'Quantity' : 'Listings'}</p>
+                            <p className="mt-1 text-xs font-semibold tabular-nums sv-accent">{number(item.quantity)}</p>
                         </div>
-                    )}
-
-                    {type === 'movement' && (
-                        <div className={`text-right text-[11px] font-semibold ${
-                            positive ? 'text-emerald-400' : 'text-rose-400'
-                        }`}>
-                            {positive ? 'Gaining' : 'Declining'}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </Link>
-    );
-}
-
-function AiCard({ item, formatMoney, game }) {
-    const profit = Number(item.net_profit || 0);
-    const roi = Number(item.expected_roi || 0);
-    const confidence = item.confidence_score;
-    const predicted = Number(item.predicted_price || 0);
-    const current = Number(item.current_price || item.min_price || 0);
-
-    return (
-        <Link
-            href={game === 'steam' ? `/steam-community/market?search=${encodeURIComponent(item.market_hash_name || item.market_name || item.name || '')}` : `/${game}/market/${item.id}`}
-            className="group relative w-[250px] shrink-0 overflow-hidden rounded-2xl border border-violet-400/[0.18] bg-gradient-to-br from-[#211a38] via-[#171629] to-[#111321] p-4 shadow-lg shadow-violet-950/10 transition-all duration-300 hover:-translate-y-1.5 hover:border-violet-400/45 hover:shadow-xl hover:shadow-violet-900/20 sm:w-[275px]"
-        >
-            <div className="flex items-start gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black/20">
-                    {item.image_url ? (
-                        <img
-                            src={item.image_url}
-                            alt={item.market_name || item.market_hash_name}
-                            loading="lazy"
-                            className="h-full w-full object-contain"
-                        />
                     ) : (
-                        <BrainCircuit size={22} className="text-violet-400" />
+                        <span className={`text-[10px] font-semibold ${positive ? 'sv-positive' : 'sv-negative'}`}>
+                            {positive ? 'Rising' : 'Falling'}
+                        </span>
                     )}
                 </div>
+            </div>
+        </Link>
+    );
+}
 
+function ForecastCard({ item, game, formatMoney }) {
+    const current = item.current_price ?? item.min_price;
+    const profitAvailable = item.net_profit !== null && item.net_profit !== undefined;
+    const roiAvailable = item.expected_roi !== null && item.expected_roi !== undefined;
+    const confidenceAvailable = item.confidence_score !== null && item.confidence_score !== undefined;
+    const href = game === 'steam'
+        ? `/steam-community/market?search=${encodeURIComponent(item.market_hash_name || item.market_name || '')}`
+        : `/${game}/market/${item.id}`;
+
+    return (
+        <Link href={href} className="sb-dashboard-forecast">
+            <div className="flex items-start gap-3">
+                <div className="sb-dashboard-forecast-image">
+                    {item.image_url ? <img src={item.image_url} alt="" loading="lazy" decoding="async" /> : <BrainCircuit size={20} className="sv-accent" />}
+                </div>
                 <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-xs font-semibold leading-5 text-white">
-                        {item.market_name || item.market_hash_name}
-                    </p>
-                    <p className="mt-1 text-[10px] text-violet-300">
-                        {item.horizon_days} day prediction
-                    </p>
+                    <p className="line-clamp-2 text-xs font-semibold leading-5 sv-text">{item.market_name || item.market_hash_name || 'Market item'}</p>
+                    <p className="mt-1 text-[10px] sv-muted">{item.horizon_days} day forecast</p>
                 </div>
             </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3">
-                <div>
-                    <p className="text-[10px] text-zinc-500">Current price</p>
-                    <p className="mt-1 text-xs font-semibold text-white">
-                        {formatMoney(current)}
-                    </p>
-                </div>
-                <div>
-                    <p className="text-[10px] text-zinc-500">Predicted price</p>
-                    <p className="mt-1 text-xs font-semibold text-violet-300">
-                        {formatMoney(predicted)}
-                    </p>
-                </div>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+                <div><p className="text-[9px] sv-muted">Current price</p><p className="mt-1 text-xs font-semibold tabular-nums sv-text">{formatMoney(current)}</p></div>
+                <div><p className="text-[9px] sv-muted">Forecast price</p><p className="mt-1 text-xs font-semibold tabular-nums sv-accent">{formatMoney(item.predicted_price)}</p></div>
             </div>
-
-            <div className="mt-4 rounded-xl border border-emerald-400/10 bg-emerald-400/[0.06] p-3">
+            <div className="mt-4 rounded-lg border sv-border bg-[var(--sv-surface-secondary)] p-3">
                 <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-zinc-400">Expected net profit</span>
-                    <span className={`text-sm font-bold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {profit > 0 ? '+' : ''}{formatMoney(profit)}
+                    <span className="text-[10px] sv-muted">Expected net profit</span>
+                    <span className={`text-xs font-semibold tabular-nums ${profitAvailable ? (Number(item.net_profit) >= 0 ? 'sv-positive' : 'sv-negative') : 'sv-muted'}`}>
+                        {profitAvailable ? `${Number(item.net_profit) > 0 ? '+' : ''}${formatMoney(item.net_profit)}` : '—'}
                     </span>
                 </div>
-                <div className="mt-2 flex items-center justify-between">
-                    <span className="text-[10px] text-zinc-500">Expected ROI</span>
-                    <span className={`text-xs font-semibold ${roi >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {roi > 0 ? '+' : ''}{roi.toFixed(2)}%
-                    </span>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-[10px] sv-muted">Expected ROI</span>
+                    <span className="text-[10px] font-semibold sv-text">{roiAvailable ? `${Number(item.expected_roi) > 0 ? '+' : ''}${Number(item.expected_roi).toFixed(2)}%` : '—'}</span>
                 </div>
             </div>
-
-            <div className="mt-3 flex items-center justify-between text-[10px] text-zinc-500">
+            <div className="mt-3 flex items-center justify-between text-[10px] sv-muted">
                 <span>Model confidence</span>
-                <span className="font-semibold text-violet-300">
-                    {confidence !== null && confidence !== undefined
-                        ? `${confidence}%`
-                        : 'Not available'}
-                </span>
+                <span className="font-semibold sv-text">{confidenceAvailable ? `${number(item.confidence_score)}%` : 'Not available'}</span>
             </div>
-
-            {confidence !== null && confidence !== undefined && (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                    <div
-                        className="h-full rounded-full bg-violet-400"
-                        style={{ width: `${Math.min(100, Math.max(0, Number(confidence)))}%` }}
-                    />
-                </div>
+            {confidenceAvailable && (
+                <div className="sb-dashboard-confidence"><span style={{ width: `${Math.min(100, Math.max(0, Number(item.confidence_score)))}%` }} /></div>
             )}
         </Link>
     );
 }
 
-function HorizontalSection({ children, emptyText }) {
-    const hasItems = React.Children.count(children) > 0;
+function BreakdownPanel({ title, description, rows, labelKey, formatMoney }) {
+    const total = rows.reduce((sum, row) => sum + Number(row.value_dkk || 0), 0);
+    const topRows = rows.slice(0, 5);
 
     return (
-        <div className="relative">
-            {hasItems ? (
-                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-1 [scrollbar-width:thin] [scrollbar-color:rgba(139,92,246,0.3)_transparent]">
-                    {children}
+        <section className="sb-dashboard-panel p-4 sm:p-5">
+            <div className="mb-4">
+                <h3 className="text-sm font-semibold sv-text">{title}</h3>
+                <p className="mt-1 text-[10px] sv-muted">{description}</p>
+            </div>
+            {topRows.length ? (
+                <div className="space-y-4">
+                    {topRows.map((row) => {
+                        const value = Number(row.value_dkk || 0);
+                        const share = total > 0 ? (value / total) * 100 : 0;
+                        return (
+                            <div key={row[labelKey]}>
+                                <div className="mb-1.5 flex items-center justify-between gap-3 text-[11px]">
+                                    <span className="min-w-0 truncate font-medium sv-text">{row[labelKey]}</span>
+                                    <span className="shrink-0 tabular-nums sv-muted">{formatMoney(value)}</span>
+                                </div>
+                                <div className="sb-dashboard-bar"><span style={{ width: `${share}%` }} /></div>
+                                <p className="mt-1 text-[9px] sv-muted">{number(row.quantity)} units <span className="mx-1">·</span> {share.toFixed(1)}% of priced value</p>
+                            </div>
+                        );
+                    })}
                 </div>
-            ) : (
-                <div className="flex min-h-[150px] items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-5 text-center">
-                    <p className="text-xs text-zinc-500">{emptyText}</p>
-                </div>
-            )}
-        </div>
+            ) : <EmptyState>No breakdown data is available yet.</EmptyState>}
+        </section>
     );
 }
 
 export default function Dashboard({
     game = 'cs2',
-    auth,
     marketOverview = {},
     stats = {},
     categoryBreakdown = [],
     gameBreakdown = [],
-    topItems = [],
     steamAccount = {},
 }) {
     const { formatMoney } = useCurrency();
+    const isSteam = game === 'steam';
 
     const mostListed = marketOverview.mostListed || [];
     const gainers = marketOverview.gainers || [];
     const losers = marketOverview.losers || [];
-    const aiMarket = marketOverview.aiMarket || [];
+    const forecasts = marketOverview.aiMarket || [];
     const collections = marketOverview.collections || [];
-
-    const totalListed = mostListed.reduce(
-        (sum, item) => sum + Number(item.quantity || 0),
-        0
-    );
+    const inventoryEntries = Number(stats.unique_items || 0);
+    const pricedEntries = Number(stats.priced_items || 0);
+    const pricingCoverage = inventoryEntries > 0 ? (pricedEntries / inventoryEntries) * 100 : 0;
+    const marketPath = isSteam ? '/steam-community/market' : `/${game}/market';
 
     return (
-        <AppLayout title={game === 'steam' ? 'Steam Account' : 'Market Overview'}>
-            <Head title={game === 'steam' ? 'Steam Account | SkinBuddy' : 'Market Overview | SkinBuddy'} />
+        <AppLayout title={isSteam ? 'Steam Dashboard' : 'Market Dashboard'}>
+            <Head title={isSteam ? 'Steam Dashboard | SkinBuddy' : 'Market Dashboard | SkinBuddy'} />
 
-            <div className="space-y-7">
-                <header className="relative overflow-hidden rounded-2xl border sv-border sv-surface">
-                    <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <main className="sb-dashboard space-y-7 pb-8">
+                <header className="sb-dashboard-hero">
+                    <div className="relative z-10 flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
                         <div className="min-w-0">
-                            <div className="mb-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">
+                            <p className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">
                                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--sv-accent)]" />
-                                {game === 'steam' ? 'Steam Community / Inventory' : `${game.toUpperCase()} / Market intelligence`}
-                            </div>
-                            <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.035em] sv-text sm:text-4xl">
-                                {game === 'steam' ? 'Your Steam inventory, in focus.' : 'The market, without the noise.'}
+                                {isSteam ? 'Steam Community / Overview' : `${game.toUpperCase()} / Market overview`}
+                            </p>
+                            <h1 className="max-w-3xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sv-text sm:text-4xl">
+                                {isSteam ? 'Your inventory at a glance.' : 'Know what is moving.'}
                             </h1>
                             <p className="mt-3 max-w-2xl text-sm leading-6 sv-muted">
-                                {game === 'steam'
-                                    ? 'A clear view of your collection, estimated value and item activity.'
-                                    : 'Follow price movement, discover active listings and separate market signals from forecasts.'}
+                                {isSteam
+                                    ? 'A quick read on collection value, pricing coverage and where your inventory is concentrated.'
+                                    : 'A live market snapshot of listing supply, price movers and model forecasts. Open the detail views when you want to dig deeper.'}
                             </p>
+                            {isSteam && steamAccount.name && (
+                                <div className="mt-5 flex items-center gap-2.5">
+                                    {steamAccount.avatar && <img src={steamAccount.avatar} alt="" className="h-7 w-7 rounded-full" loading="lazy" />}
+                                    <span className="text-xs font-medium sv-text">{steamAccount.name}</span>
+                                    <span className="text-[10px] sv-muted">Connected Steam account</span>
+                                </div>
+                            )}
                         </div>
-                        <Link
-                            href={game === 'steam' ? '/steam-community/market' : `/${game}/market`}
-                            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-3 text-sm font-medium sv-text transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)] sm:w-auto"
-                        >
-                            {game === 'steam' ? 'Explore Steam Market' : 'Explore market'}
-                            <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                        <Link href={isSteam ? '/steam-community/portfolio' : `/${game}/market/intelligence`} className="sb-dashboard-primary-action">
+                            {isSteam ? 'Open portfolio' : 'Explore market insights'}<ArrowRight size={15} />
                         </Link>
                     </div>
-                    <div className="h-px bg-gradient-to-r from-[var(--sv-accent)]/50 via-[var(--sv-border)] to-transparent" />
-                    <div className="flex flex-wrap gap-x-6 gap-y-2 px-5 py-3 text-[10px] font-medium uppercase tracking-[0.13em] sv-muted sm:px-7">
-                        <span>Live listings</span><span>Price history</span><span>Portfolio context</span>
+                    <div className="sb-dashboard-hero-foot">
+                        <span>{isSteam ? 'Inventory value is an estimate' : 'Market prices are indicative'}</span>
+                        <span>{isSteam ? 'Pricing coverage shown separately' : 'Forecasts are not guaranteed outcomes'}</span>
                     </div>
                 </header>
 
+                {isSteam ? (
+                    <>
+                        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                            <Metric label="Estimated inventory value" value={formatMoney(stats.collection_value_dkk || 0)} detail="Based on available current market prices" icon={Wallet} href="/steam-community/portfolio" />
+                            <Metric label="Inventory entries" value={number(inventoryEntries)} detail={`${number(stats.total_quantity)} total units across your inventory`} icon={Boxes} />
+                            <Metric label="Pricing coverage" value={`${pricingCoverage.toFixed(1)}%`} detail={`${number(pricedEntries)} priced · ${number(stats.unpriced_items)} without a price`} icon={ChartNoAxesCombined} />
+                            <Metric label="Priced entries" value={number(pricedEntries)} detail="Entries with an available market price" icon={Package} />
+                        </section>
 
-                
-<section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
-    {/* Portfolio / tracked listings */}
-    <div className="group relative overflow-hidden rounded-2xl border border-violet-400/15 bg-[#111321] p-5 transition duration-300 hover:-translate-y-1 hover:border-violet-400/35 hover:shadow-lg hover:shadow-violet-500/[0.07]">
-        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-violet-500/[0.08] blur-3xl transition group-hover:bg-violet-500/[0.15]" />
-
-        <div className="relative flex items-center justify-between">
-            <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
-                    {game === 'steam' ? 'Portfolio overview' : 'Market overview'}
-                </p>
-                <h3 className="mt-1 text-sm font-medium text-zinc-300">
-                    {game === 'steam' ? 'Portfolio value' : 'Tracked listings'}
-                </h3>
-            </div>
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-400/[0.09] text-violet-400">
-                <Layers3 size={20} />
-            </div>
-        </div>
-
-        <div className="relative mt-6">
-            <p className="text-3xl font-bold tracking-tight text-white">
-                {game === 'steam' ? formatMoney(stats.collection_value_dkk || 0) : number(totalListed)}
-            </p>
-            <p className="mt-2 text-[11px] text-zinc-500">
-                {game === 'steam' ? 'Estimated value of your Steam inventory' : 'Across the most listed items shown'}
-            </p>
-        </div>
-
-        <div className="relative mt-5 h-1 overflow-hidden rounded-full bg-white/[0.05]">
-            <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-violet-500 to-indigo-400" />
-        </div>
-    </div>
-
-    {/* Gainers / unique items */}
-    <div className="group relative overflow-hidden rounded-2xl border border-emerald-400/15 bg-[#111321] p-5 transition duration-300 hover:-translate-y-1 hover:border-emerald-400/35 hover:shadow-lg hover:shadow-emerald-500/[0.07]">
-        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-500/[0.08] blur-3xl transition group-hover:bg-emerald-500/[0.15]" />
-
-        <div className="relative flex items-center justify-between">
-            <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
-                    {game === 'steam' ? 'Inventory overview' : 'Market performance'}
-                </p>
-                <h3 className="mt-1 text-sm font-medium text-zinc-300">
-                    {game === 'steam' ? 'Unique items' : 'Top gainers'}
-                </h3>
-            </div>
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.09] text-emerald-400">
-                <TrendingUp size={20} />
-            </div>
-        </div>
-
-        <div className="relative mt-6">
-            <p className="text-3xl font-bold tracking-tight text-emerald-400">
-                {game === 'steam' ? number(stats.unique_items || 0) : gainers.length}
-            </p>
-            <p className="mt-2 text-[11px] text-zinc-500">
-                {game === 'steam' ? 'Distinct items in your inventory' : 'Positive 24-hour movements'}
-            </p>
-        </div>
-
-        <div className="relative mt-5 h-1 overflow-hidden rounded-full bg-white/[0.05]">
-            <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" />
-        </div>
-    </div>
-
-    {/* AI / priced items */}
-    <div className="group relative overflow-hidden rounded-2xl border border-sky-400/15 bg-[#111321] p-5 transition duration-300 hover:-translate-y-1 hover:border-sky-400/35 hover:shadow-lg hover:shadow-sky-500/[0.07] sm:col-span-2 xl:col-span-1">
-        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sky-500/[0.08] blur-3xl transition group-hover:bg-sky-500/[0.15]" />
-
-        <div className="relative flex items-center justify-between">
-            <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
-                    {game === 'steam' ? 'Pricing overview' : 'Intelligence overview'}
-                </p>
-                <h3 className="mt-1 text-sm font-medium text-zinc-300">
-                    {game === 'steam' ? 'Priced items' : 'AI opportunities'}
-                </h3>
-            </div>
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-400/15 bg-sky-400/[0.09] text-sky-400">
-                <BrainCircuit size={20} />
-            </div>
-        </div>
-
-        <div className="relative mt-6">
-            <p className="text-3xl font-bold tracking-tight text-white">
-                {game === 'steam' ? number(stats.priced_items || 0) : aiMarket.length}
-            </p>
-            <p className="mt-2 text-[11px] text-zinc-500">
-                {game === 'steam' ? 'Items with an available market price' : 'Active model predictions'}
-            </p>
-        </div>
-
-        <div className="relative mt-5 h-1 overflow-hidden rounded-full bg-white/[0.05]">
-            <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-sky-500 to-cyan-400" />
-        </div>
-    </div>
-
-</section>
-
-
-                <section>
-                    <SectionHeader
-                        icon={Activity}
-                        title={game === 'steam' ? 'Your Inventory' : 'Most Listed'}
-                        subtitle={game === 'steam' ? 'Your highest-value priced Steam Community inventory items.' : 'Items with the highest available listing supply.'}
-                        href={game === 'steam' ? '/steam-community/market' : `/${game}/market`}
-                        accent="sky"
-                    />
-                    <HorizontalSection emptyText="No listing data is available yet.">
-                        {mostListed.map((item) => (
-                            <SkinCard key={item.id} item={item} type="listed" formatMoney={formatMoney} game={game} />
-                        ))}
-                    </HorizontalSection>
-                </section>
-
-              <section className="relative overflow-hidden rounded-2xl border border-emerald-400/[0.10] bg-gradient-to-br from-emerald-500/[0.035] to-transparent p-4 sm:p-5">
-                    <SectionHeader
-                        icon={TrendingUp}
-                        title="Top Gainers"
-                        subtitle={game === 'steam' ? 'Price movement insights are not available for this inventory yet.' : 'Skins with the strongest positive price movement over approximately 24 hours.'}
-                        href={game === 'steam' ? '/steam-community/market' : `/${game}/market`}
-                        accent="emerald"
-                    />
-                    <HorizontalSection emptyText={game === 'steam' ? 'Steam inventory price movements are not available yet.' : 'No positive price movements are available yet.'}>
-                        {gainers.map((item) => (
-                            <SkinCard key={item.id} item={item} type="movement" formatMoney={formatMoney} game={game} />
-                        ))}
-                    </HorizontalSection>
-                </section>
-
-               <section className="relative overflow-hidden rounded-2xl border border-rose-400/[0.10] bg-gradient-to-br from-rose-500/[0.035] to-transparent p-4 sm:p-5">
-                    <SectionHeader
-                        icon={TrendingDown}
-                        title="Top Losers"
-                        subtitle={game === 'steam' ? 'Price movement insights are not available for this inventory yet.' : 'Skins with the strongest negative price movement over approximately 24 hours.'}
-                        href={game === 'steam' ? '/steam-community/market' : `/${game}/market`}
-                        accent="rose"
-                    />
-                    <HorizontalSection emptyText={game === 'steam' ? 'Steam inventory price movements are not available yet.' : 'No negative price movements are available yet.'}>
-                        {losers.map((item) => (
-                            <SkinCard key={item.id} item={item} type="movement" formatMoney={formatMoney} game={game} />
-                        ))}
-                    </HorizontalSection>
-                </section>
-
-                <section>
-                    <SectionHeader
-                        icon={Layers3}
-                        title="Collections"
-                        subtitle={game === 'steam' ? 'Steam Community inventory categories will appear here when available.' : 'Explore skins grouped by their original CS2 collections.'}
-                        accent="amber"
-                    />
-
-                    <HorizontalSection emptyText="No collections are available yet.">
-                        {collections.map((collection) => (
-                            <Link
-                                key={collection.id}
-                                href={`/${game}/collections/${collection.slug}`}
-                                className="group flex w-[170px] shrink-0 flex-col items-center rounded-2xl border border-amber-400/[0.10] bg-gradient-to-b from-[#1b1a24] to-[#111321] p-4 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/35 hover:shadow-xl hover:shadow-amber-950/15 sm:w-[185px]"
-                            >
-                                <div className="relative flex h-[125px] w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#292538] to-[#10111d] p-4">
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.10),transparent_70%)]" />
-                                    {collection.image_url ? (
-                                        <img
-                                            src={collection.image_url}
-                                            alt={collection.name}
-                                            loading="lazy"
-                                            className="relative z-10 h-full w-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.35)] transition duration-500 group-hover:scale-110"
-                                        />
-                                    ) : (
-                                        <Layers3 size={34} className="text-zinc-600" />
-                                    )}
+                        <section>
+                            <SectionHeading eyebrow="Inventory" title="Largest holdings by estimated value" description="Your highest-value priced inventory entries. Values are estimates, not guaranteed sale proceeds." href="/steam-community/portfolio" action="Manage portfolio" icon={Layers3} />
+                            {mostListed.length ? (
+                                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+                                    {mostListed.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} />)}
                                 </div>
+                            ) : <EmptyState>No priced Steam inventory entries are available yet.</EmptyState>}
+                        </section>
 
-                                <h3 className="mt-3 text-center text-xs font-semibold leading-5 text-zinc-100 line-clamp-2">
-                                    {collection.name}
-                                </h3>
-                            </Link>
-                        ))}
-                    </HorizontalSection>
-                </section>
+                        <section className="grid gap-4 xl:grid-cols-2">
+                            <BreakdownPanel title="Inventory by category" description="Estimated value grouped by item type." rows={categoryBreakdown} labelKey="category" formatMoney={formatMoney} />
+                            <BreakdownPanel title="Inventory by game" description="Estimated value grouped by the associated game." rows={gameBreakdown} labelKey="game" formatMoney={formatMoney} />
+                        </section>
 
-                <section className="relative overflow-hidden rounded-2xl border border-violet-400/[0.16] bg-gradient-to-br from-violet-500/[0.07] via-[#111321] to-indigo-500/[0.04] p-4 shadow-lg shadow-violet-950/[0.10] sm:p-5">
-                    <SectionHeader
-                        icon={BrainCircuit}
-                        title="AI Market"
-                        subtitle="Model predictions with expected net profit and confidence."
-                        href={game === 'steam' ? '/steam-community/analytics' : `/${game}/analytics`}
-                        accent="violet"
-                    />
-                    <HorizontalSection emptyText="No active AI predictions are available right now.">
-                        {aiMarket.map((item) => (
-                            <AiCard key={item.id} item={item} formatMoney={formatMoney} game={game} />
-                        ))}
-                    </HorizontalSection>
-                </section>
+                        <section className="sb-dashboard-note">
+                            <div className="sb-dashboard-note-icon"><Activity size={17} /></div>
+                            <div>
+                                <p className="text-xs font-semibold sv-text">Keep value and cash-out expectations separate</p>
+                                <p className="mt-1 text-[11px] leading-5 sv-muted">Inventory value uses available market prices. It does not account for individual sale fees, buyer demand or the price you will necessarily receive when selling.</p>
+                            </div>
+                        </section>
+                    </>
+                ) : (
+                    <>
+                        <section>
+                            <SectionHeading eyebrow="Market pulse" title="A quick read on current activity" description="Counts below describe the items returned in this market snapshot, not the entire market." icon={Activity} />
+                            <div className="grid gap-3 sm:grid-cols-3">
+                                <Metric label="Items with listing data" value={number(mostListed.length)} detail="Highest-supply items in this snapshot" icon={Package} href={marketPath} />
+                                <Metric label="Price movers" value={number(gainers.length + losers.length)} detail={`${number(gainers.length)} rising · ${number(losers.length)} falling`} icon={TrendingUp} tone="positive" href={`/${game}/analytics`} />
+                                <Metric label="Active forecasts" value={number(forecasts.length)} detail="Pending model predictions with positive expected net profit" icon={BrainCircuit} href={`/${game}/analytics`} />
+                            </div>
+                        </section>
 
-                <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-5 text-[10px] text-zinc-500">
-                    <span>© 2026 SkinBuddy</span>
-                    <span className="flex items-center gap-2">
-                        <Activity size={12} />
-                        {game === 'steam' ? 'Steam Community inventory' : 'Market data provided by Skinport'}
-                    </span>
+                        <section>
+                            <SectionHeading eyebrow="Supply" title="Most listed items" description="Items with the highest available listing quantities." href={marketPath} action="Browse market" icon={Package} />
+                            {mostListed.length ? (
+                                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+                                    {mostListed.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} />)}
+                                </div>
+                            ) : <EmptyState>No listing data is available yet.</EmptyState>}
+                        </section>
+
+                        <section className="grid gap-5 xl:grid-cols-2">
+                            <div className="min-w-0">
+                                <SectionHeading eyebrow="24-hour movement" title="Top gainers" description="Largest positive price changes in the available history window." href={`/${game}/analytics`} icon={TrendingUp} />
+                                {gainers.length ? <div className="flex gap-3 overflow-x-auto pb-3">{gainers.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} mode="movement" />)}</div> : <EmptyState>No positive price movements are available right now.</EmptyState>}
+                            </div>
+                            <div className="min-w-0">
+                                <SectionHeading eyebrow="24-hour movement" title="Top decliners" description="Largest negative price changes in the available history window." href={`/${game}/analytics`} icon={TrendingDown} />
+                                {losers.length ? <div className="flex gap-3 overflow-x-auto pb-3">{losers.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} mode="movement" />)}</div> : <EmptyState>No negative price movements are available right now.</EmptyState>}
+                            </div>
+                        </section>
+
+                        {forecasts.length > 0 && (
+                            <section>
+                                <SectionHeading eyebrow="Model output" title="Market forecasts" description="Predictions are model estimates, separate from recorded market prices and never guaranteed outcomes." href={`/${game}/analytics`} action="Review analysis" icon={BrainCircuit} />
+                                <div className="flex gap-3 overflow-x-auto pb-3">
+                                    {forecasts.map((item) => <ForecastCard key={item.id} item={item} game={game} formatMoney={formatMoney} />)}
+                                </div>
+                            </section>
+                        )}
+
+                        {collections.length > 0 && (
+                            <section>
+                                <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href="/collections" action="All collections" icon={Layers3} />
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                                    {collections.slice(0, 5).map((collection) => (
+                                        <Link key={collection.id} href={`/${game}/collections/${collection.slug}`} className="sb-dashboard-collection">
+                                            <div className="sb-dashboard-collection-image">
+                                                {collection.image_url ? <img src={collection.image_url} alt="" loading="lazy" decoding="async" /> : <Layers3 size={26} className="sv-muted" />}
+                                            </div>
+                                            <p className="mt-3 line-clamp-2 text-xs font-semibold sv-text">{collection.name}</p>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        <section className="sb-dashboard-note">
+                            <div className="sb-dashboard-note-icon"><Activity size={17} /></div>
+                            <div>
+                                <p className="text-xs font-semibold sv-text">Read market signals in context</p>
+                                <p className="mt-1 text-[11px] leading-5 sv-muted">Listing quantity shows available supply, historical price movement shows what has changed, and model forecasts show an estimate of what may happen. None of these alone guarantees liquidity or a future selling price.</p>
+                            </div>
+                        </section>
+                    </>
+                )}
+
+                <footer className="flex flex-wrap items-center justify-between gap-3 border-t sv-border pt-4 text-[10px] sv-muted">
+                    <span>SkinBuddy · Market and inventory overview</span>
+                    <span>{isSteam ? 'Steam Community inventory' : 'Market pricing supplied by Skinport'}</span>
                 </footer>
-            </div>
+            </main>
         </AppLayout>
     );
 }
