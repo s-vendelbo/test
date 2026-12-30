@@ -1206,3 +1206,5 @@ html, body, #app { overflow-x: clip; }
  .sb-market-detail .sb-market-history-panel { padding:18px; }
  .sb-market-current-price { font-size:36px; }
 }
+
+.sb-market-detail-stat-icon { background:var(--sv-accent-soft); color:var(--sv-accent); }
