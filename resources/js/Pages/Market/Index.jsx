@@ -682,40 +682,34 @@ predictionHistory = [],
         <AppLayout>
             <Head title="Market Explorer" />
 
-            <div className="relative min-h-screen overflow-hidden bg-[#090b16] text-white">
+            <div className="relative min-h-screen overflow-hidden sv-page sv-text">
                 <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-violet-500/[0.07] blur-[130px]" />
                 <div className="pointer-events-none absolute -right-40 top-[850px] h-[30rem] w-[30rem] rounded-full bg-indigo-500/[0.06] blur-[140px]" />
     <div className="relative mx-auto max-w-[1800px] px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
 
-                    <div className="relative mb-7 flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-3xl border border-violet-400/[0.14] bg-gradient-to-br from-[#211a38] via-[#151629] to-[#101321] p-6 shadow-xl shadow-violet-950/10 sm:p-8">
-                        <div>
-                            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/[0.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                                <Store size={14} />
-                                SkinBuddy
+                    <header className="relative mb-7 overflow-hidden rounded-2xl border sv-border sv-surface">
+                        <div className="flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
+                            <div className="min-w-0">
+                                <div className="mb-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">
+                                    <Store size={14} />
+                                    {game.toUpperCase()} / Market data
+                                </div>
+                                <h1 className="text-3xl font-semibold tracking-[-0.035em] sv-text sm:text-4xl">Market Explorer</h1>
+                                <p className="mt-3 max-w-2xl text-sm leading-6 sv-muted">
+                                    Explore {game === 'steam' ? 'Steam Community items' : game === 'cs2' ? 'CS2 skins' : game === 'rust' ? 'Rust items' : 'TF2 items'}, market prices and historical performance. Forecasts are shown separately from observed market data.
+                                </p>
                             </div>
-
-                            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                                Market Explorer
-                            </h1>
-
-<p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
-    Explore {game === 'steam' ? 'Steam Community items' : game === 'cs2' ? 'CS2 skins' : game === 'rust' ? 'Rust items' : 'TF2 items'}, market prices and historical performance.
-</p>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2">
                             <Link
                                 href={`/${game}/watchlist`}
-                                className="inline-flex items-center gap-2 rounded-xl border border-violet-400/25 bg-violet-500/[0.10] px-4 py-3 text-sm font-semibold text-violet-200 shadow-lg shadow-violet-950/10 transition hover:border-violet-400/45 hover:bg-violet-500/[0.18]"
+                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-3 text-sm font-medium sv-text transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)]"
                             >
                                 <Bookmark size={16} />
                                 My Watchlist
-                                <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-xs">
-                                    {savedIds.length}
-                                </span>
+                                <span className="rounded-md bg-[var(--sv-accent-soft)] px-1.5 py-0.5 text-xs sv-accent">{savedIds.length}</span>
                             </Link>
                         </div>
-                    </div>
+                        <div className="h-px bg-gradient-to-r from-[var(--sv-accent)]/50 via-[var(--sv-border)] to-transparent" />
+                    </header>
 
                     <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#1b1d30] via-[#141626] to-[#10121e] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:shadow-xl hover:shadow-violet-950/15">
