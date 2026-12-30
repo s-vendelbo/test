@@ -724,6 +724,20 @@ predictionHistory = [],
                     </section>
 
                     {game !== 'steam' && (
+                        <form onSubmit={(event) => { event.preventDefault(); applyFilters({ search, weapon, exterior, rarity, sort }); }} className="sb-market-filters mb-6">
+                            <div className="sb-market-filter-heading"><div><p className="sb-market-kicker">Find an item</p><h2>Explore the catalogue</h2></div><span>{Number(skins.total || 0).toLocaleString('en-US')} matching results</span></div>
+                            <div className="sb-market-filter-grid">
+                                <label className="sb-market-search"><span>Search by skin or item name</span><div className="sb-market-search-field"><Search size={18} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={game === 'cs2' ? 'Try AK-47 | Redline…' : 'Search the market catalogue…'} /></div></label>
+                                <FilterSelect label="Weapon" value={weapon} options={weapons} onChange={setWeapon} />
+                                <FilterSelect label="Exterior" value={exterior} options={exteriors} onChange={setExterior} />
+                                <FilterSelect label="Rarity" value={rarity} options={rarities} onChange={setRarity} />
+                                <label className="sb-market-sort"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="name">Name</option><option value="price_low">Lowest price</option><option value="price_high">Highest price</option><option value="newest">Recently updated</option></select></label>
+                            </div>
+                            <div className="sb-market-filter-actions"><p>Price movement appears when historical snapshots are available.</p><div><button type="button" onClick={() => { setSearch(''); setWeapon(''); setExterior(''); setRarity(''); setSort('name'); resetFilters(); }}>Clear filters</button><button type="submit"><Search size={15} /> Apply filters</button></div></div>
+                        </form>
+                    )}
+
+                    {game !== 'steam' && (
                     <div className="mb-5 space-y-4">
     <MarketMovementSection
     title="Biggest Gainers"
@@ -981,20 +995,6 @@ predictionHistory = [],
                     </section>
 
                         </>
-                    )}
-
-                    {game !== 'steam' && (
-                        <form onSubmit={(event) => { event.preventDefault(); applyFilters({ search, weapon, exterior, rarity, sort }); }} className="sb-market-filters mb-6">
-                            <div className="sb-market-filter-heading"><div><p className="sb-market-kicker">Find an item</p><h2>Explore the catalogue</h2></div><span>{Number(skins.total || 0).toLocaleString('en-US')} matching results</span></div>
-                            <div className="sb-market-filter-grid">
-                                <label className="sb-market-search"><span>Search by skin or item name</span><div className="sb-market-search-field"><Search size={18} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={game === 'cs2' ? 'Try AK-47 | Redline…' : 'Search the market catalogue…'} /></div></label>
-                                <FilterSelect label="Weapon" value={weapon} options={weapons} onChange={setWeapon} />
-                                <FilterSelect label="Exterior" value={exterior} options={exteriors} onChange={setExterior} />
-                                <FilterSelect label="Rarity" value={rarity} options={rarities} onChange={setRarity} />
-                                <label className="sb-market-sort"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="name">Name</option><option value="price_low">Lowest price</option><option value="price_high">Highest price</option><option value="newest">Recently updated</option></select></label>
-                            </div>
-                            <div className="sb-market-filter-actions"><p>Price movement appears when historical snapshots are available.</p><div><button type="button" onClick={() => { setSearch(''); setWeapon(''); setExterior(''); setRarity(''); setSort('name'); resetFilters(); }}>Clear filters</button><button type="submit"><Search size={15} /> Apply filters</button></div></div>
-                        </form>
                     )}
 
                     {game === 'steam' && (
