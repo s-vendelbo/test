@@ -125,7 +125,7 @@ export default function Index({ game = 'cs2', users = [] }) {
             <div className="sb-community-leaderboard mx-auto max-w-[1600px] px-5 py-8 lg:px-10">
 
                 <div className="mb-8">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] sv-accent">
                         SkinBuddy
                     </p>
                     <h1 className="text-3xl font-semibold tracking-tight text-white">
@@ -138,7 +138,7 @@ export default function Index({ game = 'cs2', users = [] }) {
 
                 <div className="mb-6 grid gap-4 sm:grid-cols-3">
                     <div className="rounded-2xl border border-white/10 bg-[#101713] p-5">
-                        <Users className="mb-3 text-emerald-400" />
+                        <Users className="mb-3 sv-accent" />
                         <p className="text-sm text-zinc-500">Community members</p>
                         <p className="mt-2 text-2xl font-semibold text-white">
                             {users.length}
@@ -146,7 +146,7 @@ export default function Index({ game = 'cs2', users = [] }) {
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-[#101713] p-5">
-                        <Wallet className="mb-3 text-emerald-400" />
+                        <Wallet className="mb-3 sv-accent" />
                         <p className="text-sm text-zinc-500">Combined inventory value</p>
                         <p className="mt-2 text-2xl font-semibold text-white">
                             {formatConverted(totalValue)}
@@ -154,7 +154,7 @@ export default function Index({ game = 'cs2', users = [] }) {
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-[#101713] p-5">
-                        <Package className="mb-3 text-emerald-400" />
+                        <Package className="mb-3 sv-accent" />
                         <p className="text-sm text-zinc-500">Total skins</p>
                         <p className="mt-2 text-2xl font-semibold text-white">
                             {totalSkins.toLocaleString('da-DK')}
@@ -164,7 +164,7 @@ export default function Index({ game = 'cs2', users = [] }) {
 
                 <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101713]">
                     <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-                        <Trophy className="text-emerald-400" />
+                        <Trophy className="sv-accent" />
                         <h2 className="font-semibold text-white">Top collectors</h2>
                     </div>
 
@@ -178,25 +178,25 @@ export default function Index({ game = 'cs2', users = [] }) {
                                                                 <thead className="border-b border-white/10 text-xs uppercase text-zinc-500">
                                     <tr>
                                         <th className="px-5 py-4">
-                                            <button onClick={() => handleSort('rank')} className="hover:text-emerald-400">Rank {sortIndicator('rank')}</button>
+                                            <button onClick={() => handleSort('rank')} className="hover:text-[var(--sv-accent)]">Rank {sortIndicator('rank')}</button>
                                         </th>
                                         <th className="px-5 py-4">
-                                            <button onClick={() => handleSort('player')} className="hover:text-emerald-400">Player {sortIndicator('player')}</button>
+                                            <button onClick={() => handleSort('player')} className="hover:text-[var(--sv-accent)]">Player {sortIndicator('player')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('skins')} className="hover:text-emerald-400">Skins {sortIndicator('skins')}</button>
+                                            <button onClick={() => handleSort('skins')} className="hover:text-[var(--sv-accent)]">Skins {sortIndicator('skins')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('inventory_value')} className="hover:text-emerald-400">Inventory value ({currency}) {sortIndicator('inventory_value')}</button>
+                                            <button onClick={() => handleSort('inventory_value')} className="hover:text-[var(--sv-accent)]">Inventory value ({currency}) {sortIndicator('inventory_value')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('1d')} className="hover:text-emerald-400">1D {sortIndicator('1d')}</button>
+                                            <button onClick={() => handleSort('1d')} className="hover:text-[var(--sv-accent)]">1D {sortIndicator('1d')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('7d')} className="hover:text-emerald-400">7D {sortIndicator('7d')}</button>
+                                            <button onClick={() => handleSort('7d')} className="hover:text-[var(--sv-accent)]">7D {sortIndicator('7d')}</button>
                                         </th>
                                         <th className="px-5 py-4 text-right">
-                                            <button onClick={() => handleSort('30d')} className="hover:text-emerald-400">30D {sortIndicator('30d')}</button>
+                                            <button onClick={() => handleSort('30d')} className="hover:text-[var(--sv-accent)]">30D {sortIndicator('30d')}</button>
                                         </th>
                                     </tr>
                                 </thead>
@@ -207,14 +207,14 @@ export default function Index({ game = 'cs2', users = [] }) {
                                             key={user.id}
                                             className="border-b border-white/5 transition hover:bg-white/[0.03]"
                                         >
-                                            <td className="px-5 py-4 font-semibold text-emerald-400">
+                                            <td className="px-5 py-4 font-semibold sv-accent">
                                                 #{index + 1}
                                             </td>
 
                                             <td className="px-5 py-4 font-medium">
                                                 <Link
                                                     href={`/${game}/community/${user.id}`}
-                                                    className="text-white transition hover:text-emerald-400"
+                                                    className="text-white transition hover:text-[var(--sv-accent)]"
                                                 >
                                                     {user.name}
                                                 </Link>
@@ -247,7 +247,7 @@ export default function Index({ game = 'cs2', users = [] }) {
                 <div className="mt-8">
                     <Link
                         href={`/${game}/dashboard`}
-                        className="inline-flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300"
+                        className="inline-flex items-center gap-2 text-sm sv-accent hover:opacity-80"
                     >
                         <ArrowLeft size={16} />
                         Back to dashboard
