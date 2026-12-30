@@ -54,3 +54,20 @@ export function confirmAction(message) {
     const settings = getAppSettings();
     return settings.confirmActions ? window.confirm(message) : true;
 }
+
+export function resetAppSettings() {
+    const next = { ...DEFAULT_APP_SETTINGS };
+
+    if (typeof window !== 'undefined') {
+        window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+        applyAppSettings(next);
+        window.dispatchEvent(new CustomEvent('skinvault:settings-change', {
+            detail: next,
+        }));
+        window.dispatchEvent(new CustomEvent('skinvault:currency-change', {
+            detail: next.currency,
+        }));
+    }
+
+    return next;
+}
