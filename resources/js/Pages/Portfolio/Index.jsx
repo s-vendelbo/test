@@ -30,6 +30,7 @@ import {
     Cell,
     BarChart,
     Bar,
+    Line,
     ReferenceLine,
     useXAxisScale,
     useYAxisScale,
@@ -209,6 +210,7 @@ useEffect(() => {
     const [exterior, setExterior] = useState('all');
     const [allocationType, setAllocationType] = useState('weapons');
     const [historyRange, setHistoryRange] = useState('daily');
+    const [showInvestedCapital, setShowInvestedCapital] = useState(true);
     const [selectedActivity, setSelectedActivity] = useState(null);
     const [profitFilter, setProfitFilter] = useState('all');
     const [weaponFilter, setWeaponFilter] = useState('all');
@@ -769,6 +771,35 @@ const safeCollectionPage = Math.min(
         ),
         [allocationData]
     );
+    const topThreeExposure = useMemo(
+        () => allocationData.slice(0, 3).reduce(
+            (total, item) => total + Number(item.percentage || 0),
+            0
+        ),
+        [allocationData]
+    );
+    const pricingFreshness = useMemo(() => {
+        const counts = { fresh: 0, aging: 0, stale: 0, missing: 0, total: 0 };
+
+        skins.forEach((skin) => {
+            const quantity = skin.game === 'steam'
+                ? Math.max(1, Number(skin.quantity || 1))
+                : 1;
+            const status = ['fresh', 'aging', 'stale'].includes(skin.price_freshness)
+                ? skin.price_freshness
+                : 'missing';
+
+            counts[status] += quantity;
+            counts.total += quantity;
+        });
+
+        return counts;
+    }, [skins]);
+    const hasInvestedCapitalHistory = chartHistory.some((point) =>
+        point.invested_capital !== null &&
+        point.invested_capital !== undefined &&
+        Number.isFinite(Number(point.invested_capital))
+    );
 
     const chartHistory = useMemo(() => {
         const valid = Array.from(
@@ -1111,9 +1142,22 @@ const safeCollectionPage = Math.min(
                                     </button>
                                 ))}
                             </div>
-                            <span className="text-xs text-zinc-500">
-                                {chartHistory.length} data points
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {hasInvestedCapitalHistory && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowInvestedCapital((visible) => !visible)}
+                                        className={`sb-portfolio-chart-toggle ${showInvestedCapital ? 'is-active' : ''}`}
+                                        aria-pressed={showInvestedCapital}
+                                    >
+                                        <span className="sb-portfolio-chart-key" />
+                                        Invested capital
+                                    </button>
+                                )}
+                                <span className="text-xs text-zinc-500">
+                                    {chartHistory.length} data points
+                                </span>
+                            </div>
                         </div>
 
                         {chartHistory.length > 0 ? (
@@ -1159,7 +1203,7 @@ const safeCollectionPage = Math.min(
                                             }}
                                             cursor={{ stroke: "var(--sv-accent)", strokeDasharray: "4 4", strokeOpacity: 0.35 }}
                                             filterNull
-                                            formatter={(value) => {
+                                            formatter={(value, name) => {
                                                 const numericValue = Number(value);
 
                                                 if (
@@ -1171,7 +1215,10 @@ const safeCollectionPage = Math.min(
                                                     return null;
                                                 }
 
-                                                return [formatMoney(numericValue), 'Portfolio value'];
+                                                return [
+                                                    formatMoney(numericValue),
+                                                    name === 'Invested capital' ? 'Invested capital' : 'Portfolio value',
+                                                ];
                                             }}
                                         />
                                         <Area
@@ -1183,6 +1230,19 @@ const safeCollectionPage = Math.min(
                                             dot={false}
                                             activeDot={{ r: 5, stroke: "var(--sv-surface)", strokeWidth: 2, fill: "var(--sv-accent)" }}
                                         />
+                                        {showInvestedCapital && hasInvestedCapitalHistory && (
+                                            <Line
+                                                type="monotone"
+                                                dataKey="invested_capital"
+                                                name="Invested capital"
+                                                stroke="var(--sv-chart-2)"
+                                                strokeWidth={2}
+                                                strokeDasharray="5 5"
+                                                dot={false}
+                                                activeDot={{ r: 4, stroke: 'var(--sv-surface)', strokeWidth: 2 }}
+                                                connectNulls
+                                            />
+                                        )}
                                         <ActivityMarkerOverlay markers={activityMarkers} onSelect={setSelectedActivity} />
                                     </ComposedChart>
                                 </ResponsiveContainer>
@@ -1389,6 +1449,65 @@ const safeCollectionPage = Math.min(
                                     Allocation data is not available yet.
                                 </EmptyChart>
                             )}
+                        </Panel>
+
+                        <Panel
+                            title="Exposure & pricing quality"
+                            subtitle="A practical view of where collection value is concentrated and how current the available prices are."
+                        >
+                            {allocationData.length > 0 ? (
+                                <div className="sb-portfolio-exposure-block">
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div className="min-w-0">
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] sv-muted">Top three {allocationType === 'weapons' ? 'weapons' : allocationType === 'rarities' ? 'rarity groups' : 'exteriors'}</p>
+                                            <p className="mt-2 text-3xl font-semibold tracking-tight sv-text tabular-nums">{number(topThreeExposure)}%</p>
+                                        </div>
+                                        <span className="sb-portfolio-exposure-mark"><Activity size={18} /></span>
+                                    </div>
+                                    <div className="sb-portfolio-exposure-track mt-4">
+                                        <span style={{ width: `${Math.min(100, topThreeExposure)}%` }} />
+                                    </div>
+                                    <p className="mt-3 text-xs leading-5 sv-muted">
+                                        Share of estimated portfolio value held in the three largest groups. This is a concentration measure, not a prediction of loss.
+                                    </p>
+                                    {largestAllocation && (
+                                        <div className="mt-4 flex items-center justify-between gap-3 border-t sv-border pt-3 text-xs">
+                                            <span className="sv-muted">Largest group · {largestAllocation.name}</span>
+                                            <strong className="sv-text tabular-nums">{number(largestAllocation.percentage)}%</strong>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <EmptyChart>Exposure will appear when priced holdings are available.</EmptyChart>
+                            )}
+                            <div className="mt-5 border-t sv-border pt-5">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <p className="text-sm font-semibold sv-text">Price freshness</p>
+                                        <p className="mt-1 text-[11px] sv-muted">{pricingFreshness.total.toLocaleString()} item units checked</p>
+                                    </div>
+                                    <strong className="text-sm sv-text tabular-nums">{pricingFreshness.total ? number((pricingFreshness.fresh / pricingFreshness.total) * 100) : '0'}% fresh</strong>
+                                </div>
+                                <div className="sb-portfolio-freshness-track mt-4">
+                                    {['fresh', 'aging', 'stale', 'missing'].map((status) => (
+                                        <span key={status} className={`is-${status}`} style={{ width: pricingFreshness.total ? `${(pricingFreshness[status] / pricingFreshness.total) * 100}%` : '0%' }} />
+                                    ))}
+                                </div>
+                                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    {[
+                                        ['Fresh', pricingFreshness.fresh, 'is-fresh'],
+                                        ['Aging', pricingFreshness.aging, 'is-aging'],
+                                        ['Stale', pricingFreshness.stale, 'is-stale'],
+                                        ['No price', pricingFreshness.missing, 'is-missing'],
+                                    ].map(([label, value, tone]) => (
+                                        <div key={label} className="sb-portfolio-freshness-stat">
+                                            <span className={tone} />
+                                            <div><strong>{Number(value).toLocaleString()}</strong><small>{label}</small></div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="mt-4 text-[10px] leading-5 sv-muted">Fresh = updated within 24 hours · Aging = within 72 hours · Stale = older than 72 hours. Missing prices are not treated as zero.</p>
+                            </div>
                         </Panel>
 
                     </div>
