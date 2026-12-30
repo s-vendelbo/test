@@ -308,3 +308,111 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 .sb-analytics .recharts-cartesian-axis-tick text {
     fill: var(--sv-muted);
 }
+
+
+/* Final legacy workspace pass: keep the Steam pages and sign-in screen on
+   the same surfaces and contrast rules as the main SkinBuddy workspace. */
+.sb-steam-analytics [class*="bg-white"],
+.sb-steam-analytics [class*="dark:bg-gray-800"] {
+    background-color: var(--sv-surface) !important;
+}
+.sb-steam-analytics [class*="border-gray-200"],
+.sb-steam-analytics [class*="dark:border-gray-700"] {
+    border-color: var(--sv-border) !important;
+}
+.sb-steam-analytics [class*="text-gray-900"],
+.sb-steam-analytics [class*="dark:text-white"],
+.sb-steam-analytics [class*="text-gray-700"],
+.sb-steam-analytics [class*="dark:text-gray-200"] {
+    color: var(--sv-text) !important;
+}
+.sb-steam-analytics [class*="text-gray-500"],
+.sb-steam-analytics [class*="dark:text-gray-400"],
+.sb-steam-analytics [class*="text-gray-400"] {
+    color: var(--sv-muted) !important;
+}
+.sb-steam-analytics [class*="bg-gray-100"],
+.sb-steam-analytics [class*="dark:bg-gray-700"] {
+    background-color: var(--sv-surface-secondary) !important;
+}
+
+.sb-steam-market [class*="bg-[#0d1421]"],
+.sb-steam-market [class*="bg-[#111923]"],
+.sb-steam-market [class*="bg-[#111714]"] {
+    background-color: var(--sv-surface) !important;
+}
+.sb-steam-market [class*="border-white/"] {
+    border-color: var(--sv-border) !important;
+}
+.sb-steam-market [class*="text-white"],
+.sb-steam-market [class*="text-zinc-200"],
+.sb-steam-market [class*="text-zinc-300"] {
+    color: var(--sv-text) !important;
+}
+.sb-steam-market [class*="text-zinc-400"],
+.sb-steam-market [class*="text-zinc-500"],
+.sb-steam-market [class*="text-zinc-600"] {
+    color: var(--sv-muted) !important;
+}
+.sb-steam-market [class*="bg-emerald-500/"],
+.sb-steam-market [class*="bg-emerald-400/"] {
+    background-color: var(--sv-accent-soft) !important;
+}
+.sb-steam-market [class*="text-emerald-400"] {
+    color: var(--sv-accent) !important;
+}
+.sb-steam-market [class*="border-emerald-"] {
+    border-color: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-border)) !important;
+}
+.sb-steam-market [class*="bg-emerald-500"]:not([class*="/"]) {
+    background-color: var(--sv-accent-strong) !important;
+}
+.sb-steam-market [class*="focus:border-emerald-"]:focus {
+    border-color: var(--sv-accent) !important;
+}
+
+.sb-community-leaderboard [class*="bg-[#101713]"] {
+    background-color: var(--sv-surface) !important;
+}
+.sb-community-leaderboard [class*="border-white/"] {
+    border-color: var(--sv-border) !important;
+}
+.sb-community-leaderboard [class*="text-white"],
+.sb-community-leaderboard [class*="text-zinc-200"],
+.sb-community-leaderboard [class*="text-zinc-300"] {
+    color: var(--sv-text) !important;
+}
+.sb-community-leaderboard [class*="text-zinc-500"],
+.sb-community-leaderboard [class*="text-zinc-600"] {
+    color: var(--sv-muted) !important;
+}
+.sb-community-profile [class*="bg-[var(--sv-surface)]"] {
+    background-color: var(--sv-surface) !important;
+}
+
+.sb-login {
+    background: var(--sv-page);
+    color: var(--sv-text);
+}
+.sb-login-panel {
+    background: var(--sv-surface);
+    border-color: var(--sv-border);
+    color: var(--sv-text);
+}
+.sb-login-mark {
+    background: var(--sv-accent-soft);
+    border-color: color-mix(in srgb, var(--sv-accent) 30%, transparent);
+    color: var(--sv-accent);
+}
+.sb-login-button {
+    background: var(--sv-surface-secondary);
+    border-color: var(--sv-border-strong);
+    color: var(--sv-text);
+}
+.sb-login-button:hover {
+    background: var(--sv-surface-hover);
+    border-color: var(--sv-accent);
+}
+.sb-login [class*="text-emerald-400"] {
+    color: var(--sv-accent) !important;
+}
