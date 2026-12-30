@@ -17,6 +17,7 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - Added shared app preferences for compact layout, reduced motion, portfolio default sorting and destructive-action confirmations.
 - Kept the existing account-backed hide-untradable preference and clarified its supported scope.
 - Refined the dashboard, portfolio, market explorer, watchlist, collections, alerts, library and Steam Community page presentation.
+- Finished the shared theme pass across Steam Community analytics and market, public community listings and profiles, and the Steam sign-in screen. Community profiles now use the same navigation shell as the rest of the app.
 - Rebuilt Market Intelligence and the Steam Community Leaderboard using the shared workspace components.
 - Refined portfolio history and profit/loss charts with theme-aware axes, lighter grid lines, clearer hover focus and correct positive/negative bar colours.
 - Simplified the portfolio overview by removing a repeated snapshot panel; allocation now has room to breathe while the performance and inventory tools remain available.
@@ -43,8 +44,11 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - `resources/js/hooks/useCurrency.js`
 - `resources/js/Layouts/AppLayout.jsx`
 - `resources/js/Pages/Analytics.jsx`
+- `resources/js/Pages/Auth/Login.jsx`
 - `resources/js/Pages/Collections/Index.jsx`
 - `resources/js/Pages/Collections/Show.jsx`
+- `resources/js/Pages/Community/Index.jsx`
+- `resources/js/Pages/Community/Profile.jsx`
 - `resources/js/Pages/Dashboard.jsx`
 - `resources/js/Pages/Library/Category.jsx`
 - `resources/js/Pages/Library/Index.jsx`
@@ -55,8 +59,10 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - `resources/js/Pages/Settings/Index.jsx`
 - `resources/js/Pages/Skins/Show.jsx`
 - `resources/js/Pages/Steam.jsx`
+- `resources/js/Pages/SteamCommunity/Analytics/Index.jsx`
 - `resources/js/Pages/SteamCommunity/Dashboard/Index.jsx`
 - `resources/js/Pages/SteamCommunity/Leaderboard/Index.jsx`
+- `resources/js/Pages/SteamCommunity/Market/Index.jsx`
 - `resources/js/Pages/SteamCommunity/Portfolio/Index.jsx`
 - `resources/js/Pages/Transactions.jsx`
 - `resources/js/Pages/Watchlist/Index.jsx`
