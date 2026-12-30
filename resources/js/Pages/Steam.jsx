@@ -38,6 +38,10 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
     const [communityGame, setCommunityGame] = React.useState('All');
     const [communityPage, setCommunityPage] = React.useState(1);
 
+    React.useEffect(() => {
+        setCommunityPage(1);
+    }, [communitySearch, communityCategory, communityGame]);
+
     const communityGames = React.useMemo(() => [
         'All',
         ...new Set(communityItems.map(getGame))
