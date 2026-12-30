@@ -1408,10 +1408,11 @@ const safeCollectionPage = Math.min(
                                             {item.image_url ? (
                                                 <img
                                                     src={item.image_url}
-                                                    alt={item.market_hash_name || 'Skin'}
-                                                    className=loading="lazy"
-                                                    className=decoding="async"
-"h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
+                                                    alt={item.market_hash_name || 'Skin'}loading="lazy"
+
+                                                    decoding="async"
+
+                                                    className="h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
                                                 />
                                             ) : (
                                                 <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/5">
@@ -1456,10 +1457,11 @@ const safeCollectionPage = Math.min(
                                             {item.image_url ? (
                                                 <img
                                                     src={item.image_url}
-                                                    alt={item.market_hash_name || 'Skin'}
-                                                    className=loading="lazy"
-                                                    className=decoding="async"
-"h-14 w-14 rounded-xl border border-white/10 object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+                                                    alt={item.market_hash_name || 'Skin'}loading="lazy"
+
+                                                    decoding="async"
+
+                                                    className="h-14 w-14 rounded-xl border border-white/10 object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
                                                 />
                                             ) : (
                                                 <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/5">
