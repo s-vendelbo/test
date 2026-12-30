@@ -28,6 +28,10 @@ No database migration or backend route replacement is included. The Steam authen
 - Moved secondary P/L history and collection composition into expandable sections, and tucked advanced inventory filters behind a disclosure control so the main holdings search stays focused.
 - Memoized inventory filter options, allocation summaries and Rust marketability coverage to reduce repeated derived calculations.
 - Added lazy loading and asynchronous image decoding for portfolio holdings and activity artwork so offscreen inventory images do not compete with the first viewport.
+- Rebuilt the Dashboard as a focused command centre: the Steam view leads with estimated inventory value, pricing coverage and actual inventory breakdowns; game dashboards focus on listing supply, recorded price movers and model forecasts.
+- Removed misleading fixed progress bars and avoided treating the top-ten listing sample as the full market listing count. Snapshot counts are labelled as sample counts, while inventory value and pricing coverage use the Steam dashboard's existing backend statistics.
+- Replaced the old generic AI pick cards with clearly labelled model forecasts, including explicit handling for missing profit, ROI and confidence values. Added market-data caveats so estimated values and forecasts are not presented as guaranteed selling outcomes.
+- Applied the global theme tokens to the Dashboard and added responsive item, allocation and market-signal layouts without changing controller queries or routes.
 
 ## Existing workspace features retained
 
