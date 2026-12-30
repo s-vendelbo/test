@@ -232,7 +232,7 @@ function Brand({ collapsed = false }) {
             {!collapsed && (
                 <div className="min-w-0">
                     <div className="text-[17px] font-black tracking-[-0.04em] text-white">
-                        Skin<span className="text-violet-400">Buddy</span>
+                        Skin<span className="sv-accent">Buddy</span>
                     </div>
                     <div className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
                         Your gaming inventory
@@ -768,7 +768,7 @@ const switchGame = (game) => {
             )}
 
             <aside
-               className={`fixed inset-y-0 left-0 z-30 hidden border-r border-white/[0.07] bg-[#0d0f19]/95 shadow-[12px_0_50px_rgba(0,0,0,0.12)] backdrop-blur-2xl transition-[width] duration-300 ease-in-out lg:block ${
+               className={`fixed inset-y-0 left-0 z-30 hidden border-r border-white/[0.07] bg-[var(--sv-page-secondary)]/95 shadow-[12px_0_50px_rgba(0,0,0,0.12)] backdrop-blur-2xl transition-[width] duration-300 ease-in-out lg:block ${
     collapsed ? 'w-[82px]' : 'w-[264px]'
 }`}
             >
@@ -787,12 +787,11 @@ const switchGame = (game) => {
     {!collapsed && (
         <div className="mx-1 mt-10 rounded-2xl border sv-border bg-[var(--sv-surface)] p-4">
             <div className="flex items-center gap-2 text-xs font-semibold sv-text">
-                <Gem size={15} className="sv-accent" />
-                Portfolio snapshot
+                <Activity size={15} className="sv-accent" />
+                Market pricing
             </div>
-
             <p className="mt-2 text-[11px] leading-5 sv-muted">
-                Keep an eye on collection value, item performance and recent changes.
+                Displayed values are estimates from available listings. Actual sale prices can differ.
             </p>
         </div>
     )}
@@ -832,7 +831,7 @@ const switchGame = (game) => {
                             <div className="flex items-center gap-2 text-[10px] sv-muted">
                                 <span className="hidden sm:inline">SkinBuddy</span>
                                 <ChevronRight size={12} className="hidden sm:block" />
-                                <span className="truncate font-semibold text-violet-300">{title}</span>
+                                <span className="truncate font-semibold sv-accent">{title}</span>
                             </div>
                             <h1 className="mt-1 truncate text-[14px] font-bold tracking-tight sv-text sm:text-[15px]">
                                 {title}
