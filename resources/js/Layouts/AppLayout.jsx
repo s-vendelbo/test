@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { applyThemePreferences, getThemePreferences } from '@/lib/theme';
+import { applyAppSettings, getAppSettings } from '@/lib/appSettings';
 import useCurrency from '@/hooks/useCurrency';
 import {
     Activity,
@@ -676,6 +677,7 @@ const switchGame = (game) => {
 
     useEffect(() => {
         applyThemePreferences(getThemePreferences());
+        applyAppSettings(getAppSettings());
 
         const syncTheme = (event) => {
             applyThemePreferences(event.detail || getThemePreferences());
@@ -684,6 +686,17 @@ const switchGame = (game) => {
         window.addEventListener('storage', syncTheme);
 
         return () => window.removeEventListener('storage', syncTheme);
+    }, []);
+
+
+    useEffect(() => {
+        const syncSettings = () => applyAppSettings(getAppSettings());
+        window.addEventListener('storage', syncSettings);
+        window.addEventListener('skinvault:settings-change', syncSettings);
+        return () => {
+            window.removeEventListener('storage', syncSettings);
+            window.removeEventListener('skinvault:settings-change', syncSettings);
+        };
     }, []);
 
     useEffect(() => {
