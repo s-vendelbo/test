@@ -81,7 +81,7 @@ export default function Index({ leaderboard, privacy, participantCount }) {
                             {participants.map((player, index) => {
                                 const rank = (currentPage - 1) * perPage + index + 1;
                                 return (
-                                    <div key={player.id} className={`flex flex-wrap items-center gap-4 px-5 py-4 transition sm:px-6 ${rank <= 3 ? 'bg-[var(--sv-accent-soft)]/40' : 'hover:bg-[var(--sv-surface-hover)]'}`}>
+                                    <div key={player.id} className={`flex flex-wrap items-center gap-4 px-5 py-4 transition sm:px-6 ${rank <= 3 ? 'bg-[var(--sv-accent-soft)]' : 'hover:bg-[var(--sv-surface-hover)]'}`}>
                                         <div className="flex w-9 shrink-0 items-center justify-center"><RankMark rank={rank} /></div>
                                         {player.steam_avatar ? (
                                             <img src={player.steam_avatar} alt="" className="h-11 w-11 shrink-0 rounded-full border sv-border object-cover" loading="lazy" />
