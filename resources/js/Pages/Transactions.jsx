@@ -17,6 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
+import { confirmAction } from '@/lib/appSettings';
 
 const currencies = ['DKK', 'EUR', 'USD', 'GBP'];
 
@@ -481,7 +482,7 @@ export default function Transactions({
     });
 
     function deleteTransaction(transaction) {
-        const confirmed = window.confirm(
+        const confirmed = confirmAction(
             `Are you sure you want to delete this ${transaction.type} transaction for ${transaction.skin_name}?`
         );
 
