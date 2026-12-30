@@ -787,12 +787,11 @@ const switchGame = (game) => {
     {!collapsed && (
         <div className="mx-1 mt-10 rounded-2xl border sv-border bg-[var(--sv-surface)] p-4">
             <div className="flex items-center gap-2 text-xs font-semibold sv-text">
-                <Gem size={15} className="sv-accent" />
-                Portfolio snapshot
+                <Activity size={15} className="sv-accent" />
+                Market pricing
             </div>
-
             <p className="mt-2 text-[11px] leading-5 sv-muted">
-                Keep an eye on collection value, item performance and recent changes.
+                Displayed values are estimates from available listings. Actual sale prices can differ.
             </p>
         </div>
     )}
