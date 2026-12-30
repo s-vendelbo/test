@@ -999,9 +999,9 @@ const safeCollectionPage = Math.min(
                         </div>
                     )}
 
-                    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+                    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                         {game === 'steam' && (
-                            <div className="mb-4 flex items-start gap-3 rounded-2xl border border-sky-300/20 bg-gradient-to-r from-sky-400/[0.10] via-sky-400/[0.045] to-transparent px-5 py-4 text-xs leading-6 text-sky-100/80 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
+                            <div className="col-span-full mb-1 flex items-start gap-3 rounded-2xl border border-sky-300/20 bg-gradient-to-r from-sky-400/[0.10] via-sky-400/[0.045] to-transparent px-5 py-4 text-xs leading-6 text-sky-100/80 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
                                 Steam Community collection value uses current market prices. Profit and return tracking are unavailable until purchase-cost data is recorded.
                             </div>
                         )}
