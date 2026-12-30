@@ -44,7 +44,7 @@ function StatCard({ label, value, icon: Icon }) {
                 <p className="text-[10px] font-semibold uppercase tracking-wider sv-muted">
                     {label}
                 </p>
-                <div className="rounded-xl bg-violet-500/10 p-2 text-violet-400">
+                <div className="sb-market-detail-stat-icon rounded-xl p-2">
                     <Icon size={17} />
                 </div>
             </div>
@@ -124,7 +124,7 @@ const prediction = useMemo(() => {
 
     return {
         change,
-        direction: change > 2 ? 'Bullish' : change < -2 ? 'Bearish' : 'Stable',
+        direction: change > 2 ? 'Rising' : change < -2 ? 'Falling' : 'Stable',
     };
 }, [filteredChartData]);
 
@@ -408,9 +408,9 @@ const priceMovement = useMemo(() => {
 )}
 {prediction && (
     <div className={`mb-6 rounded-2xl border p-5 ${
-        prediction.direction === 'Bullish'
+        prediction.direction === 'Rising'
             ? 'border-emerald-500/30 bg-emerald-500/5'
-            : prediction.direction === 'Bearish'
+            : prediction.direction === 'Falling'
                 ? 'border-rose-500/30 bg-rose-500/5'
                 : 'border-zinc-500/30 bg-zinc-500/5'
     }`}>
@@ -464,7 +464,7 @@ const priceMovement = useMemo(() => {
                                             />
                                             <stop
                                                 offset="100%"
-                                                stopColor="#10b981"
+                                                stopColor="var(--sv-accent)"
                                                 stopOpacity={0}
                                             />
                                         </linearGradient>
@@ -480,7 +480,7 @@ const priceMovement = useMemo(() => {
                                         axisLine={false}
                                     />
                                     <YAxis
-                                        stroke="#71717a"
+                                        stroke="var(--sv-muted)"
                                         tickLine={false}
                                         axisLine={false}
                                         width={90}
