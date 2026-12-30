@@ -98,8 +98,8 @@ export default function Index({ game = 'cs2',
         <AppLayout title="CS2 Item Library">
             <Head title="CS2 Item Library - SkinVault Pro" />
 
-            <div className="mx-auto max-w-7xl space-y-8">
-                <div className="relative overflow-hidden rounded-3xl border sv-border sv-surface p-7 sm:p-9">
+            <div className="mx-auto max-w-7xl space-y-7">
+                <div className="relative overflow-hidden rounded-2xl border sv-border sv-surface p-6 sm:p-8">
                     <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-violet-500/10 blur-3xl" />
 
                     <div className="relative">
