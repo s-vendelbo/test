@@ -1318,3 +1318,8 @@ html, body, #app { overflow-x: clip; }
  .sb-transactions .sb-transaction-form { padding:17px; }
  .sb-transactions .sb-transaction-metric { padding:15px; }
 }
+
+.sb-transactions .sb-transaction-modal input,.sb-transactions .sb-transaction-modal select,.sb-transactions .sb-transaction-modal textarea { border-color:var(--sv-border-strong); background:var(--sv-page); color:var(--sv-text); }
+.sb-transactions .sb-transaction-modal input:focus,.sb-transactions .sb-transaction-modal select:focus,.sb-transactions .sb-transaction-modal textarea:focus { border-color:var(--sv-accent); outline:none; box-shadow:0 0 0 3px var(--sv-accent-soft); }
+.sb-transactions .sb-transaction-form button[type=submit] { background:var(--sv-accent); color:#07110e; }
+.sb-transactions .sb-transaction-form button[type=submit]:hover { filter:brightness(1.08); }
