@@ -79,7 +79,7 @@ export default function Steam({ steamAccount, communityItems = [], communityColl
         <AppLayout title="Steam Integration">
             <Head title="Steam Integration" />
 
-            <div className="relative min-h-screen overflow-hidden px-4 py-8 text-zinc-100 sm:px-8 sm:py-10">
+            <div className="sb-steam-page relative min-h-screen overflow-hidden px-4 py-8 text-zinc-100 sm:px-8 sm:py-10">
     <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-500/[0.06] blur-[120px]" />
     <div className="pointer-events-none absolute -right-40 top-[500px] h-96 w-96 rounded-full bg-purple-500/[0.06] blur-[120px]" />
 
