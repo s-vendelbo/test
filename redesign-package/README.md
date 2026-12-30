@@ -23,6 +23,10 @@ No database migration or backend route replacement is included. The Steam authen
 - Memoized Steam Community inventory filtering and pagination, plus Market item history calculations, to avoid repeating derived work on unrelated renders.
 - Prioritized the landing hero artwork and deferred the supporting artwork with lazy loading and asynchronous image decoding.
 - Kept the existing Inertia page resolver's route-level dynamic imports, so page components remain split into separate chunks instead of being loaded as one large page bundle.
+- Reworked Portfolio around an investment-first hierarchy: estimated collection value, invested capital, total P/L and ROI first; realised and unrealised results remain distinct.
+- Added quick section links, an allocation concentration indicator, and a compact holdings table as the default view. Existing detailed item cards remain available for purchase-cost edits, sale recording, drops, trade protection and per-asset management.
+- Moved secondary P/L history and collection composition into expandable sections, and tucked advanced inventory filters behind a disclosure control so the main holdings search stays focused.
+- Memoized inventory filter options, allocation summaries and Rust marketability coverage to reduce repeated derived calculations.
 
 ## Existing workspace features retained
 
@@ -52,7 +56,7 @@ Currency and decimal precision affect display formatting only. They do not alter
 - `resources/js/Pages/Market/Index.jsx`
 - `resources/js/Pages/Market/Intelligence.jsx`
 - `resources/js/Pages/Market/Show.jsx`
-- `resources/js/Pages/Portfolio/Index.jsx`
+- `resources/js/Pages/Portfolio/Index.jsx` — investment-first overview and holdings table
 - `resources/js/Pages/PriceAlerts/Index.jsx`
 - `resources/js/Pages/Settings/Index.jsx`
 - `resources/js/Pages/Skins/Show.jsx`
@@ -67,4 +71,4 @@ Currency and decimal precision affect display formatting only. They do not alter
 
 ## Validation notes
 
-The package copies are synced from the matching source files on this branch. The repository snapshot available for this pass does not include the local Laravel/Vite project manifests needed to run a build, and no browser interaction test has been run. Please run the build locally and test Steam sign-in, market item details, portfolio, watchlist, alerts, transactions and Steam Community flows before deploying.
+The package copies are synced from the matching source files on this branch. The repository snapshot available for this pass does not include the local Laravel/Vite project manifests needed to run a build, and no browser interaction test has been run. Please run the build locally and test Steam sign-in, market item details, portfolio table and detailed-card actions, allocation, watchlist, alerts, transactions and Steam Community flows before deploying.
