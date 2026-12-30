@@ -2,6 +2,7 @@ import React, { useMemo, useState, useRef } from 'react';
 import useCurrency from '@/hooks/useCurrency';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { confirmAction } from '@/lib/appSettings';
 import {
     Search,
     SlidersHorizontal,
