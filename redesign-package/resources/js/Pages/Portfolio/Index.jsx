@@ -66,13 +66,13 @@ const ActivityMarkerOverlay = ({ markers, onSelect }) => {
                         <circle
                             r={9}
                             fill={isAdded ? '#34d399' : '#f87171'}
-                            stroke="#111321"
+                            stroke="var(--sv-surface)"
                             strokeWidth={3}
                         />
                         <text
                             textAnchor="middle"
                             dy="4"
-                            fill="#111321"
+                            fill="var(--sv-page)"
                             fontSize="11"
                             fontWeight="bold"
                         >
@@ -92,10 +92,7 @@ const number = (value) =>
 const percent = (value) =>
     `${Number(value || 0) > 0 ? '+' : ''}${number(value)}%`;
 
-const COLORS = [
-    '#34d399', '#60a5fa', '#a78bfa', '#fbbf24', '#f87171',
-    '#22d3ee', '#fb923c', '#e879f9', '#a3e635', '#94a3b8',
-];
+const COLORS = ['var(--sv-accent-strong)', 'var(--sv-chart-2)', 'var(--sv-chart-3)', 'var(--sv-chart-4)', 'var(--sv-chart-5)', 'var(--sv-chart-6)'];
 
 const exteriorLabel = (value) => ({
     WearCategory0: 'Factory New',
@@ -105,33 +102,32 @@ const exteriorLabel = (value) => ({
     WearCategory4: 'Battle-Scarred',
 }[value] || value);
 const Panel = ({ title, subtitle, children, className = '' }) => (
-    <section className={`group/panel relative isolate overflow-hidden rounded-[28px] border border-white/[0.10] bg-gradient-to-br from-[#191b30] via-[#121525] to-[#0d111d] p-5 shadow-[0_28px_80px_rgba(0,0,0,0.30)] ring-1 ring-white/[0.025] transition-colors duration-300 hover:border-violet-300/[0.18] sm:p-7 ${className}`}>
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-violet-500/[0.10] blur-[90px]" />
-        <div className="pointer-events-none absolute -bottom-28 -left-16 h-56 w-56 rounded-full bg-cyan-500/[0.045] blur-[90px]" />
-        <div className="relative mb-6 flex flex-col gap-2 border-b border-white/[0.09] pb-5 sm:flex-row sm:items-end sm:justify-between">
-            <div><h3 className="text-base font-bold tracking-tight text-white">{title}</h3>{subtitle && <p className="mt-1.5 max-w-3xl text-xs leading-5 text-zinc-500">{subtitle}</p>}</div>
-            <span className="h-1 w-12 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400" />
+    <section className={`sv-surface min-w-0 p-5 sm:p-6 ${className}`}>
+        <div className="mb-5 flex flex-col gap-2 border-b sv-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h3 className="text-base font-semibold tracking-tight sv-text">{title}</h3>
+                {subtitle && <p className="mt-1.5 max-w-3xl text-xs leading-5 sv-muted">{subtitle}</p>}
+            </div>
+            <span className="h-1 w-10 rounded-full bg-[var(--sv-accent-strong)]" />
         </div>
-        <div className="relative">{children}</div>
+        {children}
     </section>
 );
 
 const EmptyChart = ({ children = 'Historical data will appear here as snapshots are collected.' }) => (
-    <div className="flex min-h-56 items-center justify-center rounded-[24px] border border-dashed border-violet-300/20 bg-gradient-to-br from-violet-400/[0.045] via-transparent to-cyan-400/[0.035] px-6 text-center text-sm text-zinc-400 shadow-inner shadow-black/10">
+    <div className="flex min-h-52 items-center justify-center rounded-xl border border-dashed sv-border bg-[var(--sv-surface-secondary)] px-6 text-center text-sm sv-muted">
         {children}
     </div>
 );
 
 const StatCard = ({ label, value, detail, icon: Icon, positive }) => (
-    <div className="group relative isolate overflow-hidden rounded-2xl border border-white/[0.10] bg-[#121522] p-4 shadow-[0_12px_34px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-300/30 hover:shadow-[0_18px_42px_rgba(91,33,182,0.13)] sm:p-5">
-        <div className="pointer-events-none absolute -right-10 -top-12 -z-10 h-36 w-36 rounded-full bg-violet-500/[0.12] blur-3xl transition group-hover:bg-violet-400/[0.20]" />
+    <div className="sv-surface min-w-0 p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-500">{label}</p>
-            {Icon && <div className="rounded-xl border border-violet-300/20 bg-violet-400/[0.10] p-2.5 text-violet-200 shadow-[0_0_20px_rgba(139,92,246,0.10)]"><Icon size={17} /></div>}
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] sv-muted">{label}</p>
+            {Icon && <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--sv-accent-soft)] sv-accent"><Icon size={17} /></span>}
         </div>
-        <p className={`break-words text-2xl font-black tracking-tight sm:text-[30px] ${positive === true ? 'text-emerald-300' : positive === false ? 'text-rose-300' : 'text-white'}`}>{value}</p>
-        {detail && <p className="mt-3 border-t border-white/[0.07] pt-3 text-[11px] leading-5 text-zinc-500">{detail}</p>}
-        <div className="absolute bottom-0 left-5 right-5 h-px bg-gradient-to-r from-transparent via-violet-300/30 to-transparent" />
+        <p className={`break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-[28px] ${positive === true ? 'sv-positive' : positive === false ? 'sv-negative' : 'sv-text'}`}>{value}</p>
+        {detail && <p className="mt-3 border-t sv-border pt-3 text-[11px] leading-5 sv-muted">{detail}</p>}
     </div>
 );
 
@@ -949,15 +945,15 @@ const safeCollectionPage = Math.min(
                                     {game.toUpperCase()} / Portfolio
                                 </div>
                                 <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sv-text sm:text-4xl">
-                                    A clearer picture of what you own.
+                                    Your portfolio, at a glance.
                                 </h2>
                                 <p className="mt-3 max-w-xl text-sm leading-6 sv-muted">
-                                    Track collection value, invested capital and item-level performance. Market estimates and accounting results stay clearly separated.
+                                    See what your collection is worth, what you have invested and how your items are performing. Market estimates stay separate from recorded profit and loss.
                                 </p>
                                 <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium">
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{metrics.total_items ?? skins.length} items tracked</span>
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{number(pricedCoverage)}% priced coverage</span>
-                                    <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-muted">Updated from available market data</span>
+                                    
                                 </div>
                             </div>
                             <div className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-5 sm:p-6">
@@ -974,6 +970,14 @@ const safeCollectionPage = Math.min(
                                     <div className="h-full rounded-full bg-[var(--sv-accent-strong)] transition-[width]" style={{ width: `${pricedCoverage}%` }} />
                                 </div>
                                 <p className="mt-2 text-[10px] sv-muted">Items with available market pricing</p>
+                                <div className="mt-4 flex items-center justify-between text-xs">
+                                    <span className="sv-muted">Known purchase costs</span>
+                                    <span className="font-medium sv-text">{number(costCoverage)}%</span>
+                                </div>
+                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--sv-surface-hover)]">
+                                    <div className="h-full rounded-full bg-[var(--sv-chart-2)] transition-[width]" style={{ width: `${costCoverage}%` }} />
+                                </div>
+                                <p className="mt-2 text-[10px] sv-muted">Items with a complete purchase cost</p>
                             </div>
                         </div>
                     </section>
@@ -995,18 +999,13 @@ const safeCollectionPage = Math.min(
                         </div>
                     )}
 
-                    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+                    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                         {game === 'steam' && (
-                            <div className="mb-4 flex items-start gap-3 rounded-2xl border border-sky-300/20 bg-gradient-to-r from-sky-400/[0.10] via-sky-400/[0.045] to-transparent px-5 py-4 text-xs leading-6 text-sky-100/80 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
+                            <div className="col-span-full mb-1 flex items-start gap-3 rounded-2xl border border-sky-300/20 bg-gradient-to-r from-sky-400/[0.10] via-sky-400/[0.045] to-transparent px-5 py-4 text-xs leading-6 text-sky-100/80 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
                                 Steam Community collection value uses current market prices. Profit and return tracking are unavailable until purchase-cost data is recorded.
                             </div>
                         )}
-                        <StatCard
-                            label="Current portfolio value"
-                            value={formatMoney(metrics.current_value)}
-                            detail={`${metrics.priced_items ?? 0} of ${metrics.total_items ?? 0} owned items priced in DKK · displayed in ${currency}`}
-                            icon={Wallet}
-                        />
+
                         <StatCard
                             label="Lifetime invested capital"
                             value={profitTrackingAvailable ? formatMoney(metrics.total_invested) : '—'}
@@ -1072,73 +1071,6 @@ const safeCollectionPage = Math.min(
                         </div>
                     </div>
 
-                    <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-                        <div className="relative isolate overflow-hidden rounded-[26px] border border-white/[0.10] bg-gradient-to-br from-[#1a1c30] via-[#121525] to-[#0e1220] p-6 shadow-[0_24px_65px_rgba(0,0,0,0.24)] ring-1 ring-white/[0.025] lg:col-span-2">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <p className="text-xs text-zinc-500">Lifetime capital performance</p>
-                                    <p className={`mt-2 text-2xl font-bold ${
-                                        profitPositive ? 'text-emerald-400' : 'text-rose-400'
-                                    }`}>
-                                        {profitTrackingAvailable ? formatMoney(totalProfit) : '—'}
-                                    </p>
-                                </div>
-                                <div className={`rounded-xl border px-3 py-2 text-sm font-bold shadow-sm ${
-                                    profitPositive
-                                      ? 'border-emerald-400/20 bg-emerald-400/[0.10] text-emerald-300'
-: 'border-rose-400/20 bg-rose-400/[0.10] text-rose-300'
-                                }`}>
-                                    {profitTrackingAvailable ? percent(totalRoi) : '—'} total ROI
-                                </div>
-                            </div>
-                            <p className="mt-3 text-xs text-zinc-500">
-                                Total ROI uses realised plus unrealised profit divided by lifetime invested capital.
-                                Purchase fees are included and sale fees are deducted.
-                            </p>
-                            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4">
-                                <div>
-                                    <p className="text-[11px] text-zinc-500">Owned capital</p>
-                                    <p className="mt-1 text-sm font-semibold text-white">
-                                        {profitTrackingAvailable ? formatMoney(metrics.owned_invested) : '—'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-[11px] text-zinc-500">Sold capital</p>
-                                    <p className="mt-1 text-sm font-semibold text-white">
-                                        {profitTrackingAvailable ? formatMoney(metrics.sold_invested) : '—'}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="relative overflow-hidden rounded-2xl border border-sky-400/[0.14] bg-gradient-to-br from-[#172431] via-[#141b29] to-[#111321] p-5 shadow-xl shadow-sky-950/10">
-                            <p className="text-xs text-zinc-500">Collection coverage</p>
-                            <p className="mt-2 text-2xl font-bold text-white">
-                                {metrics.total_items ?? skins.length}
-                            </p>
-
-                            <div className="mt-4 flex items-center justify-between text-xs">
-                                <span className="text-zinc-500">Market priced</span>
-                                <span className="text-emerald-300">{number(pricedCoverage)}%</span>
-                            </div>
-                            <div className="mt-2 h-2 overflow-hidden rounded-full border border-white/[0.05] bg-black/30">
-                                <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.3)]" style={{ width: `${pricedCoverage}%` }} />
-                            </div>
-
-                            <div className="mt-4 flex items-center justify-between text-xs">
-                                <span className="text-zinc-500">Known purchase costs</span>
-                                <span className="text-sky-300">{number(costCoverage)}%</span>
-                            </div>
-                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/5">
-                                <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300 shadow-[0_0_10px_rgba(56,189,248,0.3)]" style={{ width: `${costCoverage}%` }} />
-                            </div>
-
-                            <p className="mt-3 text-[11px] text-zinc-500">
-                                {metrics.unpriced_items ?? 0} items without DKK prices · {metrics.incomplete_cost_basis_items ?? 0} without complete cost basis
-                            </p>
-                        </div>
-                    </div>
-
                     <Panel
                         title="Portfolio performance history"
                         subtitle={`Daily portfolio snapshots. Values displayed in ${currency}. Weekly and monthly views show the latest snapshot in each period.`}
@@ -1174,24 +1106,24 @@ const safeCollectionPage = Math.min(
                                     <ComposedChart data={chartHistory}>
                                         <defs>
                                             <linearGradient id="portfolioValueGradient" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                                                <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                                                <stop offset="0%" stopColor="var(--sv-accent)" stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor="var(--sv-accent)" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
-                                        <CartesianGrid stroke="#ffffff10" strokeDasharray="3 3" />
+                                        <CartesianGrid stroke="var(--sv-chart-grid)" strokeDasharray="3 3" />
                                         <XAxis
                                             dataKey="label"
                                             ticks={chartHistory
                                                 .filter((item) => !item.isActivityDate)
                                                 .map((item) => item.label)}
-                                            stroke="#71717a"
+                                            stroke="var(--sv-muted)"
                                             tick={{ fontSize: 11 }}
                                             tickLine={false}
                                             axisLine={false}
                                             interval="preserveStartEnd"
                                         />
                                         <YAxis
-                                            stroke="#71717a"
+                                            stroke="var(--sv-muted)"
                                             tick={{ fontSize: 11 }}
                                             tickFormatter={value => formatMoney(value)}
                                             tickLine={false}
@@ -1204,10 +1136,10 @@ const safeCollectionPage = Math.min(
                                                 return date ? new Date(`${date}T12:00:00`).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" }) : label;
                                             }}
                                             contentStyle={{
-                                                background: '#111321',
-                                                border: '1px solid #ffffff18',
+                                                background: 'var(--sv-surface)',
+                                                border: '1px solid var(--sv-border-strong)',
                                                 borderRadius: 12,
-                                                color: '#fff',
+                                                color: 'var(--sv-text)',
                                             }}
                                             filterNull
                                             formatter={(value) => {
@@ -1228,7 +1160,7 @@ const safeCollectionPage = Math.min(
                                         <Area
                                             type="monotone"
                                             dataKey="portfolio_value"
-                                            stroke="#8b5cf6"
+                                            stroke="var(--sv-accent)"
                                             strokeWidth={2}
                                             fill="url(#portfolioValueGradient)"
                                             activeDot={{ r: 5 }}
@@ -1387,10 +1319,10 @@ const safeCollectionPage = Math.min(
                                                 </Pie>
                                                 <Tooltip
                                                     contentStyle={{
-                                                        background: '#111321',
-                                                        border: '1px solid #ffffff18',
+                                                        background: 'var(--sv-surface)',
+                                                        border: '1px solid var(--sv-border-strong)',
                                                         borderRadius: 12,
-                                                        color: '#fff',
+                                                        color: 'var(--sv-text)',
                                                     }}
                                                     formatter={(value) => formatMoney(value)}
                                                 />
@@ -1577,16 +1509,16 @@ const safeCollectionPage = Math.min(
                             <div className="relative h-72 overflow-hidden rounded-[24px] border border-white/[0.09] bg-gradient-to-br from-[#171a2c] via-[#111525] to-[#0d121e] p-4 shadow-inner shadow-black/20 sm:p-5">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <ComposedChart data={chartHistory}>
-                                        <CartesianGrid stroke="#ffffff10" strokeDasharray="3 3" />
+                                        <CartesianGrid stroke="var(--sv-chart-grid)" strokeDasharray="3 3" />
                                         <XAxis
                                             dataKey="label"
-                                            stroke="#71717a"
+                                            stroke="var(--sv-muted)"
                                             tick={{ fontSize: 11 }}
                                             tickLine={false}
                                             axisLine={false}
                                         />
                                         <YAxis
-                                            stroke="#71717a"
+                                            stroke="var(--sv-muted)"
                                             tick={{ fontSize: 11 }}
                                             tickFormatter={value => formatMoney(value)}
                                             tickLine={false}
@@ -1600,10 +1532,10 @@ const safeCollectionPage = Math.min(
                                                 return date ? new Date(`${date}T12:00:00`).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" }) : label;
                                             }}
                                             contentStyle={{
-                                                background: '#111321',
-                                                border: '1px solid #ffffff18',
+                                                background: 'var(--sv-surface)',
+                                                border: '1px solid var(--sv-border-strong)',
                                                 borderRadius: 12,
-                                                color: '#fff',
+                                                color: 'var(--sv-text)',
                                             }}
                                             formatter={(value) => [
                                                 formatMoney(value),
