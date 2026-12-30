@@ -30,6 +30,12 @@
     --sv-accent: #34d399;
     --sv-accent-strong: #10b981;
     --sv-accent-soft: rgba(52, 211, 153, 0.10);
+    --sv-chart-2: #60a5fa;
+    --sv-chart-3: #a78bfa;
+    --sv-chart-4: #fbbf24;
+    --sv-chart-5: #f87171;
+    --sv-chart-6: #94a3b8;
+    --sv-chart-grid: rgba(148, 163, 184, 0.16);
     --sv-radius: 16px;
     --sv-radius-small: 10px;
 }
@@ -57,7 +63,7 @@
 :root[data-accent='blue'] { --sv-accent: #60a5fa; --sv-accent-strong: #3b82f6; }
 :root[data-accent='amber'] { --sv-accent: #fbbf24; --sv-accent-strong: #f59e0b; }
 
-html, body { background: var(--sv-page); }
+html, body, #app { min-height: 100%; background: var(--sv-page); }
 body { color: var(--sv-text); font-family: var(--font-sans); }
 .sv-page { background: var(--sv-page); color: var(--sv-text); }
 .sv-surface { background: var(--sv-surface); border: 1px solid var(--sv-border); border-radius: var(--sv-radius); }
@@ -98,19 +104,35 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 :root[data-theme='light'] [class*='border-white/'] { border-color: var(--sv-border) !important; }
 :root[data-theme='light'] [class*='bg-black/'] { background-color: var(--sv-surface-secondary) !important; }
 
-:root[data-accent] [class~='text-emerald-400'],
-:root[data-accent] [class~='text-emerald-300'],
-:root[data-accent] [class~='text-violet-400'],
-:root[data-accent] [class~='text-violet-300'] { color: var(--sv-accent) !important; }
-:root[data-accent] [class~='bg-emerald-400'],
-:root[data-accent] [class~='bg-emerald-500'],
-:root[data-accent] [class~='bg-violet-500'] { background-color: var(--sv-accent-strong) !important; }
-:root[data-accent] [class~='border-emerald-400'],
-:root[data-accent] [class~='border-emerald-500'],
-:root[data-accent] [class~='border-violet-400'] { border-color: color-mix(in srgb, var(--sv-accent) 45%, transparent) !important; }
-:root[data-accent] [class~='hover:bg-emerald-400']:hover,
-:root[data-accent] [class~='hover:bg-emerald-500']:hover,
-:root[data-accent] [class~='hover:bg-violet-400']:hover { background-color: var(--sv-accent-strong) !important; }
+/* Legacy page accents follow the selected workspace colour. Positive and negative values keep their meaning. */
+:root[data-accent] [class^='text-violet-'], :root[data-accent] [class*=' text-violet-'],
+:root[data-accent] [class^='text-indigo-'], :root[data-accent] [class*=' text-indigo-'],
+:root[data-accent] [class^='text-purple-'], :root[data-accent] [class*=' text-purple-'],
+:root[data-accent] [class^='text-cyan-'], :root[data-accent] [class*=' text-cyan-'] { color: var(--sv-accent) !important; }
+:root[data-accent] [class^='bg-violet-'], :root[data-accent] [class*=' bg-violet-'],
+:root[data-accent] [class^='bg-indigo-'], :root[data-accent] [class*=' bg-indigo-'],
+:root[data-accent] [class^='bg-purple-'], :root[data-accent] [class*=' bg-purple-'],
+:root[data-accent] [class^='bg-cyan-'], :root[data-accent] [class*=' bg-cyan-'] { background-color: var(--sv-accent-soft) !important; }
+:root[data-accent] [class^='border-violet-'], :root[data-accent] [class*=' border-violet-'],
+:root[data-accent] [class^='border-indigo-'], :root[data-accent] [class*=' border-indigo-'],
+:root[data-accent] [class^='border-purple-'], :root[data-accent] [class*=' border-purple-'],
+:root[data-accent] [class^='border-cyan-'], :root[data-accent] [class*=' border-cyan-'] { border-color: color-mix(in srgb, var(--sv-accent) 35%, transparent) !important; }
+:root[data-accent] [class^='from-violet-'], :root[data-accent] [class*=' from-violet-'],
+:root[data-accent] [class^='from-indigo-'], :root[data-accent] [class*=' from-indigo-'],
+:root[data-accent] [class^='from-purple-'], :root[data-accent] [class*=' from-purple-'],
+:root[data-accent] [class^='from-cyan-'], :root[data-accent] [class*=' from-cyan-'] { --tw-gradient-from: var(--sv-accent-soft) var(--tw-gradient-from-position) !important; }
+:root[data-accent] [class^='via-violet-'], :root[data-accent] [class*=' via-violet-'],
+:root[data-accent] [class^='via-indigo-'], :root[data-accent] [class*=' via-indigo-'],
+:root[data-accent] [class^='via-purple-'], :root[data-accent] [class*=' via-purple-'],
+:root[data-accent] [class^='via-cyan-'], :root[data-accent] [class*=' via-cyan-'] { --tw-gradient-via: color-mix(in srgb, var(--sv-accent) 7%, transparent) var(--tw-gradient-via-position) !important; }
+:root[data-accent] [class^='to-violet-'], :root[data-accent] [class*=' to-violet-'],
+:root[data-accent] [class^='to-indigo-'], :root[data-accent] [class*=' to-indigo-'],
+:root[data-accent] [class^='to-purple-'], :root[data-accent] [class*=' to-purple-'],
+:root[data-accent] [class^='to-cyan-'], :root[data-accent] [class*=' to-cyan-'] { --tw-gradient-to: transparent var(--tw-gradient-to-position) !important; }
+:root[data-accent] [class*='hover:bg-violet-']:hover,
+:root[data-accent] [class*='hover:bg-indigo-']:hover,
+:root[data-accent] [class*='hover:bg-purple-']:hover,
+:root[data-accent] [class*='hover:bg-cyan-']:hover { background-color: var(--sv-accent-soft) !important; }
 
 /* Compact mode trims repeated card and section spacing without hiding content. */
 :root[data-compact='true'] [class*='rounded-3xl'] { border-radius: 1rem; }
