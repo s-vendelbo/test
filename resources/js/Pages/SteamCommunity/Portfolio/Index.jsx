@@ -16,12 +16,12 @@ import {
 
 function StatCard({ label, value, description, icon: Icon }) {
     return (
-        <div className="rounded-2xl border border-white/[0.07] bg-[#0d1421] p-5">
+        <div className="rounded-2xl border sv-border sv-surface p-5">
             <div className="flex items-center justify-between">
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                     {label}
                 </p>
-                <div className="rounded-xl bg-emerald-500/10 p-2 text-emerald-400">
+                <div className="rounded-xl bg-[var(--sv-accent-soft)] p-2 sv-accent">
                     <Icon size={18} />
                 </div>
             </div>
@@ -51,7 +51,7 @@ function ItemCard({ item, formatMoney }) {
     );
 
     return (
-        <article className="rounded-2xl border border-white/[0.07] bg-[#0d1421] p-4 transition hover:border-emerald-500/30">
+        <article className="rounded-2xl border sv-border sv-surface p-4 transition hover:border-[var(--sv-accent)]">
             <div className="flex items-start gap-3">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#111923]">
                     {imageUrl && !imageFailed ? (
