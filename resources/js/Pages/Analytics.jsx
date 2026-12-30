@@ -249,7 +249,7 @@ export default function Analytics({
             <Head title="Market Insights" />
 
             <AppLayout title="Market Insights">
-                <div className="space-y-8">
+                <div className="sb-analytics space-y-8">
 
                     <section className="flex flex-wrap items-end justify-between gap-4">
                         <div>
@@ -339,7 +339,7 @@ export default function Analytics({
                                     >
                                         <defs>
                                             <linearGradient id="marketGradient" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0%" stopColor="#34d399" stopOpacity={0.25} />
+                                                <stop offset="0%" stopColor="var(--sv-accent)" stopOpacity={0.25} />
                                                 <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
@@ -348,8 +348,8 @@ export default function Analytics({
                                         <XAxis
                                             dataKey="date"
                                             tickFormatter={dateLabel}
-                                            stroke="#647067"
-                                            tick={{ fill: '#78847c', fontSize: 11 }}
+                                            stroke="var(--sv-muted)"
+                                            tick={{ fill: 'var(--sv-muted)', fontSize: 11 }}
                                             axisLine={false}
                                             tickLine={false}
                                         />
@@ -372,20 +372,20 @@ export default function Analytics({
                                                     : 'Tracked items',
                                             ]}
                                             contentStyle={{
-                                                background: '#101915',
-                                                border: '1px solid #ffffff18',
+                                                background: 'var(--sv-surface)',
+                                                border: '1px solid var(--sv-border-strong)',
                                                 borderRadius: 12,
-                                                color: '#fff',
+                                                color: 'var(--sv-text)',
                                             }}
                                         />
                                         <Area
                                             type="monotone"
                                             dataKey="average_price"
                                             name="average_price"
-                                            stroke="#34d399"
+                                            stroke="var(--sv-accent)"
                                             strokeWidth={2.5}
                                             fill="url(#marketGradient)"
-                                            activeDot={{ r: 5, fill: '#34d399' }}
+                                            activeDot={{ r: 5, fill: 'var(--sv-accent)', stroke: 'var(--sv-surface)', strokeWidth: 2 }}
                                         />
                                     </AreaChart>
                                 </ResponsiveContainer>
@@ -427,7 +427,7 @@ export default function Analytics({
                                         onClick={() => selectPeriod(item.value)}
                                         className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
                                             Number(period) === item.value
-                                                ? 'bg-emerald-400 text-black'
+                                                ? 'bg-[var(--sv-accent-strong)] text-[#07120f]'
                                                 : 'text-gray-400 hover:text-white'
                                         }`}
                                     >
