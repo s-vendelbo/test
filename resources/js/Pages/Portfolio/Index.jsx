@@ -755,6 +755,11 @@ const safeCollectionPage = Math.min(
     }, [skins, portfolioSkins]);
 
     const allocationData = allocationSource?.[allocationType] || [];
+    const allocationTotal = allocationData.reduce((total, item) => total + Number(item.value || 0), 0);
+    const largestAllocation = allocationData.reduce(
+        (largest, item) => Number(item.value || 0) > Number(largest?.value || 0) ? item : largest,
+        null
+    );
 
     const chartHistory = useMemo(() => {
         const valid = Array.from(
@@ -975,6 +980,13 @@ const safeCollectionPage = Math.min(
                             </div>
                         </div>
                     </section>
+
+                    <nav className="sb-portfolio-nav" aria-label="Portfolio sections">
+                        <a href="#portfolio-performance">Performance</a>
+                        <a href="#portfolio-breakdown">Allocation &amp; movers</a>
+                        <a href="#portfolio-holdings">Holdings</a>
+                    </nav>
+
                     {metrics.accounting_complete === false && profitTrackingAvailable && (
                         <div className="relative flex items-start gap-3 overflow-hidden rounded-2xl border border-amber-300/20 bg-gradient-to-r from-amber-400/[0.10] via-amber-400/[0.045] to-transparent px-5 py-4 shadow-[0_12px_35px_rgba(0,0,0,0.16)]">
                             <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-300" />
@@ -1268,7 +1280,7 @@ const safeCollectionPage = Math.min(
                         </Panel>
                     )}
 
-                    <div className="grid gap-5 xl:grid-cols-2">
+                    <div id="portfolio-breakdown" className="grid gap-5 xl:grid-cols-2">
                         <Panel
                             title="Portfolio allocation"
                             subtitle={`Distribution of your collection. Monetary values are displayed in ${currency}.`}
@@ -1292,6 +1304,13 @@ const safeCollectionPage = Math.min(
                                     </button>
                                 ))}
                             </div>
+
+                            {largestAllocation && allocationTotal > 0 && (
+                                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2.5">
+                                    <span className="text-xs sv-muted">Largest allocation · {largestAllocation.name}</span>
+                                    <span className="text-xs font-semibold sv-text">{number((Number(largestAllocation.value) / allocationTotal) * 100)}%</span>
+                                </div>
+                            )}
 
                             {allocationData.length > 0 ? (
                                 <>
