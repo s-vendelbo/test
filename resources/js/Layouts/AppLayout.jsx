@@ -716,8 +716,8 @@ const switchGame = (game) => {
 
     return (
         <div className="relative min-h-screen overflow-x-hidden sv-page sv-text">
-            <div className="pointer-events-none fixed -left-48 top-24 z-0 h-[420px] w-[420px] rounded-full bg-violet-600/[0.055] blur-[140px]" />
-            <div className="pointer-events-none fixed -right-52 top-[55%] z-0 h-[460px] w-[460px] rounded-full bg-indigo-500/[0.045] blur-[150px]" />
+            <div className="pointer-events-none fixed -left-48 top-24 z-0 h-[420px] w-[420px] rounded-full bg-[var(--sv-accent)]/[0.035] blur-[140px]" />
+            <div className="pointer-events-none fixed -right-52 top-[55%] z-0 h-[460px] w-[460px] rounded-full bg-[var(--sv-accent)]/[0.025] blur-[150px]" />
             <Head>
     <meta head-key="robots" name="robots" content="noindex, nofollow" />
 </Head>
@@ -791,7 +791,7 @@ const switchGame = (game) => {
                     collapsed ? 'lg:ml-[82px]' : 'lg:ml-[264px]'
                 }`}
             >
-                <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0d0f19]/90 px-3 py-3 shadow-lg shadow-black/[0.08] backdrop-blur-2xl sm:h-[82px] sm:px-7 lg:px-8">
+                <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-2 border-b border-white/[0.07] bg-[var(--sv-page)]/90 px-3 py-3 shadow-lg shadow-black/[0.08] backdrop-blur-2xl sm:h-[82px] sm:px-7 lg:px-8">
                     <div className="flex min-w-0 items-center gap-3">
                         <button
                             type="button"
