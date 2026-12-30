@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import useCurrency from '@/hooks/useCurrency';
+import { getAppSettings } from '@/lib/appSettings';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     Search,
@@ -208,7 +209,7 @@ useEffect(() => {
 }, [skins]);
 
     const [search, setSearch] = useState('');
-    const [sort, setSort] = useState('name');
+    const [sort, setSort] = useState(() => getAppSettings().portfolioSort || 'name');
     const [exterior, setExterior] = useState('all');
     const [allocationType, setAllocationType] = useState('weapons');
     const [historyRange, setHistoryRange] = useState('daily');
