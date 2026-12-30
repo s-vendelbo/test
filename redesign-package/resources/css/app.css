@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.jsx';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* SkinBuddy design tokens */
+:root {
+    color-scheme: dark;
+    --sv-page: #090e12;
+    --sv-page-secondary: #0c1319;
+    --sv-surface: #111a22;
+    --sv-surface-secondary: #17232d;
+    --sv-surface-hover: #1c2a35;
+    --sv-text: #f1f5f9;
+    --sv-muted: #94a3b8;
+    --sv-subtle: #64748b;
+    --sv-border: rgba(148, 163, 184, 0.13);
+    --sv-border-strong: rgba(148, 163, 184, 0.22);
+    --sv-positive: #34d399;
+    --sv-negative: #f87171;
+    --sv-warning: #fbbf24;
+    --sv-accent: #34d399;
+    --sv-accent-strong: #10b981;
+    --sv-accent-soft: rgba(52, 211, 153, 0.10);
+    --sv-radius: 16px;
+    --sv-radius-small: 10px;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+    --sv-page: #f1f5f9;
+    --sv-page-secondary: #e9eff5;
+    --sv-surface: #ffffff;
+    --sv-surface-secondary: #f8fafc;
+    --sv-surface-hover: #eef2f7;
+    --sv-text: #172033;
+    --sv-muted: #64748b;
+    --sv-subtle: #94a3b8;
+    --sv-border: rgba(15, 23, 42, 0.10);
+    --sv-border-strong: rgba(15, 23, 42, 0.18);
+    --sv-positive: #059669;
+    --sv-negative: #dc2626;
+    --sv-warning: #d97706;
+    --sv-accent-soft: rgba(16, 185, 129, 0.09);
+}
+
+:root[data-accent='emerald'] { --sv-accent: #34d399; --sv-accent-strong: #10b981; }
+:root[data-accent='violet'] { --sv-accent: #a78bfa; --sv-accent-strong: #8b5cf6; }
+:root[data-accent='blue'] { --sv-accent: #60a5fa; --sv-accent-strong: #3b82f6; }
+:root[data-accent='amber'] { --sv-accent: #fbbf24; --sv-accent-strong: #f59e0b; }
+
+html, body { background: var(--sv-page); }
+body { color: var(--sv-text); font-family: var(--font-sans); }
+.sv-page { background: var(--sv-page); color: var(--sv-text); }
+.sv-surface { background: var(--sv-surface); border: 1px solid var(--sv-border); border-radius: var(--sv-radius); }
+.sv-surface-secondary { background: var(--sv-surface-secondary); border: 1px solid var(--sv-border); border-radius: var(--sv-radius); }
+.sv-text { color: var(--sv-text); }
+.sv-muted { color: var(--sv-muted); }
+.sv-accent { color: var(--sv-accent); }
+.sv-accent-bg { background: var(--sv-accent-strong); }
+.sv-positive { color: var(--sv-positive); }
+.sv-negative { color: var(--sv-negative); }
+.sv-border { border-color: var(--sv-border); }
+
+/* Keep older page surfaces readable when the light theme is selected. */
+:root[data-theme='light'] [class*='bg-[#090e0f]'],
+:root[data-theme='light'] [class*='bg-[#080d18]'],
+:root[data-theme='light'] [class*='bg-[#0d1314]'],
+:root[data-theme='light'] [class*='bg-[#0d1414]'] { background-color: var(--sv-page) !important; }
+:root[data-theme='light'] [class*='bg-[#11191a]'],
+:root[data-theme='light'] [class*='bg-[#101816]'],
+:root[data-theme='light'] [class*='bg-[#111916]'],
+:root[data-theme='light'] [class*='bg-[#121a1b]'],
+:root[data-theme='light'] [class*='bg-[#17152a]'],
+:root[data-theme='light'] [class*='bg-[#10111d]'],
+:root[data-theme='light'] [class*='bg-[#0d1421]'],
+:root[data-theme='light'] [class*='bg-[#111b2b]'] {
+    background-color: var(--sv-surface) !important;
+    background-image: none !important;
+}
+:root[data-theme='light'] [class*='text-white'],
+:root[data-theme='light'] [class*='text-zinc-100'],
+:root[data-theme='light'] [class*='text-zinc-200'],
+:root[data-theme='light'] [class*='text-gray-100'],
+:root[data-theme='light'] [class*='text-gray-200'] { color: var(--sv-text) !important; }
+:root[data-theme='light'] [class*='text-zinc-400'],
+:root[data-theme='light'] [class*='text-zinc-500'],
+:root[data-theme='light'] [class*='text-gray-400'],
+:root[data-theme='light'] [class*='text-gray-500'] { color: var(--sv-muted) !important; }
+:root[data-theme='light'] [class*='border-white/'] { border-color: var(--sv-border) !important; }
+:root[data-theme='light'] [class*='bg-black/'] { background-color: var(--sv-surface-secondary) !important; }
+
+:root[data-accent] [class~='text-emerald-400'],
+:root[data-accent] [class~='text-emerald-300'],
+:root[data-accent] [class~='text-violet-400'],
+:root[data-accent] [class~='text-violet-300'] { color: var(--sv-accent) !important; }
+:root[data-accent] [class~='bg-emerald-400'],
+:root[data-accent] [class~='bg-emerald-500'],
+:root[data-accent] [class~='bg-violet-500'] { background-color: var(--sv-accent-strong) !important; }
+:root[data-accent] [class~='border-emerald-400'],
+:root[data-accent] [class~='border-emerald-500'],
+:root[data-accent] [class~='border-violet-400'] { border-color: color-mix(in srgb, var(--sv-accent) 45%, transparent) !important; }
+:root[data-accent] [class~='hover:bg-emerald-400']:hover,
+:root[data-accent] [class~='hover:bg-emerald-500']:hover,
+:root[data-accent] [class~='hover:bg-violet-400']:hover { background-color: var(--sv-accent-strong) !important; }
+
+/* Compact mode trims repeated card and section spacing without hiding content. */
+:root[data-compact='true'] [class*='rounded-3xl'] { border-radius: 1rem; }
+:root[data-compact='true'] [class~='p-7'],
+:root[data-compact='true'] [class~='p-8'],
+:root[data-compact='true'] [class~='p-9'] { padding: 1.15rem; }
+:root[data-compact='true'] [class~='p-6'] { padding: 1rem; }
+:root[data-compact='true'] [class~='p-5'] { padding: 0.85rem; }
+:root[data-compact='true'] [class~='gap-8'] { gap: 1.25rem; }
+:root[data-compact='true'] [class~='gap-7'] { gap: 1rem; }
+:root[data-compact='true'] [class~='space-y-8'] > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+:root[data-compact='true'] [class~='space-y-7'] > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+/* Reduced motion is an accessibility preference, not a separate theme. */
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+}
