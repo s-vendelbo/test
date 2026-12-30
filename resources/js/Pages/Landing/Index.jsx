@@ -107,7 +107,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
 </script>
             </Head>
 
-            <div className="min-h-screen overflow-hidden bg-[#080d0b] text-white">
+            <div className="sb-landing min-h-screen overflow-hidden bg-[#080d0b] text-white">
                 <header className="border-b border-white/[0.07]">
                     <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
                         <a href="/" className="flex items-center gap-3">
