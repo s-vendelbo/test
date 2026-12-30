@@ -1,41 +1,34 @@
-# SkinBuddy redesign package
+# SkinBuddy experience redesign package
 
-This folder contains complete replacement files for the SkinBuddy frontend redesign. The original project files outside this folder are not changed by this package.
+This folder contains complete frontend replacement files for the SkinBuddy redesign. The files outside this package are the working branch changes; applying the package is a separate step on your local project.
 
 ## Apply the update
 
-1. Make a backup or commit your current project before copying anything.
-2. Extract this package.
-3. Copy the contents of the package's `resources/` folder into the matching `resources/` folder in your Laravel project, keeping the directory structure.
-4. Review the changed files in Git before deploying.
-5. Refresh the app through your existing Vite development server. No database migration or backend route change is included in this package.
+1. Back up or commit your current project.
+2. Download and extract the branch archive.
+3. Copy the contents of `redesign-package/resources/` into the matching `resources/` folder in your Laravel project, keeping the directory structure.
+4. Let your existing Vite server reload the frontend.
+5. Run `npm run build` and review the changed files before deploying.
 
-## What changed
+No database migration or backend route replacement is included. The Steam authentication endpoint and existing login route are retained.
 
-- Reworked Settings into a practical preference centre and removed the language selector because the app does not currently have a translation system.
-- Connected currency and decimal precision to shared formatting, including portfolio, market, analytics, transactions, watchlist, collections and item details.
-- Added shared app preferences for compact layout, reduced motion, portfolio default sorting and destructive-action confirmations.
-- Kept the existing account-backed hide-untradable preference and clarified its supported scope.
-- Refined the dashboard, portfolio, market explorer, watchlist, collections, alerts, library and Steam Community page presentation.
-- Finished the shared theme pass across Steam Community analytics and market, public community listings and profiles, and the Steam sign-in screen. Community profiles now use the same navigation shell as the rest of the app.
-- Applied the selected appearance to the public landing and legal pages too, while keeping game-specific identity colours distinct from the workspace accent.
-- Rebuilt Market Intelligence and the Steam Community Leaderboard using the shared workspace components.
-- Refined portfolio history and profit/loss charts with theme-aware axes, lighter grid lines, clearer hover focus and correct positive/negative bar colours.
-- Simplified the portfolio overview by removing a repeated snapshot panel; allocation now has room to breathe while the performance and inventory tools remain available.
-- Brought Market Insights onto the shared theme, including its metric cards, market trend chart, controls, tables and surfaces. Positive and negative market movement colours remain meaningful.
-- Normalised legacy portfolio surfaces and accent colours so the selected global theme carries through the full page.
-- Added reusable theme-aware page surfaces, typography, actions and data-state colours.
-- Replaced generic sidebar security copy with a useful note about estimated market prices and actual sale-price differences.
-- Unified the shared theme tokens, legacy page accents and app shell so the selected appearance and accent carry through navigation, panels, controls and charts.
+## What changed in this pass
 
-## Preferences
+- Rebuilt the landing page around a stronger first impression, a clearer product explanation, supported-game artwork and one primary **Sign in with Steam** action.
+- Removed the redundant login link from the landing page without deleting the existing login route or changing Steam authentication.
+- Replaced the landing page's mixed hard-coded accent colours with the shared theme tokens.
+- Tightened the landing page content so game support, core product benefits, market-data context and common questions each have a clear place.
+- Added responsive layouts and contained image hover effects. Whole-card hover lifts are disabled to prevent cards escaping clipped containers and losing their rounded corners.
+- Brought Market item details and the Steam integration screen onto the shared workspace surfaces, typography and theme tokens.
+- Memoized Steam Community inventory filtering and pagination, plus Market item history calculations, to avoid repeating derived work on unrelated renders.
+- Prioritized the landing hero artwork and deferred the supporting artwork with lazy loading and asynchronous image decoding.
+- Kept the existing Inertia page resolver's route-level dynamic imports, so page components remain split into separate chunks instead of being loaded as one large page bundle.
 
-- Currency and decimal precision affect display formatting only; they do not alter stored market prices, transaction values or accounting calculations.
-- Currency conversion still depends on the existing exchange-rate feed. If a rate is unavailable, the original currency is shown.
-- Compact layout and reduced motion are presentation preferences stored in this browser.
-- Portfolio sorting sets the initial inventory sort when the portfolio page is opened.
-- Confirmation prompts can be disabled for supported destructive actions.
-- Hide untradable items remains saved to the signed-in account using the existing endpoint and backend filter.
+## Existing workspace features retained
+
+The earlier redesign work remains included: shared theme and accent preferences, currency and decimal formatting, compact layout, reduced motion, portfolio sorting, confirmation preferences, account-backed untradable filtering, the refreshed dashboard and portfolio, market intelligence, leaderboard, community, Steam Community pages, watchlist, transactions, alerts and library.
+
+Currency and decimal precision affect display formatting only. They do not alter stored market prices, transaction values or accounting calculations. Currency conversion still depends on the existing exchange-rate feed; if a rate is unavailable, the source currency is retained. Browser display preferences remain local to the browser. Hide-untradable remains saved to the signed-in account using the existing endpoint and backend filter.
 
 ## Included replacement files
 
@@ -51,13 +44,14 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - `resources/js/Pages/Community/Index.jsx`
 - `resources/js/Pages/Community/Profile.jsx`
 - `resources/js/Pages/Dashboard.jsx`
-- `resources/js/Pages/Library/Category.jsx`
-- `resources/js/Pages/Library/Index.jsx`
 - `resources/js/Pages/Landing/Index.jsx`
 - `resources/js/Pages/Legal/Privacy.jsx`
 - `resources/js/Pages/Legal/Terms.jsx`
+- `resources/js/Pages/Library/Category.jsx`
+- `resources/js/Pages/Library/Index.jsx`
 - `resources/js/Pages/Market/Index.jsx`
 - `resources/js/Pages/Market/Intelligence.jsx`
+- `resources/js/Pages/Market/Show.jsx`
 - `resources/js/Pages/Portfolio/Index.jsx`
 - `resources/js/Pages/PriceAlerts/Index.jsx`
 - `resources/js/Pages/Settings/Index.jsx`
@@ -71,6 +65,6 @@ This folder contains complete replacement files for the SkinBuddy frontend redes
 - `resources/js/Pages/Transactions.jsx`
 - `resources/js/Pages/Watchlist/Index.jsx`
 
-## Validation
+## Validation notes
 
-The files have been reviewed against the current repository structure and existing route/prop contracts. A local Laravel/Vite build and browser interaction test have not been run as part of this GitHub-only pass. Test the main portfolio, market, Steam Community, watchlist, alerts and transaction flows in your local environment before deploying.
+The package copies are synced from the matching source files on this branch. The repository snapshot available for this pass does not include the local Laravel/Vite project manifests needed to run a build, and no browser interaction test has been run. Please run the build locally and test Steam sign-in, market item details, portfolio, watchlist, alerts, transactions and Steam Community flows before deploying.
