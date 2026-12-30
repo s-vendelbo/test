@@ -160,53 +160,36 @@ export default function WatchlistIndex({
         <AppLayout>
             <Head title="Watchlist" />
 
-            <div className="min-h-screen bg-transparent text-white">
+            <div className="min-h-screen sv-page sv-text">
                 <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
 
-                    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <Link
-                                href={`/${game}/market`}
-                                className="mb-5 inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-emerald-400"
-                            >
-                                <ArrowLeft size={16} />
-                                Back to Market Explorer
-                            </Link>
-
-                            <div className="flex items-center gap-3">
-                                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3">
-                                    <Bookmark className="text-emerald-400" size={25} />
+                    <header className="mb-7 border-b sv-border pb-6">
+                        <Link
+                            href={`/${game}/market`}
+                            className="mb-5 inline-flex items-center gap-2 text-xs font-medium sv-muted transition hover:sv-accent"
+                        >
+                            <ArrowLeft size={15} />
+                            Back to Market Explorer
+                        </Link>
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">
+                                    <Bookmark size={14} />
+                                    {game.toUpperCase()} / Saved items
                                 </div>
-
-                                <div>
-                                    <h1 className="text-3xl font-bold tracking-tight">
-                                        My Watchlist
-                                    </h1>
-                                    <p className="mt-1 text-sm text-gray-400">
-                                        Keep track of the CS2 skins you're watching.
-                                    </p>
-                                </div>
+                                <h1 className="text-3xl font-semibold tracking-[-0.035em] sv-text sm:text-4xl">My Watchlist</h1>
+                                <p className="mt-2 text-sm sv-muted">Track prices, set target levels and keep an eye on the items that matter.</p>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                <Link href={`/${game}/market`} className="inline-flex items-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-2.5 text-xs font-medium sv-text transition hover:border-[var(--sv-accent)]">
+                                    Explore Market <ExternalLink size={14} />
+                                </Link>
+                                <Link href={`/${game}/price-alerts`} className="inline-flex items-center gap-2 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-4 py-2.5 text-xs font-medium sv-text transition hover:border-[var(--sv-accent)]">
+                                    <Bell size={14} /> Price Alerts
+                                </Link>
                             </div>
                         </div>
-
-                        <div className="flex flex-wrap gap-3">
-                            <Link
-                                href={`/${game}/market`}
-                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
-                            >
-                                Explore Market
-                                <ExternalLink size={16} />
-                            </Link>
-
-                            <Link
-                                href={`/${game}/price-alerts`}
-                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-400 transition hover:bg-emerald-500/20"
-                            >
-                                <Bell size={16} />
-                                Price Alerts
-                            </Link>
-                        </div>
-                    </div>
+                    </header>
 
                     <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                         <div className="rounded-2xl border border-white/10 bg-[#101816] p-5">
