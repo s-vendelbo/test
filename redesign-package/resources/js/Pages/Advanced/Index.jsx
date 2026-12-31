@@ -135,7 +135,7 @@ export default function Index({ game = 'cs2', items = [], selectedItem, period =
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-1 rounded-xl bg-[var(--sv-surface-secondary)] p-1">
-                            {periods.map(option => <button key={option.value} type="button" onClick={() => selectPeriod(option.value)} className={'rounded-lg px-3 py-2 text-xs font-semibold transition ' + (period === option.value ? 'bg-[var(--sv-accent-strong)] text-white' : 'sv-muted hover:sv-text')}>{option.label}</button>)}
+                            {periods.map(option => <button key={option.value} type="button" onClick={() => selectPeriod(option.value)} className={'rounded-lg px-3 py-2 text-xs font-semibold transition ' + (period === option.value ? 'bg-[var(--sv-accent-strong)] text-white' : 'sv-muted hover:text-[var(--sv-text)]')}>{option.label}</button>)}
                         </div>
                     </div>
                     {selectedItem && <div className="sv-surface flex flex-col justify-center rounded-2xl p-4 sm:min-w-[190px]"><p className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Current lowest ask</p><p className="mt-2 text-2xl font-semibold tabular-nums sv-text">{formatMoney(selectedItem.price)}</p><p className="mt-1 text-[10px] sv-muted">Updated {lastUpdated}</p></div>}
