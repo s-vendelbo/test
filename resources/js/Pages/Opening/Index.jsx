@@ -298,8 +298,8 @@ export default function Index({
                                             {selected.type === 'armory'
                                                 ? <InfoLine label="Stars required" value={`${selected.stars_required} Stars`} />
                                                 : <InfoLine label="Container price" value={selected.container_price !== null ? money(selected.container_price) : 'Unavailable'} />}
-                                            <InfoLine label="Price source" value={selected.price_source || 'Not matched'} />
-                                            <InfoLine label="Price updated" value={selected.price_updated_at || 'Unknown'} />
+                                            <InfoLine label="Price source" value={selected.price_source || selected.drop_price_source || 'Not matched'} />
+                                            <InfoLine label="Price updated" value={selected.price_updated_at || selected.drop_prices_updated_at || 'Unknown'} />
                                             <InfoLine label="Drop contents" value={selected.drop_table_source || 'Not connected'} />
                                             <InfoLine label="Rarity odds" value={selected.probability_source || 'Not verified'} />
                                         </div>
