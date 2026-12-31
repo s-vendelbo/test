@@ -21,6 +21,7 @@ use App\Http\Controllers\DashboardMarketController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\MarketIntelligenceController;
 use App\Http\Controllers\ItemLibraryController;
+use App\Http\Controllers\OpeningController;
 use Illuminate\Support\Facades\Route;
 
 
