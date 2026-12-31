@@ -861,7 +861,7 @@ predictionHistory = [],
 
 
                                         {/* Prediction tracking and accuracy */}
-                    <section className="mb-6 overflow-hidden rounded-xl border border-violet-500/20 bg-[#0d1421]">
+                    <section className="sb-deferred-section mb-6 overflow-hidden rounded-xl border border-violet-500/20 bg-[#0d1421]">
                         <div className="border-b border-white/10 px-5 py-4">
                             <div className="flex items-center gap-3">
                                 <div className="rounded-xl bg-violet-500/10 p-2 text-violet-300">
@@ -941,7 +941,7 @@ predictionHistory = [],
                     </section>
 
                     {/* Historical prediction performance */}
-                    <section className="mb-6 overflow-hidden rounded-xl border border-violet-500/20 bg-[#0d1421]">
+                    <section className="sb-deferred-section mb-6 overflow-hidden rounded-xl border border-violet-500/20 bg-[#0d1421]">
                         <div className="border-b border-white/10 px-5 py-4">
                             <div className="flex items-center gap-3">
                                 <div className="rounded-xl bg-violet-500/10 p-2 text-violet-300">
