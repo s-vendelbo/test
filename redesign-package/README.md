@@ -140,3 +140,10 @@ The package copies are synced from the matching source files on this branch. The
 ## Admin centre
 
 The new `/admin` area is protected by authentication and a server-side hardcoded user ID allowlist (`[2, 3, 4]`) in `config/admin.php`. This is a temporary development shortcut; replace it with managed roles/permissions before public launch. It currently reports database-backed account, catalogue, Steam inventory, transaction and prediction counts; recent registrations; market data update timestamps; and non-secret runtime configuration. Counts are cached for 60 seconds. Missing tables are reported as unavailable rather than zero. This is an initial operations overview—not yet a full log viewer, user-management console, queue monitor or AI model evaluation suite.
+
+
+## Opening workspace
+
+- Added the authenticated CS2 `/cs2/opening` workspace with Armory, Cases, Stickers and Souvenir sections.
+- Added editable opening-cost assumptions and an initial cost calculator. Armory Stars are modelled at the requested $0.40 assumption; the pass cost is spread over 40 Stars as an explicitly adjustable planning estimate. Case keys default to $2.49, souvenir opening fees to $0, and sticker capsule keys can be set to zero for free capsules.
+- The page intentionally does not invent container listings, drop probabilities or ROI. The current branch snapshot does not contain the JSON container/drop datasets referenced by the legacy ItemLibraryController. Those data sources must be restored/connected and their probabilities validated before expected value and ROI can be calculated.
