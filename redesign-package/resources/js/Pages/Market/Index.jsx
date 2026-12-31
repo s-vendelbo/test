@@ -825,7 +825,7 @@ predictionHistory = [],
                     {game !== 'steam' && (
                         <>
                     {/* Quantitative market forecasts */}
-                    <section className="mb-6 overflow-hidden rounded-xl border border-violet-500/20 bg-[#0d1421]">
+                    <section className="sb-deferred-section mb-6 overflow-hidden rounded-xl border border-violet-500/20 bg-[#0d1421]">
                         <div className="border-b border-white/10 px-5 py-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
@@ -1143,7 +1143,7 @@ predictionHistory = [],
 </div>
 
                     {game !== 'steam' && comparisonItems.length > 0 && (
-                        <section className="sb-market-compare mb-6 rounded-2xl border p-5 sm:p-6" aria-label="Selected skin comparison">
+                        <section className="sb-deferred-section sb-market-compare mb-6 rounded-2xl border p-5 sm:p-6" aria-label="Selected skin comparison">
                             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sv-accent"><Scale size={14} /> Side-by-side research</div>
