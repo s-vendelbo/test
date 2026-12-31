@@ -66,6 +66,7 @@ class OpeningController extends Controller
 
             $capsulesRequiringKey = config('opening.capsules_requiring_key', []);
             $caseKeyUsd = (float) config('opening.case_key_usd', 2.49);
+            $capsuleKeyUsd = (float) config('opening.capsule_key_usd', 0.99);
             $armoryStarUsd = (float) config('opening.armory_star_usd', 0.40);
 
             $opportunities = $containers->map(function (OpeningContainer $container) use (
@@ -73,6 +74,7 @@ class OpeningController extends Controller
                 $usdToDkk,
                 $capsulesRequiringKey,
                 $caseKeyUsd,
+                $capsuleKeyUsd,
                 $armoryStarUsd
             ) {
                 $marketItem = $container->market_hash_name
@@ -111,9 +113,9 @@ class OpeningController extends Controller
                     $keyRequired = in_array($ruleName, $capsulesRequiringKey, true);
 
                     if ($containerPriceUsd !== null) {
-                        $openingCost = $containerPriceUsd + ($keyRequired ? $caseKeyUsd : 0);
+                        $openingCost = $containerPriceUsd + ($keyRequired ? $capsuleKeyUsd : 0);
                         $openingCostLabel = $keyRequired
-                            ? 'Capsule market price + $2.49 key'
+                            ? 'Capsule market price + $0.99 capsule key'
                             : 'Capsule market price · no key';
                     } else {
                         $openingCostLabel = 'Capsule market price unavailable';
@@ -123,7 +125,8 @@ class OpeningController extends Controller
                 $probabilityModel = $this->buildProbabilityModel(
                     $container->type,
                     $container->contains ?? [],
-                    $container->contains_rare ?? []
+                    $container->contains_rare ?? [],
+                    $container->name
                 );
 
                 return [
@@ -174,13 +177,14 @@ class OpeningController extends Controller
         if (is_array($selectedContainer)) {
             $selectedRecord = OpeningContainer::query()
                 ->where('source_id', $selectedContainer['id'])
-                ->first(['source_id', 'type', 'contains', 'contains_rare']);
+                ->first(['source_id', 'name', 'type', 'contains', 'contains_rare']);
 
             if ($selectedRecord) {
                 $selectedModel = $this->buildProbabilityModel(
                     $selectedRecord->type,
                     $selectedRecord->contains ?? [],
-                    $selectedRecord->contains_rare ?? []
+                    $selectedRecord->contains_rare ?? [],
+                    $selectedRecord->name
                 );
 
                 $selectedContainer['drops'] = $selectedModel['drops'];
@@ -200,16 +204,20 @@ class OpeningController extends Controller
                 continue;
             }
 
-            if (($selectedContainer['type'] ?? null) === 'cases') {
+            if (in_array(($selectedContainer['type'] ?? null), ['cases', 'souvenir'], true)) {
                 foreach (array_keys($drop['wear_probabilities'] ?? []) as $wear) {
                     if (($drop['wear_probabilities'][$wear] ?? 0) <= 0) {
                         continue;
                     }
 
-                    $candidateNames->push($baseName . ' (' . $wear . ')');
+                    if (($selectedContainer['type'] ?? null) === 'souvenir') {
+                        $candidateNames->push($this->toSouvenirMarketName($baseName) . ' (' . $wear . ')');
+                    } else {
+                        $candidateNames->push($baseName . ' (' . $wear . ')');
 
-                    if (!empty($drop['stattrak_eligible'])) {
-                        $candidateNames->push($this->toStatTrakMarketName($baseName) . ' (' . $wear . ')');
+                        if (!empty($drop['stattrak_eligible'])) {
+                            $candidateNames->push($this->toStatTrakMarketName($baseName) . ' (' . $wear . ')');
+                        }
                     }
                 }
             } else {
@@ -260,9 +268,12 @@ class OpeningController extends Controller
                     $outcomes = [];
                     $observedPrices = [];
 
-                    if (($selectedContainer['type'] ?? null) === 'cases') {
+                    if (in_array(($selectedContainer['type'] ?? null), ['cases', 'souvenir'], true)) {
+                        $isSouvenir = ($selectedContainer['type'] ?? null) === 'souvenir';
                         $wearProbabilities = $drop['wear_probabilities'] ?? null;
-                        $normalProbability = (float) ($drop['normal_probability'] ?? 0);
+                        $normalProbability = $isSouvenir
+                            ? (float) ($drop['probability'] ?? 0)
+                            : (float) ($drop['normal_probability'] ?? 0);
                         $statTrakProbability = (float) ($drop['stattrak_probability'] ?? 0);
 
                         if (is_array($wearProbabilities)) {
@@ -278,11 +289,11 @@ class OpeningController extends Controller
                                     [
                                         'stattrak' => false,
                                         'probability' => $normalProbability * ($wearChance / 100),
-                                        'market_name' => $baseName . ' (' . $wear . ')',
+                                        'market_name' => ($isSouvenir ? $this->toSouvenirMarketName($baseName) : $baseName) . ' (' . $wear . ')',
                                     ],
                                 ];
 
-                                if (!empty($drop['stattrak_eligible'])) {
+                                if (!$isSouvenir && !empty($drop['stattrak_eligible'])) {
                                     $variants[] = [
                                         'stattrak' => true,
                                         'probability' => $statTrakProbability * ($wearChance / 100),
@@ -387,8 +398,11 @@ class OpeningController extends Controller
                 ->all();
         }
 
-        if (is_array($selectedContainer) && ($selectedContainer['type'] ?? null) === 'cases') {
-            $selectedContainer['case_outcome_coverage'] = [
+        if (is_array($selectedContainer) && in_array(($selectedContainer['type'] ?? null), ['cases', 'souvenir'], true)) {
+            $coverageKey = ($selectedContainer['type'] ?? null) === 'souvenir'
+                ? 'souvenir_outcome_coverage'
+                : 'case_outcome_coverage';
+            $selectedContainer[$coverageKey] = [
                 'total' => $caseOutcomeStats['total'],
                 'priced' => $caseOutcomeStats['priced'],
                 'fresh' => $caseOutcomeStats['fresh'],
@@ -404,7 +418,7 @@ class OpeningController extends Controller
         // Every possible outcome must have a fresh quote; no missing outcome is imputed.
         if (
             is_array($selectedContainer) &&
-            ($selectedContainer['type'] ?? null) === 'cases' &&
+            in_array(($selectedContainer['type'] ?? null), ['cases', 'souvenir'], true) &&
             !empty($selectedContainer['opening_cost']) &&
             !empty($selectedContainer['container_price_fresh']) &&
             !empty($selectedContainer['drops'])
@@ -444,7 +458,9 @@ class OpeningController extends Controller
                     $selectedContainer['net_roi_percent'] = round((($expectedNetValue / $openingCost) - 1) * 100, 2);
                     $selectedContainer['net_profit_chance'] = round($netProfitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
-                    $selectedContainer['roi_basis'] = 'Listing-value ROI uses probability-weighted Skinport lowest asking prices before fees. The separate net estimate applies the public seller fee to each exact normal and StatTrak wear outcome; it is not guaranteed sale proceeds. Wear probabilities are community estimates.';
+                    $selectedContainer['roi_basis'] = ($selectedContainer['type'] ?? null) === 'souvenir'
+                        ? 'Souvenir listing-value ROI uses exact Souvenir wear listings and the package-specific published rarity table. The separate net estimate applies Skinport public seller fees. Wear probabilities use an estimated community float model; sticker premium is not separately modelled.'
+                        : 'Listing-value ROI uses probability-weighted Skinport lowest asking prices before fees. The separate net estimate applies the public seller fee to each exact normal and StatTrak wear outcome; it is not guaranteed sale proceeds. Wear probabilities are community estimates.';
                     $selectedContainer['expected_loss'] = round($openingCost - $expectedValue, 4);
                 }
             }
@@ -584,7 +600,7 @@ class OpeningController extends Controller
      * Build item and rarity probabilities from the official Perfect World tier rules.
      * Each item within the same rarity tier has an equal share of that tier's odds.
      */
-    private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = []): array
+    private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = [], ?string $containerName = null): array
     {
         // Keep each container's published probability table tied to its actual rarity pool.
         $probabilityMeta = match ($type) {
@@ -594,19 +610,19 @@ class OpeningController extends Controller
                 'probability_status' => 'published',
             ],
             'capsules' => [
-                'probability_label' => 'Published capsule odds',
-                'probability_source' => 'Perfect World probability disclosure · normalized to this capsule rarity pool',
-                'probability_status' => 'published',
+                'probability_label' => 'Estimated capsule odds',
+                'probability_source' => 'Community 1:5 rarity progression · equal item chance within rarity assumed',
+                'probability_status' => 'estimated',
             ],
             'souvenir' => [
                 'probability_label' => 'Published souvenir odds',
-                'probability_source' => 'Perfect World probability disclosure · normalized to this package rarity pool',
+                'probability_source' => 'Perfect World disclosure · exact package rarity-set table',
                 'probability_status' => 'published',
             ],
             'armory' => [
-                'probability_label' => 'Published Armory odds',
-                'probability_source' => 'Perfect World probability disclosure · Armory weapon, sticker and charm pools',
-                'probability_status' => 'published',
+                'probability_label' => 'Estimated Armory odds',
+                'probability_source' => 'Community 1:5 rarity progression · equal item chance within rarity assumed',
+                'probability_status' => 'estimated',
             ],
             default => [
                 'probability_label' => 'Odds unavailable',
@@ -614,6 +630,32 @@ class OpeningController extends Controller
                 'probability_status' => 'unavailable',
             ],
         };
+
+        if (
+            $type === 'souvenir' &&
+            in_array($containerName, config('opening.souvenir_odds_excluded', []), true)
+        ) {
+            return [
+                'drops' => collect($normalDrops)->map(fn ($drop) => [
+                    'id' => $drop['id'] ?? null,
+                    'name' => $drop['name'] ?? 'Unknown item',
+                    'market_name' => $drop['market_name'] ?? $drop['name'] ?? null,
+                    'rarity' => $drop['rarity'] ?? null,
+                    'image_url' => $drop['image_url'] ?? null,
+                    'is_rare' => false,
+                    'float_min' => $drop['float_min'] ?? null,
+                    'float_max' => $drop['float_max'] ?? null,
+                    'stattrak' => false,
+                    'souvenir' => true,
+                    'probability' => null,
+                    'price' => null,
+                ])->all(),
+                'rarity_breakdown' => [],
+                'probability_label' => 'Odds unavailable',
+                'probability_source' => 'Multiple source collections · item selection rule not verified',
+                'probability_status' => 'unavailable',
+            ];
+        }
 
         $normal = collect($normalDrops)->map(function ($drop) {
             return [
@@ -626,6 +668,7 @@ class OpeningController extends Controller
                 'float_min' => isset($drop['float_min']) && is_numeric($drop['float_min']) ? (float) $drop['float_min'] : null,
                 'float_max' => isset($drop['float_max']) && is_numeric($drop['float_max']) ? (float) $drop['float_max'] : null,
                 'stattrak' => (bool) ($drop['stattrak'] ?? false),
+                'souvenir' => (bool) ($drop['souvenir'] ?? false),
                 'probability' => null,
                 'price' => null,
             ];
@@ -642,6 +685,7 @@ class OpeningController extends Controller
                 'float_min' => isset($drop['float_min']) && is_numeric($drop['float_min']) ? (float) $drop['float_min'] : null,
                 'float_max' => isset($drop['float_max']) && is_numeric($drop['float_max']) ? (float) $drop['float_max'] : null,
                 'stattrak' => (bool) ($drop['stattrak'] ?? false),
+                'souvenir' => (bool) ($drop['souvenir'] ?? false),
                 'probability' => null,
                 'price' => null,
             ];
@@ -734,20 +778,53 @@ class OpeningController extends Controller
                 $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
             }
         } elseif ($type === 'souvenir') {
-            // Perfect World's published 5:24 Industrial/Mil-Spec ratio and 5x
-            // progression for the remaining souvenir rarity tiers.
-            $weights = [
-                'Consumer Grade' => 120,
-                'Industrial Grade' => 24,
-                'Mil-Spec Grade' => 5,
-                'Restricted' => 1,
-                'Classified' => 0.2,
-                'Covert' => 0.04,
+            // Perfect World's disclosure publishes separate tables for five exact
+            // souvenir rarity sets. Do not normalize arbitrary or unsupported sets.
+            $tierOrder = [
+                'Consumer Grade',
+                'Industrial Grade',
+                'Mil-Spec Grade',
+                'Restricted',
+                'Classified',
+                'Covert',
+            ];
+            $present = collect($tierOrder)->filter(fn ($name) => $groups->has($name))->values();
+            $setKey = $present->implode('|');
+            $publishedTables = [
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade' => [
+                    'Consumer Grade' => 80.537,
+                    'Industrial Grade' => 16.107,
+                    'Mil-Spec Grade' => 3.356,
+                ],
+                'Industrial Grade|Mil-Spec Grade|Restricted' => [
+                    'Industrial Grade' => 80.000,
+                    'Mil-Spec Grade' => 16.667,
+                    'Restricted' => 3.333,
+                ],
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade|Restricted' => [
+                    'Consumer Grade' => 80.000,
+                    'Industrial Grade' => 16.000,
+                    'Mil-Spec Grade' => 3.333,
+                    'Restricted' => 0.667,
+                ],
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade|Restricted|Classified' => [
+                    'Consumer Grade' => 79.893,
+                    'Industrial Grade' => 15.979,
+                    'Mil-Spec Grade' => 3.329,
+                    'Restricted' => 0.666,
+                    'Classified' => 0.133,
+                ],
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade|Restricted|Classified|Covert' => [
+                    'Consumer Grade' => 79.872,
+                    'Industrial Grade' => 15.974,
+                    'Mil-Spec Grade' => 3.328,
+                    'Restricted' => 0.666,
+                    'Classified' => 0.133,
+                    'Covert' => 0.027,
+                ],
             ];
 
-            $present = $groups->keys()->filter(fn ($name) => isset($weights[$name]));
-
-            if ($present->count() !== $groups->count() || $present->isEmpty()) {
+            if ($present->count() !== $groups->count() || !isset($publishedTables[$setKey])) {
                 return [
                     'drops' => $normal->concat($rare)->values()->all(),
                     'rarity_breakdown' => [],
@@ -755,11 +832,7 @@ class OpeningController extends Controller
                 ];
             }
 
-            $totalWeight = $present->sum(fn ($name) => $weights[$name]);
-
-            foreach ($present as $tier) {
-                $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
-            }
+            $tierProbabilities = $publishedTables[$setKey];
         } else {
             return [
                 'drops' => $normal->concat($rare)->values()->all(),
@@ -783,8 +856,15 @@ class OpeningController extends Controller
             $items = $items->map(function ($drop) use ($perItemProbability, $type) {
                 $drop['probability'] = round($perItemProbability, 8);
 
-                if ($type === 'cases') {
-                    // Perfect World's 1-in-10 StatTrak rule applies only to eligible weapon skins.
+                if (in_array($type, ['cases', 'souvenir'], true)) {
+                    // Souvenir drops never have StatTrak. Their wear model is an estimate,
+                    // because no official souvenir wear distribution has been published.
+                    if ($type === 'souvenir') {
+                        $drop['stattrak_eligible'] = false;
+                        $drop['normal_probability'] = $perItemProbability;
+                        $drop['stattrak_probability'] = 0;
+                    } else {
+                        // Perfect World's 1-in-10 StatTrak rule applies only to eligible weapon skins.
                     $drop['stattrak_eligible'] = (bool) ($drop['stattrak'] ?? false);
                     $drop['stattrak_probability'] = $drop['stattrak_eligible']
                         ? round($perItemProbability * 0.10, 8)
@@ -792,6 +872,8 @@ class OpeningController extends Controller
                     $drop['normal_probability'] = $drop['stattrak_eligible']
                         ? round($perItemProbability * 0.90, 8)
                         : round($perItemProbability, 8);
+                    }
+
                     $drop['wear_probabilities'] = $this->calculateWearProbabilities(
                         $drop['float_min'] ?? null,
                         $drop['float_max'] ?? null
@@ -869,6 +951,13 @@ class OpeningController extends Controller
             'fee' => round($fee, 2),
             'net' => round(max(0, $listingPrice - $fee), 2),
         ];
+    }
+
+    private function toSouvenirMarketName(string $marketName): string
+    {
+        return str_starts_with($marketName, 'Souvenir ')
+            ? $marketName
+            : 'Souvenir ' . $marketName;
     }
 
     private function toStatTrakMarketName(string $marketName): string
