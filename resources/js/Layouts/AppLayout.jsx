@@ -599,10 +599,10 @@ function NotificationDropdown({ game = 'cs2', alerts = [], unreadCount = 0, onCl
 
 function GameSelector({ selectedGame, onChange }) {
     const games = [
-        { id: 'cs2', label: 'CS2', accent: 'amber' },
-        { id: 'rust', label: 'RUST', accent: 'orange' },
-        { id: 'tf2', label: 'TF2', accent: 'red' },
-        { id: 'steam', label: 'STEAM', accent: 'sky' },
+        { id: 'cs2', label: 'CS2' },
+        { id: 'rust', label: 'RUST' },
+        { id: 'tf2', label: 'TF2' },
+        { id: 'steam', label: 'STEAM' },
     ];
 
     return (
@@ -619,7 +619,7 @@ function GameSelector({ selectedGame, onChange }) {
                         aria-pressed={active}
                         className={`flex items-center gap-1.5 rounded-lg border px-2 py-2 text-[9px] font-black tracking-wide transition-all duration-200 sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-[11px] ${
                             active
-                                ? `is-active`
+                                ? 'is-active'
                                 : 'border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-white'
                         }`}
                     >
