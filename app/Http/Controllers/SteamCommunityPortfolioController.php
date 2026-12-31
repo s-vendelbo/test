@@ -14,6 +14,22 @@ class SteamCommunityPortfolioController extends Controller
         $items = $user->steamInventoryItems()
             ->where('app_id', '753')
             ->where('context_id', '6')
+            // These are the only inventory fields used by the portfolio view.
+            // Steam descriptions and full tag metadata can be large on inventories
+            // with many entries, so keep them out of this page's database result.
+            ->select([
+                'id',
+                'asset_id',
+                'name',
+                'market_hash_name',
+                'icon_url',
+                'quantity',
+                'market_price_dkk',
+                'market_price_updated_at',
+                'is_tradable',
+                'is_marketable',
+                'type',
+            ])
             ->orderBy('name')
             ->get();
 
@@ -50,7 +66,11 @@ class SteamCommunityPortfolioController extends Controller
                 'asset_id' => (string) $item->asset_id,
                 'name' => $item->name,
                 'market_hash_name' => $item->market_hash_name ?: $item->name,
-                'image_url' => $item->icon_url,
+                'image_url' => $item->icon_url
+                    ? (str_starts_with($item->icon_url, 'http')
+                        ? $item->icon_url
+                        : 'https://community.cloudflare.steamstatic.com/economy/image/'.$item->icon_url)
+                    : null,
                 'quantity' => max(0, (int) $item->quantity),
                 'current_price' => $hasPrice
                     ? (float) $item->market_price_dkk
@@ -77,8 +97,6 @@ class SteamCommunityPortfolioController extends Controller
                 'float_value' => null,
                 'paint_seed' => null,
                 'exterior' => null,
-                'descriptions' => $item->descriptions,
-                'tags' => $item->tags,
             ];
         })->values();
 
