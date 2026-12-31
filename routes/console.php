@@ -59,3 +59,13 @@ Schedule::command('portfolio:capture-snapshots')
 Schedule::command('admin:run-maintenance')
     ->everyMinute()
     ->withoutOverlapping(180);
+
+// Publish immutable weekly market investment reports.
+Schedule::command('investment:publish-weekly --game=all')
+    ->weeklyOn(1, '00:25')
+    ->withoutOverlapping();
+
+// Evaluate 7/30/90-day forecasts as target-date observations become available.
+Schedule::command('investment:evaluate')
+    ->dailyAt('02:10')
+    ->withoutOverlapping();
