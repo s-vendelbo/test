@@ -548,6 +548,7 @@ export default function Index({
                                                     ['Field-Tested', '#d6a52e'],
                                                     ['Well-Worn', '#d97736'],
                                                     ['Battle-Scarred', '#c34b4b'],
+                                                    ['No wear', '#64748b'],
                                                 ].map(([label, color]) => (
                                                     <span key={label} className="inline-flex items-center gap-1.5 text-[9px] sv-muted">
                                                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
@@ -588,13 +589,16 @@ export default function Index({
                                                                     <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">StatTrak {percent(drop.stattrak_probability)} per open</span>
                                                                 )}
                                                                 {drop.wear_model_status === 'estimated' && (
-                                                                    <span className="rounded-md border border-amber-400/20 bg-amber-400/5 px-1.5 py-1 text-amber-400">Wear model</span>
+                                                                    <span className="rounded-md border border-amber-400/20 bg-amber-400/5 px-1.5 py-1 text-amber-400">Wear estimate</span>
+                                                                )}
+                                                                {drop.wear_model_status === 'not_required' && (
+                                                                    <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">No wear roll</span>
                                                                 )}
                                                             </div>
                                                             {drop.wear_probabilities && (
                                                                 <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-500/15" title={Object.entries(drop.wear_probabilities).map(([wear, chance]) => `${wear}: ${percent(chance)}`).join(' · ')}>
                                                                     {Object.entries(drop.wear_probabilities).map(([wear, chance]) => (
-                                                                        chance > 0 ? <span key={wear} style={{ width: `${chance}%`, backgroundColor: ({ 'Factory New': '#35b978', 'Minimal Wear': '#8dbd3f', 'Field-Tested': '#d6a52e', 'Well-Worn': '#d97736', 'Battle-Scarred': '#c34b4b' })[wear] }} /> : null
+                                                                        chance > 0 ? <span key={wear} style={{ width: `${chance}%`, backgroundColor: ({ 'Factory New': '#35b978', 'Minimal Wear': '#8dbd3f', 'Field-Tested': '#d6a52e', 'Well-Worn': '#d97736', 'Battle-Scarred': '#c34b4b', 'No wear': '#64748b' })[wear] }} /> : null
                                                                     ))}
                                                                 </div>
                                                             )}
