@@ -16,7 +16,7 @@ class OpeningController extends Controller
     {
         abort_unless(request()->route('game') === 'cs2', 404);
 
-        $data = Cache::remember('opening:catalogue:v1', now()->addMinutes(5), function () use ($converter) {
+        $data = Cache::remember('opening:catalogue:v2', now()->addMinutes(5), function () use ($converter) {
             if (!Schema::hasTable('opening_containers')) {
                 return [
                     'opportunities' => [],
@@ -127,8 +127,8 @@ class OpeningController extends Controller
                     'container_price' => $containerPriceUsd !== null ? round($containerPriceUsd, 2) : null,
                     'opening_cost' => $openingCost !== null ? round($openingCost, 2) : null,
                     'opening_cost_label' => $openingCostLabel,
-                    'drop_count' => $drops->count(),
-                    'drops' => $drops->all(),
+                    'drop_count' => count($container->contains ?? []) + count($container->contains_rare ?? []),
+                    'drops' => [],
                     'rarity_breakdown' => $probabilityModel['rarity_breakdown'],
                     'expected_value' => null,
                     'roi_percent' => null,
@@ -157,6 +157,22 @@ class OpeningController extends Controller
         $selectedId = (string) request()->query('container', '');
         $selectedContainer = $data['opportunities']->firstWhere('id', $selectedId)
             ?? $data['opportunities']->first();
+
+        // Load the full drop pool only for the selected container to keep the cached
+        // catalogue and the initial Inertia payload small.
+        if (is_array($selectedContainer)) {
+            $selectedRecord = OpeningContainer::query()
+                ->where('source_id', $selectedContainer['id'])
+                ->first(['source_id', 'contains', 'contains_rare']);
+
+            if ($selectedRecord) {
+                $selectedContainer['drops'] = $this->buildProbabilityModel(
+                    $selectedRecord->type ?? $selectedContainer['type'],
+                    $selectedRecord->contains ?? [],
+                    $selectedRecord->contains_rare ?? []
+                )['drops'];
+            }
+        }
 
         // Match only the selected container's drop names against current CS2 listings.
         // Variant averages are displayed as context, never used as drop EV without
