@@ -427,9 +427,11 @@ export default function Index({
                                                         {drop.probability != null ? ` · ${percent(drop.probability)}` : ''}
                                                     </p>
                                                     <p className="mt-1 truncate text-[10px] font-semibold sv-text">
-                                                        {drop.price !== null && drop.price !== undefined
-                                                            ? `${money(drop.price)} · ${drop.price_label}`
-                                                            : 'Market price unavailable'}
+                                                        {drop.price_is_exact && drop.price !== null
+                                                            ? `${money(drop.price)} · exact listing`
+                                                            : drop.price_min !== null && drop.price_min !== undefined
+                                                                ? `${money(drop.price_min)}–${money(drop.price_max)} · ${drop.price_variants} wear variants`
+                                                                : 'Market price unavailable'}
                                                     </p>
                                                 </div>
                                             </div>
@@ -452,42 +454,63 @@ function RarityChart({ rarities, mode = 'odds' }) {
 
     if (mode === 'value' && !hasValueData) {
         return (
-            <div className="flex min-h-[360px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
+            <div className="flex min-h-[300px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
                 <LockKeyhole size={28} className="text-slate-400" />
                 <h3 className="mt-4 text-lg font-semibold text-white">Expected value is not ready</h3>
                 <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
-                    We have verified rarity-tier odds. The value view will unlock when every possible drop has a suitable current price and the correct variant pricing model.
+                    The value view unlocks when every possible outcome has a suitable current price and a verified variant probability model.
                 </p>
             </div>
         );
     }
 
-    return (
-        <div className="flex min-h-[360px] gap-1 bg-[#090a0d] p-1">
-            {rarities.map((rarity) => {
-                const displayedShare = mode === 'value' ? rarity.value_share : rarity.probability;
-                const weight = Math.max(1, Number(displayedShare ?? 1));
-                const color = rarityColors[rarity.name] || '#64748b';
+    const total = rarities.reduce((sum, rarity) => {
+        const value = Number(mode === 'value' ? rarity.value_share : rarity.probability);
+        return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+    }, 0);
 
-                return (
-                    <div
-                        key={rarity.name}
-                        className="flex min-w-0 flex-1 flex-col items-center justify-start px-2 py-5 text-center"
-                        style={{
-                            flexGrow: weight,
-                            background: `linear-gradient(180deg, ${color}, ${color}88 100%)`,
-                        }}
-                    >
-                        <span className="text-[10px] font-semibold text-white">{rarity.name}</span>
-                        <strong className="mt-3 text-2xl font-black text-white">
-                            {percent(displayedShare)}
-                        </strong>
-                        <span className="mt-1 text-[10px] text-white/80">
-                            Avg {money(rarity.average_value)}
-                        </span>
-                    </div>
-                );
-            })}
+    return (
+        <div className="space-y-4 bg-[#090a0d] p-4 sm:p-5">
+            <div
+                className="flex h-14 w-full overflow-hidden rounded-xl border border-white/10"
+                role="img"
+                aria-label={rarities.map((rarity) => `${rarity.name}: ${percent(mode === 'value' ? rarity.value_share : rarity.probability)}`).join(', ')}
+            >
+                {rarities.map((rarity) => {
+                    const share = Number(mode === 'value' ? rarity.value_share : rarity.probability);
+                    const width = total > 0 && Number.isFinite(share) ? (share / total) * 100 : 0;
+                    return (
+                        <div
+                            key={rarity.name}
+                            title={`${rarity.name}: ${percent(share)}`}
+                            style={{
+                                width: `${width}%`,
+                                backgroundColor: rarityColors[rarity.name] || '#64748b',
+                            }}
+                        />
+                    );
+                })}
+            </div>
+            <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+                {rarities.map((rarity) => {
+                    const share = mode === 'value' ? rarity.value_share : rarity.probability;
+                    const color = rarityColors[rarity.name] || '#64748b';
+                    return (
+                        <div key={rarity.name} className="flex min-w-0 items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-2">
+                                <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
+                                <span className="truncate text-xs font-medium text-slate-200">{rarity.name}</span>
+                            </div>
+                            <strong className="shrink-0 text-xs tabular-nums text-white">{percent(share)}</strong>
+                        </div>
+                    );
+                })}
+            </div>
+            {mode === 'odds' && (
+                <p className="text-[10px] leading-5 text-slate-400">
+                    Segment widths are proportional to the published tier probabilities. Small outcomes are listed below the bar rather than labelled inside narrow segments.
+                </p>
+            )}
         </div>
     );
 }
