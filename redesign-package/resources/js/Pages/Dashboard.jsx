@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import useCurrency from '@/hooks/useCurrency';
@@ -213,12 +213,25 @@ export default function Dashboard({
 }) {
     const { formatMoney } = useCurrency();
     const isSteam = game === 'steam';
+    const [collectionSort, setCollectionSort] = useState('popular');
 
     const mostListed = marketOverview.mostListed || [];
     const gainers = marketOverview.gainers || [];
     const losers = marketOverview.losers || [];
     const forecasts = marketOverview.aiMarket || [];
     const collections = marketOverview.collections || [];
+    const sortedCollections = [...collections].sort((a, b) => {
+        if (collectionSort === 'name') return String(a.name || '').localeCompare(String(b.name || ''));
+        if (collectionSort === 'latest') {
+            const da = a.release_date || a.released_at || a.releaseDate;
+            const db = b.release_date || b.released_at || b.releaseDate;
+            const ta = da ? new Date(da).getTime() : 0;
+            const tb = db ? new Date(db).getTime() : 0;
+            if (ta !== tb) return tb - ta;
+            return String(a.name || '').localeCompare(String(b.name || ''));
+        }
+        return Number(b.items_count || b.market_items_count || 0) - Number(a.items_count || a.market_items_count || 0) || String(a.name || '').localeCompare(String(b.name || ''));
+    });
     const inventoryEntries = Number(stats.unique_items || 0);
     const pricedEntries = Number(stats.priced_items || 0);
     const pricingCoverage = inventoryEntries > 0 ? (pricedEntries / inventoryEntries) * 100 : 0;
@@ -336,8 +349,8 @@ export default function Dashboard({
                         {collections.length > 0 && (
                             <section className="sb-deferred-section">
                                 <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href={`/${game}/collections`} action="All collections" icon={Layers3} />
-                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                                    {collections.slice(0, 5).map((collection) => (
+                                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">\n                                    <label className="flex items-center gap-2 text-[11px] sv-muted">\n                                        <span>Sort by</span>\n                                        <select value={collectionSort} onChange={event => setCollectionSort(event.target.value)} className="rounded-lg border sv-border bg-[var(--sv-surface)] px-3 py-2 text-xs sv-text outline-none focus:border-[var(--sv-accent)]">\n                                            <option value="popular">Most popular</option>\n                                            <option value="latest">Latest released</option>\n                                            <option value="name">Name A–Z</option>\n                                        </select>\n                                    </label>\n                                </div>\n                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                                    {sortedCollections.slice(0, 5).map((collection) => (
                                         <Link key={collection.id} href={`/${game}/collections/${collection.slug}`} className="sb-dashboard-collection">
                                             <div className="sb-dashboard-collection-image">
                                                 {collection.image_url ? <img src={collection.image_url} alt="" loading="lazy" decoding="async" /> : <Layers3 size={26} className="sv-muted" />}
