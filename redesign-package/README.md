@@ -7,10 +7,11 @@ This folder contains complete frontend replacement files for the SkinBuddy redes
 1. Back up or commit your current project.
 2. Download and extract the branch archive.
 3. Copy the contents of `redesign-package/resources/` into the matching `resources/` folder in your Laravel project, keeping the directory structure.
-4. Let your existing Vite server reload the frontend.
-5. Run `npm run build` and review the changed files before deploying.
+4. Copy the contents of `redesign-package/app/` into the matching `app/` folder, keeping the directory structure. This includes two focused Steam controller query/payload optimizations.
+5. Let your existing Vite server reload the frontend.
+6. Run `npm run build` and review the changed files before deploying.
 
-No database migration or backend route replacement is included. The Steam authentication endpoint and existing login route are retained.
+No database migration or route replacement is included. The Steam authentication endpoint and existing login route are retained.
 
 ## What changed in this pass
 
@@ -66,12 +67,29 @@ The earlier redesign work remains included: shared theme and accent preferences,
 
 Currency and decimal precision affect display formatting only. They do not alter stored market prices, transaction values or accounting calculations. Currency conversion still depends on the existing exchange-rate feed; if a rate is unavailable, the source currency is retained. Browser display preferences remain local to the browser. Hide-untradable remains saved to the signed-in account using the existing endpoint and backend filter.
 
-## Performance and image-loading work\n\n- Added browser-native deferred rendering for long dashboard, market research and portfolio sections below the first viewport. This reduces initial layout and paint work without removing content or changing the data requests.\n- Kept per-item artwork on its existing image providers rather than copying the full skin catalogue into the app. Item artwork is a large, changing long tail; bundling it locally would increase deployment size and create stale copies. Existing lazy loading and asynchronous decoding remain in place.\n- The repository snapshot contains no checked-in public image/font asset library to optimize. Local hosting is best reserved for stable, frequently reused brand assets, icons, and placeholders after their source files and formats are available.\n- Next performance work should measure actual browser network and Laravel/Inertia payloads before changing data fetching: identify slow endpoints, oversized props, duplicate requests, and image transfer sizes; then add pagination, caching or narrower payloads where evidence supports it.\n\n## Performance\n\nSee [PERFORMANCE.md](./PERFORMANCE.md) for the image-hosting decision, current browser-rendering improvements and the next measurement-led optimization pass.\n\n## Product direction
+## Performance and image-loading work
+
+- Added browser-native deferred rendering for long dashboard, market research and portfolio sections below the first viewport. This reduces initial layout and paint work without removing content or changing the data requests.
+- Kept per-item artwork on its existing image providers rather than copying the full skin catalogue into the app. Item artwork is a large, changing long tail; bundling it locally would increase deployment size and create stale copies. Existing lazy loading and asynchronous decoding remain in place.
+- The repository snapshot contains no checked-in public image/font asset library to optimize. Local hosting is best reserved for stable, frequently reused brand assets, icons, and placeholders after their source files and formats are available.
+- Narrowed the Steam Community portfolio and dashboard database selections to fields those screens actually use. The portfolio no longer retrieves or serializes large Steam description/tag blobs that its UI never reads, and the dashboard returns a compact top-item payload rather than full Eloquent records.
+- Normalized Steam Community item artwork URLs in the Steam portfolio response so Steam icon hashes resolve through the Steam image CDN.
+- Next performance work should measure actual browser network and Laravel/Inertia payloads before changing data fetching: identify slow endpoints, oversized props, duplicate requests, and image transfer sizes; then add pagination, caching or narrower payloads where evidence supports it.
+
+## Performance
+
+See [PERFORMANCE.md](./PERFORMANCE.md) for the image-hosting decision, current browser-rendering improvements and the next measurement-led optimization pass.
+\n## Product direction
 
 See [PRODUCT_ROADMAP.md](./PRODUCT_ROADMAP.md) for the planned multi-market pricing, AI research and Pro direction. These capabilities are intentionally documented rather than represented as working features before their data pipelines and model evaluation exist.
 
 ## Included replacement files
 
+Backend replacements:
+- `app/Http/Controllers/SteamCommunityPortfolioController.php`
+- `app/Http/Controllers/SteamCommunityDashboardController.php`
+
+Frontend replacements:
 - `resources/css/app.css`
 - `resources/js/app.jsx`
 - `resources/js/lib/appSettings.js`
