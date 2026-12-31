@@ -200,18 +200,30 @@ export default function Index({
                     <section className="rounded-2xl border sv-border sv-surface p-8 text-center">
                         <Package size={28} className="mx-auto sv-accent" />
                         <h2 className="mt-4 text-lg font-semibold sv-text">
-                            {search ? 'No matching containers' : 'No containers connected yet'}
+                            {filtered.length > 0
+                                ? 'Select a container above'
+                                : category === 'armory'
+                                    ? 'Armory data needs a separate source'
+                                    : search
+                                        ? 'No matching containers'
+                                        : 'No containers connected yet'}
                         </h2>
                         <p className="mx-auto mt-2 max-w-xl text-sm leading-6 sv-muted">
-                            {search
-                                ? 'Try another search or category.'
-                                : 'Run the Opening catalogue sync to import cases, sticker capsules and souvenir packages.'}
+                            {category === 'armory'
+                                ? 'Armory Star offers and collections are not included in the public crate catalogue. We will connect those separately rather than mislabel ordinary collections.'
+                                : filtered.length > 0
+                                    ? 'Choose one of the matching containers in the selector to inspect its opening cost and drop pool.'
+                                    : search
+                                        ? 'Try another search or category.'
+                                        : 'Run the Opening catalogue sync to import cases, sticker capsules and souvenir packages.'}
                         </p>
-                        <div className="mx-auto mt-6 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
-                            <DataStatus label="Container catalogue" value={dataStatus.container_catalogue} />
-                            <DataStatus label="Drop pools" value={dataStatus.drop_tables} />
-                            <DataStatus label="Market prices" value={dataStatus.market_prices} />
-                        </div>
+                        {filtered.length === 0 && category !== 'armory' && (
+                            <div className="mx-auto mt-6 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
+                                <DataStatus label="Container catalogue" value={dataStatus.container_catalogue} />
+                                <DataStatus label="Drop pools" value={dataStatus.drop_tables} />
+                                <DataStatus label="Market prices" value={dataStatus.market_prices} />
+                            </div>
+                        )}
                     </section>
                 ) : (
                     <div className="grid items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
