@@ -137,12 +137,6 @@ Frontend replacements:
 The package copies are synced from the matching source files on this branch. The repository snapshot available for this pass does not include the local Laravel/Vite project manifests needed to run a build, and no browser interaction test has been run. Please run the build locally and test Steam sign-in, market item details, portfolio table and detailed-card actions, allocation, watchlist, alerts, transactions and Steam Community flows before deploying.
 
 
-## Opening workspace
-
-- Added the authenticated CS2 `/cs2/opening` workspace with Armory, Cases, Stickers and Souvenir sections, linked from the main navigation.
-- Added editable opening-cost assumptions: $0.40 per Armory Star (the requested planning assumption), optional Armory Pass cost allocated over 40 Stars, $2.49 per case key, free souvenir opening and a default-free sticker capsule key field for older paid capsules.
-- The first pass deliberately withholds expected value and ROI until container catalogues, verified drop probabilities and matching current market prices are available. The branch snapshot does not contain the JSON container/drop datasets referenced by the legacy library controller.
-
 ## Admin centre
 
 The new `/admin` area is protected by authentication and a server-side hardcoded user ID allowlist (`[2, 3, 4]`) in `config/admin.php`. This is a temporary development shortcut; replace it with managed roles/permissions before public launch. It currently reports database-backed account, catalogue, Steam inventory, transaction and prediction counts; recent registrations; market data update timestamps; and non-secret runtime configuration. Counts are cached for 60 seconds. Missing tables are reported as unavailable rather than zero. This is an initial operations overview—not yet a full log viewer, user-management console, queue monitor or AI model evaluation suite.
@@ -153,8 +147,8 @@ The new `/admin` area is protected by authentication and a server-side hardcoded
 - Rebuilt the CS2 Opening page around selecting an individual case, sticker capsule or souvenir package. The selected container shows its fixed opening cost, possible contents, source and pricing coverage; there are no user-editable cost fields.
 - Sticker categories contain sticker and autograph capsules only. Individual stickers are possible drops, never opening opportunities themselves.
 - Added a local catalogue importer for ByMykel/CSGO-API. It imports weapon cases, sticker/autograph capsules and souvenir packages, plus their listed normal and rare contents.
-- Container listings are matched against SkinBuddy's existing CS2 `market_items` catalogue. Case cost includes the configured $2.49 key; souvenir packages have no separate key. Capsule opening costs remain withheld until each capsule's key requirement is explicitly configured.
-- The ByMykel catalogue supplies possible contents, while rarity-tier probabilities come from Perfect World's published probability disclosure. The importer applies the published case, capsule and souvenir tier rules, then divides each tier's probability equally across the items in that tier. The page shows the Odds view now; expected value and ROI remain withheld until every drop has a suitable current price and the correct variant pricing model.
+- Container listings are matched against SkinBuddy's existing CS2 `market_items` catalogue. Case cost includes the configured $2.49 key; souvenir packages have no separate key. The three legacy key capsules (Sticker Capsule, Sticker Capsule 2 and Community Sticker Capsule 1) include the $2.49 key; other sticker and autograph capsules do not require a separate key.
+- The ByMykel catalogue supplies possible contents, while rarity-tier probabilities come from Perfect World's published probability disclosure. The importer applies the published case, capsule and souvenir tier rules, then divides each tier's probability equally across the items in that tier. The page shows the Odds view now. Selected drops are matched to current Skinport-backed market listings; variant averages are shown as context only and are not treated as probability-weighted EV. Sticker capsule EV can be enabled when every sticker price is covered; case and souvenir EV still need wear/float-aware variant pricing.
 - Armory Star offers are a separate source and are not incorrectly substituted with ordinary collections. The initial Star planning assumption remains $0.40, but no Armory ROI is shown until offer-specific costs and odds are verified.
 
 
