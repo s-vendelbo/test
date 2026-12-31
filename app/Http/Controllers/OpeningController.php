@@ -123,7 +123,8 @@ class OpeningController extends Controller
                 $probabilityModel = $this->buildProbabilityModel(
                     $container->type,
                     $container->contains ?? [],
-                    $container->contains_rare ?? []
+                    $container->contains_rare ?? [],
+                    $container->name
                 );
 
                 return [
@@ -174,13 +175,14 @@ class OpeningController extends Controller
         if (is_array($selectedContainer)) {
             $selectedRecord = OpeningContainer::query()
                 ->where('source_id', $selectedContainer['id'])
-                ->first(['source_id', 'type', 'contains', 'contains_rare']);
+                ->first(['source_id', 'name', 'type', 'contains', 'contains_rare']);
 
             if ($selectedRecord) {
                 $selectedModel = $this->buildProbabilityModel(
                     $selectedRecord->type,
                     $selectedRecord->contains ?? [],
-                    $selectedRecord->contains_rare ?? []
+                    $selectedRecord->contains_rare ?? [],
+                    $selectedRecord->name
                 );
 
                 $selectedContainer['drops'] = $selectedModel['drops'];
@@ -596,7 +598,7 @@ class OpeningController extends Controller
      * Build item and rarity probabilities from the official Perfect World tier rules.
      * Each item within the same rarity tier has an equal share of that tier's odds.
      */
-    private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = []): array
+    private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = [], ?string $containerName = null): array
     {
         // Keep each container's published probability table tied to its actual rarity pool.
         $probabilityMeta = match ($type) {
@@ -626,6 +628,32 @@ class OpeningController extends Controller
                 'probability_status' => 'unavailable',
             ],
         };
+
+        if (
+            $type === 'souvenir' &&
+            in_array($containerName, config('opening.souvenir_odds_excluded', []), true)
+        ) {
+            return [
+                'drops' => collect($normalDrops)->map(fn ($drop) => [
+                    'id' => $drop['id'] ?? null,
+                    'name' => $drop['name'] ?? 'Unknown item',
+                    'market_name' => $drop['market_name'] ?? $drop['name'] ?? null,
+                    'rarity' => $drop['rarity'] ?? null,
+                    'image_url' => $drop['image_url'] ?? null,
+                    'is_rare' => false,
+                    'float_min' => $drop['float_min'] ?? null,
+                    'float_max' => $drop['float_max'] ?? null,
+                    'stattrak' => false,
+                    'souvenir' => true,
+                    'probability' => null,
+                    'price' => null,
+                ])->all(),
+                'rarity_breakdown' => [],
+                'probability_label' => 'Odds unavailable',
+                'probability_source' => 'Multiple source collections · item selection rule not verified',
+                'probability_status' => 'unavailable',
+            ];
+        }
 
         $normal = collect($normalDrops)->map(function ($drop) {
             return [
