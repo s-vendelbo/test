@@ -14,6 +14,11 @@ No database migration or backend route replacement is included. The Steam authen
 
 ## What changed in this pass
 
+- Replaced the single accent picker with six coordinated color themes: Emerald, Violet, Blue, Amber, Rose and Cyan. Each theme changes the full surface palette as well as navigation, charts and controls, and works independently in dark and light mode.
+- Refined light mode with clearer page/surface separation, more deliberate card depth, stronger border contrast and a theme-aware game switcher.
+- Corrected the global game context so visiting `/steam` also selects Steam in the game switcher. Steam mode labels its main destinations as Steam Overview and Steam Inventory, keeping account connection separate from inventory browsing.
+- Added `PRODUCT_ROADMAP.md` documenting the intended Steam Community, multi-market pricing, trustworthy market history/candles, AI prediction research and optional Pro tier. These are future product plans, not active features in this frontend update.
+
 - Rebuilt the landing page around a stronger first impression, a clearer product explanation, supported-game artwork and one primary **Sign in with Steam** action.
 - Removed the redundant login link from the landing page without deleting the existing login route or changing Steam authentication.
 - Replaced the landing page's mixed hard-coded accent colours with the shared theme tokens.
@@ -59,6 +64,10 @@ No database migration or backend route replacement is included. The Steam authen
 The earlier redesign work remains included: shared theme and accent preferences, currency and decimal formatting, compact layout, reduced motion, portfolio sorting, confirmation preferences, account-backed untradable filtering, the refreshed dashboard and portfolio, market intelligence, leaderboard, community, Steam Community pages, watchlist, transactions, alerts and library.
 
 Currency and decimal precision affect display formatting only. They do not alter stored market prices, transaction values or accounting calculations. Currency conversion still depends on the existing exchange-rate feed; if a rate is unavailable, the source currency is retained. Browser display preferences remain local to the browser. Hide-untradable remains saved to the signed-in account using the existing endpoint and backend filter.
+
+## Product direction
+
+See [PRODUCT_ROADMAP.md](./PRODUCT_ROADMAP.md) for the planned multi-market pricing, AI research and Pro direction. These capabilities are intentionally documented rather than represented as working features before their data pipelines and model evaluation exist.
 
 ## Included replacement files
 
