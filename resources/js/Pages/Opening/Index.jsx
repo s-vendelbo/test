@@ -378,7 +378,7 @@ export default function Index({
                                                 : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sv-surface"><Package size={17} className="sv-muted" /></div>}
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-xs font-semibold sv-text">{item.name}</p>
-                                                <p className="mt-0.5 text-[10px] sv-muted">{categoryLabel(item.type)}</p>
+                                                <p className="mt-0.5 text-[10px] sv-muted">{categoryLabel(item.type)} · cost rank #{index + 1}</p>
                                             </div>
                                             {isSelected && <span className="rounded-full bg-[var(--sv-accent)]/10 px-2 py-1 text-[9px] font-bold sv-accent">Analysed</span>}
                                         </div>
@@ -403,6 +403,16 @@ export default function Index({
                                                     {isSelected ? 'Not enough verified prices to calculate.' : 'Select this container to load its drop prices and calculate.'}
                                                 </p>
                                             )}
+                                            <div className="mt-2 border-t sv-border pt-2">
+                                                <p className="text-[9px] sv-muted">Exact drop-price coverage</p>
+                                                <p className="mt-0.5 text-[10px] font-semibold sv-text">
+                                                    {isSelected
+                                                        ? (selected.type === 'cases' || selected.type === 'souvenir'
+                                                            ? `${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.fresh ?? 0}/${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.total ?? 0} fresh outcomes`
+                                                            : `${selected.drop_price_count ?? 0}/${selected.drops_total ?? 0} drops priced`)
+                                                        : 'Load by analysing this container'}
+                                                </p>
+                                            </div>
                                         </div>
                                         {!isSelected && (
                                             <button
