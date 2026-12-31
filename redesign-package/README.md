@@ -287,10 +287,10 @@ The runner refreshes, in order:
 1. CS2 Skinport market catalogue and prices.
 2. Rust market catalogue and prices.
 3. TF2 market catalogue and prices.
-4. Steam market catalogue prices (the command's configured per-run limit).
+4. Steam market catalogue prices (up to 20 items per run).
 5. Prices for tracked CS2 items.
-6. Prices for tracked Steam items (the command's configured per-run limit).
-7. Steam Community catalogue pages.
+6. Prices for tracked Steam items (up to 20 items per run).
+7. Five pages of the Steam Community catalogue.
 8. CS2 cases, sticker capsules, Armory offers and souvenir packages.
 9. Market intelligence cache.
 10. Watchlist price alerts.
