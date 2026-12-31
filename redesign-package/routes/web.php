@@ -24,6 +24,7 @@ use App\Http\Controllers\MarketIntelligenceController;
 use App\Http\Controllers\ItemLibraryController;
 use App\Http\Controllers\OpeningController;
 use App\Http\Controllers\AdvancedController;
+use App\Http\Controllers\InvestmentIntelligenceController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -157,6 +158,10 @@ Route::post('/steam-community/snapshots', [SteamCommunitySnapshotController::cla
 
         Route::delete('/watchlist/{marketItem}', [WatchlistController::class, 'destroy'])
             ->name('watchlist.destroy');
+
+        // Weekly AI investment intelligence and report archive
+        Route::get('/investment-intelligence', [InvestmentIntelligenceController::class, 'index'])
+            ->name('investment-intelligence.index');
 
         // Advanced market terminal
         Route::get('/advanced', [AdvancedController::class, 'index'])
