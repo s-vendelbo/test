@@ -313,3 +313,13 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - Biggest price movements now require a current catalogue quote updated within 24 hours and a historical comparison snapshot within a bounded 36-hour window around the selected comparison date. Old historical rows and stale current listings are excluded instead of being presented as current market movements.
 - Dashboard portfolio pricing-health counts now use the last trusted price and verified timestamp. An unverified current-price field is no longer counted as a valid priced holding.
 - These are data-quality safeguards, not guarantees that a listing can be sold at its displayed price. The 24-hour and 36-hour windows are explicit filters; missing coverage remains unavailable rather than being inferred.
+
+
+## Advanced market terminal
+
+- Added an **Advanced terminal** section to the CS2, Rust and TF2 navigation. It is intentionally not shown in the separate Steam Community workspace.
+- The terminal lets users select a priced Skinport instrument and inspect 1D, 7D, 30D, 90D or 1Y historical price action.
+- Candlesticks are built from the actual recorded Skinport price snapshots in each time bucket: first observation (open), highest (high), lowest (low) and last (close). Suspicious observations with unresolved price flags are excluded.
+- Includes 7- and 20-candle simple moving averages, a 14-period RSI readout, period change and historical data coverage.
+- This is a read-only analysis page and does not add a database migration or change portfolio accounting. It uses existing `market_items`, `market_price_histories` and price-flag data.
+- Important distinction: these are aggregated listing-price observations, not exchange-traded OHLC bars. Listing quantity is not presented as traded volume. Indicators describe historical behaviour and are not forecasts or buy/sell recommendations.
