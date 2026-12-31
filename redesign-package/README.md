@@ -250,3 +250,11 @@ Souvenir valuation:
 
 
 - Added search and sorting to the selected container's possible-drop list. Users can find a reward by name or rarity and rank results by probability, observed price or name without changing the underlying odds or valuation.
+
+
+## Latest opening comparison update
+
+- Opening opportunity cards now show net ROI only when the catalogue-wide model marks the result complete and provides a finite net ROI. Armory cards identify their fixed Star-based cost rather than incorrectly reporting a missing container market quote.
+- The comparison panel now uses catalogue-wide verified net ROI and expected net value for every selected container that has a complete model, instead of only displaying return data for the currently analysed container.
+- Comparison cards show the exact-outcome quote coverage and probability coverage where available, and explain why an opportunity remains unverified.
+- These changes preserve the existing opening-cost ranking; they do not imply that containers without a verified ROI are profitable or comparable by expected return.
