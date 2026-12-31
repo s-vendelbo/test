@@ -12,7 +12,7 @@ use Throwable;
 
 class OpeningController extends Controller
 {
-    public function index(CurrencyConverter $converter, ?string $container = null)
+    public function index(CurrencyConverter $converter)
     {
         abort_unless(request()->route('game') === 'cs2', 404);
 
@@ -170,7 +170,7 @@ class OpeningController extends Controller
 
         // The catalogue is the Opening landing page. Detailed probability and
         // market-price analysis is loaded only after a container is selected.
-        $routeContainer = $container ?? request()->query('container');
+        $routeContainer = request()->query('container');
         if (!$routeContainer) {
             $catalogue = $data['opportunities']->map(function ($item) {
                 unset($item['drops']);
