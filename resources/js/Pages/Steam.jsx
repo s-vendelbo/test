@@ -26,7 +26,7 @@ export default function Steam({ steamAccount, flash = {} }) {
                     <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
                     <Link
                         href="/steam-community/dashboard"
-                        className="inline-flex items-center items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5 text-xs font-medium text-zinc-400 transition hover:border-violet-400/25 hover:bg-violet-500/[0.06] hover:text-violet-300"
+                        className="inline-flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5 text-xs font-medium text-zinc-400 transition hover:border-violet-400/25 hover:bg-violet-500/[0.06] hover:text-violet-300"
                     >
                         <ArrowLeft size={15} />
                         Back to Steam overview
@@ -48,7 +48,7 @@ export default function Steam({ steamAccount, flash = {} }) {
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
-                            Connect your Steam account, sync game inventories and manage your Steam Community items in one place.
+                            Connect Steam and sync supported game inventories here. Your Steam Community inventory has its own workspace.
                         </p>
                         </div>
                     </div>
@@ -77,7 +77,7 @@ export default function Steam({ steamAccount, flash = {} }) {
                                         Steam account
                                     </h2>
                                     <p className="mt-1 text-xs text-zinc-500">
-                                        Counter-Strike 2 · App ID 730
+                                        Linked Steam identity · account-wide access
                                     </p>
                                 </div>
                             </div>
