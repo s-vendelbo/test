@@ -14,8 +14,8 @@ export default function Steam({ steamAccount, flash = {} }) {
     const connected = steamAccount?.connected;
 
     return (
-        <AppLayout title="Steam Integration">
-            <Head title="Steam Integration" />
+        <AppLayout title="Steam Connection">
+            <Head title="Steam Connection" />
 
             <div className="sb-steam-page relative min-h-screen overflow-hidden px-4 py-8 text-zinc-100 sm:px-8 sm:py-10">
     <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-500/[0.06] blur-[120px]" />
@@ -40,11 +40,11 @@ export default function Steam({ steamAccount, flash = {} }) {
                         <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-violet-500/[0.10] blur-[80px]" />
                         <div className="relative">
                         <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-300">
-                            External integrations
+                            Account connections
                         </div>
 
                         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                            Steam integration<span className="text-violet-400">.</span>
+                            Steam connection<span className="text-violet-400">.</span>
                         </h1>
 
                         <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
