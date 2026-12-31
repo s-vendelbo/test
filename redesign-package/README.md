@@ -323,3 +323,19 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - Includes 7- and 20-candle simple moving averages, a 14-period RSI readout, period change and historical data coverage.
 - This is a read-only analysis page and does not add a database migration or change portfolio accounting. It uses existing `market_items`, `market_price_histories` and price-flag data.
 - Important distinction: these are aggregated listing-price observations, not exchange-traded OHLC bars. Listing quantity is not presented as traded volume. Indicators describe historical behaviour and are not forecasts or buy/sell recommendations.
+
+
+## AI Investment Intelligence
+
+- Added a weekly investment research workspace under **Advanced → AI Investment Intelligence** for CS2, Rust and TF2.
+- The quantitative research engine screens up to 200 fresh Skinport listings per game and requires fresh current quotes plus a minimum usable history. It evaluates daily median prices from up to 365 days, retained-history high/low, 7/30/90-day momentum, RSI, volatility, drawdown and listing-supply changes.
+- Each weekly report is immutable and keyed by ISO week. The report stores its own market snapshot, model version, entry prices, bear/base/bull scenarios and 7/30/90-day forecast prices. Later weekly reports never replace earlier ones.
+- The opportunity archive tracks actual target-date prices for each horizon and records actual gross/net return, directional correctness and absolute forecast error. Daily evaluation runs automatically through Laravel's scheduler.
+- Opportunity scores combine expected net return with transparent risk and data-quality adjustments. The data-quality score is not a probability of success. Forecast ranges are not calibrated confidence intervals.
+- Listing quantity is only a supply-side proxy; it is not verified demand, sales volume or traded volume. The current report uses Skinport only, avoiding false multi-market consensus. Historical prices are listing snapshots, not completed sales.
+- Expected net ROI deducts the configured market.skinport.sell_fee_percent only. It excludes personal purchase fees, tax, conversion costs and slippage. If the fee is not configured, net ROI is withheld and opportunities are not ranked.
+- Optional AI commentary is available as a separate explanation layer. It receives only selected structured evidence and is instructed not to change numeric forecasts or invent market events. It is disabled by default and makes no API calls until explicitly enabled.
+- To enable optional AI commentary, add OPENAI_API_KEY=..., INVESTMENT_AI_ENABLED=true, and optionally INVESTMENT_AI_MODEL=gpt-4.1-mini to the server environment. A single bounded request is made per weekly report/game, covering at most 20 shortlisted items. This can incur API usage charges; leave it disabled to use the quantitative model without external AI costs.
+- New files include config/investment.php, the weekly-report migration, report models, research service, AI commentary service, controller, publish command, evaluation command and Inertia page.
+- Apply the new database migration with php artisan migrate. Publish the first report with php artisan investment:publish-weekly --game=cs2 (or --game=all). Laravel's scheduler must be running for weekly publication and daily evaluation to continue automatically.
+- The workspace is research support, not financial advice or a guarantee of future performance. The initial model is a transparent quantitative baseline; it must accumulate evaluated history before its predictive accuracy can be meaningfully assessed.
