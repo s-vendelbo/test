@@ -22,6 +22,7 @@ No database migration or route replacement is included. The Steam authentication
 - Tailored the shared Portfolio workspace for Steam: Steam-specific copy, item-type filtering, inventory-oriented table columns and marketability/tradability status replace irrelevant skin exterior and profit filters.
 - Removed the misleading Steam "Set buy price" action from the inventory card. It now links to the Steam transaction ledger, and the screen clearly explains that Steam purchase costs are not yet included in portfolio profit calculations.
 - Added FIFO realised-profit matching to the Steam transaction ledger. Sales are matched to recorded purchase lots by item and transaction date; purchase fees are added to cost basis and selling fees are deducted from proceeds. Unknown purchase costs or unconverted amounts remain excluded, with visible coverage and per-sale profit where the match is complete.
+- Reduced the Steam transaction history query to only the ledger fields displayed by the page and removed an unused eager-loaded item relation.
 - Added `PRODUCT_ROADMAP.md` documenting the intended Steam Community, multi-market pricing, trustworthy market history/candles, AI prediction research and optional Pro tier. These are future product plans, not active features in this frontend update.
 
 - Rebuilt the landing page around a stronger first impression, a clearer product explanation, supported-game artwork and one primary **Sign in with Steam** action.
