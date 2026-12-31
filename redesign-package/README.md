@@ -146,16 +146,16 @@ The new `/admin` area is protected by authentication and a server-side hardcoded
 
 - Rebuilt the CS2 Opening page around selecting an individual case, sticker capsule or souvenir package. The selected container shows its calculated opening cost, possible contents, source and pricing coverage; there are no user-editable cost fields.
 - Sticker categories contain sticker and autograph capsules only. Individual stickers are possible drops, never opening opportunities themselves.
-- Added a local catalogue importer for ByMykel/CSGO-API. It imports weapon cases, sticker/autograph capsules and souvenir packages, plus their listed normal and rare contents.
+- Added a local catalogue importer for ByMykel/CSGO-API. It imports weapon cases, sticker/autograph capsules and souvenir packages, plus a curated list of Armory skin, sticker and charm collections with their listed contents.
 - Container listings are matched against SkinBuddy's existing CS2 `market_items` catalogue. Case cost includes the configured $2.49 key; souvenir packages have no separate key. The three legacy key capsules (Sticker Capsule, Sticker Capsule 2 and Community Sticker Capsule 1) include the $2.49 key; other sticker and autograph capsules do not require a separate key.
 - The ByMykel catalogue supplies possible contents, while rarity-tier probabilities come from Perfect World's published probability disclosure. The importer applies the published case, capsule and souvenir tier rules. Capsule and souvenir item probabilities are divided equally within each rarity tier; case item-level odds stay hidden until StatTrak variant probabilities are modelled. The page shows the Odds view now. Selected drops are matched to current Skinport-backed market listings; variant averages are shown as context only and are not treated as probability-weighted EV. Sticker capsule EV and gross ROI are calculated only when every possible sticker has an exact, fresh market price. Case and souvenir EV remain withheld until wear/float-aware pricing is implemented.
-- Armory Star offers are a separate source and are not incorrectly substituted with ordinary collections. The initial Star planning assumption remains $0.40, but no Armory ROI is shown until offer-specific costs and odds are verified.
+- Armory offers use an explicit allowlist in `config/opening.php` with their Star costs (4-star skin collections, 1-star sticker collections and 3-star charm collections). Opening cost is Stars × $0.40. The importer does not mislabel ordinary collections as Armory rewards.
 
 
 
 ## Opening catalogue setup
 
-The Opening workspace now imports the CS2 container catalogue from [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) (MIT licence). It imports weapon cases, sticker/autograph capsules and souvenir packages, including the dataset's listed contents and rare drops. The source does **not** provide probabilities; SkinBuddy applies the separate official [Perfect World probability disclosure](https://www.csgo.com.cn/news/gamebroad/20170911/206155.shtml) to the imported rarity pools. This enables rarity-tier Odds, but not item EV until prices and variant handling are complete.
+The Opening workspace imports CS2 crates and collections from [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) (MIT licence). It imports weapon cases, sticker/autograph capsules, souvenir packages and only the explicitly configured Armory collections, including their listed drop contents. The source does **not** provide probabilities; SkinBuddy applies the separate official [Perfect World probability disclosure](https://www.csgo.com.cn/news/gamebroad/20170911/206155.shtml) to the imported rarity pools. This enables rarity-tier Odds, but not item EV until prices and variant handling are complete.
 
 For a local installation:
 
