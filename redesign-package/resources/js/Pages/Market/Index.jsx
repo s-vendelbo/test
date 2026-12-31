@@ -630,11 +630,14 @@ predictionHistory = [],
     const safeWatchlistIds = Array.isArray(watchlistIds) ? watchlistIds : [];
     const safeWatchlistTargets = watchlistTargets && typeof watchlistTargets === 'object' ? watchlistTargets : {};
     const safeCatalogueStats = catalogueStats && typeof catalogueStats === 'object' ? catalogueStats : {};
-    const [search, setSearch] = useState(safeFilters.search || '');
-    const [weapon, setWeapon] = useState(safeFilters.weapon || '');
-    const [exterior, setExterior] = useState(safeFilters.exterior || '');
-    const [rarity, setRarity] = useState(safeFilters.rarity || '');
-    const [sort, setSort] = useState(safeFilters.sort || 'name');
+    const initialSort = typeof safeFilters.sort === 'string' && safeFilters.sort
+        ? safeFilters.sort
+        : 'name';
+    const [search, setSearch] = useState(typeof safeFilters.search === 'string' ? safeFilters.search : '');
+    const [weapon, setWeapon] = useState(typeof safeFilters.weapon === 'string' ? safeFilters.weapon : '');
+    const [exterior, setExterior] = useState(typeof safeFilters.exterior === 'string' ? safeFilters.exterior : '');
+    const [rarity, setRarity] = useState(typeof safeFilters.rarity === 'string' ? safeFilters.rarity : '');
+    const [sort, setSort] = useState(initialSort);
     const [steamType, setSteamType] = useState(safeFilters.type || '');
     const [steamSort, setSteamSort] = useState(() => typeof safeFilters.sort === 'string' ? safeFilters.sort : 'popular');
     const [minimumDiscount, setMinimumDiscount] = useState('10');
@@ -825,6 +828,77 @@ predictionHistory = [],
     game={game}
 />
 </div>
+                    )}
+
+                    {game !== 'steam' && safeOpportunities.length > 0 && (
+                        <section className="sb-deferred-section mb-7 rounded-2xl border sv-border sv-surface p-5 sm:p-6">
+                            <div className="flex flex-col gap-4 border-b sv-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+                                <div>
+                                    <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sv-accent">
+                                        <Target size={14} /> Research shortlist
+                                    </div>
+                                    <h2 className="mt-2 text-xl font-semibold sv-text">Below-average price candidates</h2>
+                                    <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">
+                                        Items priced below their recorded seven-day average, ranked using the existing trend and listing signals. A discount alone does not establish value or future performance.
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap gap-2 text-[11px]">
+                                    <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-muted">
+                                        {filteredOpportunities.length} matching candidates
+                                    </span>
+                                    <span className="rounded-lg border sv-border bg-[var(--sv-accent-soft)] px-3 py-2 sv-accent">
+                                        {safeOpportunities.length} supplied by market analysis
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-3 border-b sv-border py-5 sm:grid-cols-2 xl:grid-cols-4">
+                                <label className="block">
+                                    <span className="mb-2 block text-[10px] font-semibold uppercase tracking-wider sv-muted">Minimum discount</span>
+                                    <select value={minimumDiscount} onChange={(event) => setMinimumDiscount(event.target.value)} className="w-full rounded-xl border sv-border bg-[var(--sv-page)] px-3 py-3 text-sm sv-text">
+                                        <option value="0">Any discount</option>
+                                        <option value="5">At least 5%</option>
+                                        <option value="10">At least 10%</option>
+                                        <option value="15">At least 15%</option>
+                                        <option value="20">At least 20%</option>
+                                        <option value="30">At least 30%</option>
+                                    </select>
+                                </label>
+                                <FilterSelect label="Weapon" value={opportunityWeapon} options={opportunityWeapons} onChange={setOpportunityWeapon} />
+                                <FilterSelect label="Rarity" value={opportunityRarity} options={opportunityRarities} onChange={setOpportunityRarity} />
+                                <label className="block">
+                                    <span className="mb-2 block text-[10px] font-semibold uppercase tracking-wider sv-muted">Rank candidates by</span>
+                                    <select value={opportunitySort} onChange={(event) => setOpportunitySort(event.target.value)} className="w-full rounded-xl border sv-border bg-[var(--sv-page)] px-3 py-3 text-sm sv-text">
+                                        <option value="adjusted">Adjusted research score</option>
+                                        <option value="discount">Largest discount</option>
+                                        <option value="liquidity">Reported listing supply</option>
+                                        <option value="raw">Raw research score</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            {filteredOpportunities.length > 0 ? (
+                                <div className="grid gap-4 pt-5 md:grid-cols-2 xl:grid-cols-3">
+                                    {filteredOpportunities.slice(0, 12).map((item) => (
+                                        <OpportunityCard key={item.id} item={item} formatMoney={formatMoney} game={game} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="py-12 text-center">
+                                    <Target size={26} className="mx-auto mb-3 sv-muted" />
+                                    <h3 className="text-sm font-semibold sv-text">No candidates match these filters</h3>
+                                    <p className="mt-2 text-xs sv-muted">Lower the minimum discount or clear the weapon and rarity filters to broaden the shortlist.</p>
+                                    <button type="button" onClick={() => { setMinimumDiscount('10'); setOpportunityWeapon(''); setOpportunityRarity(''); setOpportunitySort('adjusted'); }} className="mt-4 rounded-lg border sv-border px-3 py-2 text-xs font-semibold sv-text transition hover:bg-[var(--sv-surface-hover)]">
+                                        Reset shortlist filters
+                                    </button>
+                                </div>
+                            )}
+                            {filteredOpportunities.length > 12 && (
+                                <p className="mt-4 border-t sv-border pt-4 text-center text-[11px] sv-muted">
+                                    Showing the 12 highest-ranked matches. Refine the filters to narrow the research list.
+                                </p>
+                            )}
+                        </section>
                     )}
 
                     {game !== 'steam' && (
