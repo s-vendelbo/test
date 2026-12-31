@@ -9,6 +9,7 @@ import {
     Bookmark,
     BriefcaseBusiness,
     ChartNoAxesCombined,
+    CandlestickChart,
     ChevronDown,
     ChevronRight,
     ExternalLink,
@@ -46,6 +47,12 @@ const navigation = [
             { label: 'Opening', href: '/opening', icon: Sparkles },
             { label: 'Market Explorer', href: '/market', icon: ShoppingBag },
             { label: 'Market Insights', href: '/analytics', icon: ChartNoAxesCombined },
+        ],
+    },
+    {
+        label: 'ADVANCED',
+        items: [
+            { label: 'Advanced terminal', href: '/advanced', icon: CandlestickChart },
         ],
     },
     {
