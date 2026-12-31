@@ -206,6 +206,68 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 :root[data-theme='light'] header { border-color: var(--sv-border); }
 :root[data-theme='light'] [class*='shadow-black/'] { --tw-shadow-color: rgba(31, 49, 62, .06); }
 
+
+/* Market Explorer: legacy cards inherit the selected workspace surfaces in both themes. */
+.sb-market-explorer [class*='bg-gradient-to-b'],
+.sb-market-explorer [class*='bg-gradient-to-br'],
+.sb-market-explorer [class*='bg-gradient-to-r'] {
+    background-image: none !important;
+    background-color: var(--sv-surface-secondary) !important;
+}
+.sb-market-explorer [class*='bg-[#0b1020]'],
+.sb-market-explorer [class*='bg-[#0c1020]'],
+.sb-market-explorer [class*='bg-[#0d1020]'],
+.sb-market-explorer [class*='bg-[#0d1421]'],
+.sb-market-explorer [class*='bg-[#111321]'],
+.sb-market-explorer [class*='bg-[#111b2b]'],
+.sb-market-explorer [class*='bg-[#121b20]'],
+.sb-market-explorer [class*='bg-[#15172a]'],
+.sb-market-explorer [class*='bg-[#171a2b]'],
+.sb-market-explorer [class*='bg-[#1a1d30]'],
+.sb-market-explorer [class*='bg-[#20223a]'] {
+    background-color: var(--sv-surface-secondary) !important;
+}
+.sb-market-explorer [class*='text-white'],
+.sb-market-explorer [class*='text-zinc-100'],
+.sb-market-explorer [class*='text-zinc-200'],
+.sb-market-explorer [class*='text-zinc-300'],
+.sb-market-explorer [class*='text-gray-100'],
+.sb-market-explorer [class*='text-gray-200'] { color: var(--sv-text) !important; }
+.sb-market-explorer [class*='text-zinc-400'],
+.sb-market-explorer [class*='text-zinc-500'],
+.sb-market-explorer [class*='text-zinc-600'],
+.sb-market-explorer [class*='text-gray-400'],
+.sb-market-explorer [class*='text-gray-500'] { color: var(--sv-muted) !important; }
+.sb-market-explorer [class*='border-white/'] { border-color: var(--sv-border) !important; }
+.sb-market-explorer [class*='bg-white/[0.02]'],
+.sb-market-explorer [class*='bg-white/[0.025]'],
+.sb-market-explorer [class*='bg-white/[0.03]'],
+.sb-market-explorer [class*='bg-white/[0.04]'],
+.sb-market-explorer [class*='bg-white/[0.05]'] { background-color: var(--sv-surface-secondary) !important; }
+.sb-market-explorer input,
+.sb-market-explorer select { color: var(--sv-text); background-color: var(--sv-page); border-color: var(--sv-border-strong); }
+.sb-market-explorer input::placeholder { color: var(--sv-subtle); }
+.sb-market-explorer .sb-market-results>div[class*=grid]:hover { background-color: var(--sv-surface-hover) !important; }
+.sb-market-explorer .sb-market-compare-trigger,
+.sb-market-explorer .sb-market-compare-clear,
+.sb-market-explorer .sb-market-compare-remove { color: var(--sv-muted); }
+
+/* Analytics and item detail panels use the same surface and text tokens. */
+.sb-analytics [class*='bg-[#111916]'],
+.sb-analytics [class*='bg-[#0d1020]'],
+.sb-analytics [class*='bg-[#0d1421]'] { background-color: var(--sv-surface) !important; }
+.sb-analytics [class*='text-white'],
+.sb-analytics [class*='text-gray-200'],
+.sb-analytics [class*='text-zinc-200'] { color: var(--sv-text) !important; }
+.sb-analytics [class*='text-gray-400'],
+.sb-analytics [class*='text-gray-500'],
+.sb-analytics [class*='text-zinc-500'],
+.sb-analytics [class*='text-zinc-600'] { color: var(--sv-muted) !important; }
+.sb-analytics [class*='border-white/'] { border-color: var(--sv-border) !important; }
+.sb-analytics [class*='bg-white/[0.02]'],
+.sb-analytics [class*='bg-white/[0.03]'] { background-color: var(--sv-surface-secondary) !important; }
+.sb-analytics input,.sb-analytics select { color:var(--sv-text); background:var(--sv-page); border-color:var(--sv-border-strong); }
+
 /* Shared SkinBuddy workspace components. New and refreshed pages use these
    tokens so the selected theme and accent remain consistent across sections. */
 .sb-page { background: var(--sv-page); color: var(--sv-text); }
