@@ -421,6 +421,39 @@ useEffect(() => {
         ? allocation
         : allocations;
 
+    const steamTypeAllocation = useMemo(() => {
+        if (game !== 'steam') return [];
+
+        const totals = new Map();
+
+        skins.forEach((skin) => {
+            if (
+                skin.current_price === null ||
+                skin.current_price === undefined ||
+                skin.current_price_currency !== 'DKK'
+            ) return;
+
+            const label = skin.category || skin.weapon_name || 'Other';
+            const quantity = Math.max(1, Number(skin.quantity || 1));
+            const value = Number(skin.current_price) * quantity;
+
+            if (!Number.isFinite(value) || value <= 0) return;
+
+            totals.set(label, (totals.get(label) || 0) + value);
+        });
+
+        const totalValue = Number(metrics.current_value || 0);
+
+        return Array.from(totals.entries())
+            .map(([name, value]) => ({
+                name,
+                value: Number(value.toFixed(2)),
+                percentage: totalValue > 0 ? Number(((value / totalValue) * 100).toFixed(2)) : 0,
+            }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 10);
+    }, [game, skins, metrics.current_value]);
+
     const groupedSkins = useMemo(() => {
         const groups = new Map();
 
@@ -756,10 +789,13 @@ const safeCollectionPage = Math.min(
         };
     }, [skins, portfolioSkins]);
 
-    const allocationData = useMemo(
-        () => allocationSource?.[allocationType] || [],
-        [allocationSource, allocationType]
-    );
+    const allocationData = useMemo(() => {
+        if (game === 'steam' && !allocationSource?.[allocationType]?.length) {
+            return steamTypeAllocation;
+        }
+
+        return allocationSource?.[allocationType] || [];
+    }, [allocationSource, allocationType, game, steamTypeAllocation]);
     const allocationTotal = useMemo(
         () => allocationData.reduce((total, item) => total + Number(item.value || 0), 0),
         [allocationData]
@@ -1359,11 +1395,14 @@ const safeCollectionPage = Math.min(
                             subtitle={`Distribution of your collection. Monetary values are displayed in ${currency}.`}
                         >
                             <div className="mb-4 flex flex-wrap gap-2">
-                                {[
-                                    ['weapons', 'Weapons'],
-                                    ['rarities', 'Rarities'],
-                                    ['exteriors', 'Exterior'],
-                                ].map(([value, label]) => (
+                                {(game === 'steam'
+                                    ? [['weapons', 'Item types']]
+                                    : [
+                                        ['weapons', 'Weapons'],
+                                        ['rarities', 'Rarities'],
+                                        ['exteriors', 'Exterior'],
+                                    ]
+                                ).map(([value, label]) => (
                                     <button
                                         key={value}
                                         onClick={() => setAllocationType(value)}
@@ -1459,7 +1498,7 @@ const safeCollectionPage = Math.min(
                                 <div className="sb-portfolio-exposure-block">
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="min-w-0">
-                                            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] sv-muted">Top three {allocationType === 'weapons' ? 'weapons' : allocationType === 'rarities' ? 'rarity groups' : 'exteriors'}</p>
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] sv-muted">Top three {game === 'steam' ? 'item types' : allocationType === 'weapons' ? 'weapons' : allocationType === 'rarities' ? 'rarity groups' : 'exteriors'}</p>
                                             <p className="mt-2 text-3xl font-semibold tracking-tight sv-text tabular-nums">{number(topThreeExposure)}%</p>
                                         </div>
                                         <span className="sb-portfolio-exposure-mark"><Activity size={18} /></span>
