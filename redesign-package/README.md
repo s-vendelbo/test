@@ -197,3 +197,5 @@ Souvenir valuation:
 - Souvenir prices are looked up under the exact `Souvenir [skin] (Wear)` market hash name. They are never substituted with normal skin prices.
 - Souvenir tier odds use only the five exact rarity-set tables published in the Perfect World disclosure. A package whose rarity set does not match a published table remains without odds and ROI.
 - Souvenir wear probabilities reuse the CSFloat community-measured float model as an estimate. Valve has not published souvenir wear odds; the Souvenir sticker premium is not separately modelled.
+
+- DreamHack 2013 and EMS One 2014 souvenir packages remain visible but have no probability model because their drop pools span multiple collections and the selection rule is not verified.
