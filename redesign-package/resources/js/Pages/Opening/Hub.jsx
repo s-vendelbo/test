@@ -41,7 +41,7 @@ function OpportunityCard({ item, index, featured = false }) {
 
     return (
         <Link
-            href={`/cs2/opening/${encodeURIComponent(item.id)}`}
+            href={`/cs2/opening?container=${encodeURIComponent(item.id)}`}
             className={`group relative isolate flex min-w-0 flex-col overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-1 hover:border-[var(--sv-accent)]/55 hover:shadow-[0_20px_55px_rgba(0,0,0,.18)] focus:outline-none focus:ring-2 focus:ring-[var(--sv-accent)] ${featured ? 'min-h-[270px] p-5 sm:p-6' : 'min-h-[218px] p-4'}`}
             style={{
                 background: 'linear-gradient(145deg, color-mix(in srgb, var(--sv-accent) 15%, var(--sv-surface)), var(--sv-surface) 62%)',
