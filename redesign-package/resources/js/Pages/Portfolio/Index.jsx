@@ -1241,7 +1241,6 @@ const safeCollectionPage = Math.min(
                                                 strokeDasharray="5 5"
                                                 dot={false}
                                                 activeDot={{ r: 4, stroke: 'var(--sv-surface)', strokeWidth: 2 }}
-                                                connectNulls
                                             />
                                         )}
                                         <ActivityMarkerOverlay markers={activityMarkers} onSelect={setSelectedActivity} />
