@@ -30,7 +30,8 @@ const isVerified = (item) => item.roi_status === 'complete'
     && Number.isFinite(Number(item.net_roi_percent));
 
 const freshness = (item) => {
-    if (item.container_price == null) return { label: 'No market quote', tone: 'muted' };
+    if (item.type === 'armory') return { label: 'Fixed Star cost', tone: 'muted' };
+    if (item.container_price == null) return { label: 'No container quote', tone: 'muted' };
     if (item.container_price_fresh) return { label: 'Fresh quote', tone: 'good' };
     return { label: 'Quote needs refresh', tone: 'warn' };
 };
@@ -77,8 +78,8 @@ function OpportunityCard({ item, index, featured = false }) {
                         <span className="text-[10px] sv-muted">per opening</span>
                     </div>
                     <div className="mt-1">
-                        {item.net_roi_percent != null
-                            ? <span title={`Expected net value: ${money(item.expected_net_value)} per opening · Skinport public seller fee applied`} className={`text-[10px] font-bold tabular-nums ${Number(item.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>Net ROI {Number(item.net_roi_percent) > 0 ? '+' : ''}{Number(item.net_roi_percent).toFixed(2)}% · EV {money(item.expected_net_value)}</span>
+                        {isVerified(item)
+                            ? <span title={`Expected net value: ${money(item.expected_net_value)} per opening · Skinport public seller fee applied`} className={`text-[10px] font-bold tabular-nums ${Number(item.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>Verified net ROI {Number(item.net_roi_percent) > 0 ? '+' : ''}{Number(item.net_roi_percent).toFixed(2)}% · EV {money(item.expected_net_value)}</span>
                             : (
                                 <div className="min-w-0">
                                     <span className="text-[10px] font-semibold sv-muted">ROI not verified</span>
