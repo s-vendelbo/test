@@ -5,6 +5,7 @@ import { applyAppSettings, getAppSettings } from '@/lib/appSettings';
 import useCurrency from '@/hooks/useCurrency';
 import {
     Activity,
+    BrainCircuit,
     Bell,
     Bookmark,
     BriefcaseBusiness,
@@ -53,6 +54,7 @@ const navigation = [
         label: 'ADVANCED',
         items: [
             { label: 'Advanced terminal', href: '/advanced', icon: CandlestickChart },
+            { label: 'AI Investment Intelligence', href: '/investment-intelligence', icon: BrainCircuit },
         ],
     },
     {
