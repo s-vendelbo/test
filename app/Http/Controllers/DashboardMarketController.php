@@ -91,13 +91,13 @@ class DashboardMarketController extends Controller
                     ->whereHas('marketItems', function ($query) use ($game) {
                         $query->where('game', $game);
                     })
+                    ->withCount([
+                        'marketItems as items_count' => function ($query) use ($game) {
+                            $query->where('game', $game);
+                        },
+                    ])
                     ->orderBy('name')
-                    ->get([
-                        'id',
-                        'name',
-                        'slug',
-                        'image_url',
-                    ]);
+                    ->get();
 
                 return [
                     'mostListed' => $mostListed,
