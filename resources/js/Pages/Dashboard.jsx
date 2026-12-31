@@ -271,7 +271,7 @@ export default function Dashboard({
                             <Metric label="Priced entries" value={number(pricedEntries)} detail="Entries with an available market price" icon={Package} />
                         </section>
 
-                        <section>
+                        <section className="sb-deferred-section">
                             <SectionHeading eyebrow="Inventory" title="Largest holdings by estimated value" description="Your highest-value priced inventory entries. Values are estimates, not guaranteed sale proceeds." href="/steam-community/portfolio" action="Manage portfolio" icon={Layers3} />
                             {mostListed.length ? (
                                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
@@ -280,7 +280,7 @@ export default function Dashboard({
                             ) : <EmptyState>No priced Steam inventory entries are available yet.</EmptyState>}
                         </section>
 
-                        <section className="grid gap-4 xl:grid-cols-2">
+                        <section className="sb-deferred-section grid gap-4 xl:grid-cols-2">
                             <BreakdownPanel title="Inventory by category" description="Estimated value grouped by item type." rows={categoryBreakdown} labelKey="category" formatMoney={formatMoney} />
                             <BreakdownPanel title="Inventory by game" description="Estimated value grouped by the associated game." rows={gameBreakdown} labelKey="game" formatMoney={formatMoney} />
                         </section>
@@ -295,7 +295,7 @@ export default function Dashboard({
                     </>
                 ) : (
                     <>
-                        <section>
+                        <section className="sb-deferred-section">
                             <SectionHeading eyebrow="Market pulse" title="A quick read on current activity" description="Counts below describe the items returned in this market snapshot, not the entire market." icon={Activity} />
                             <div className="grid gap-3 sm:grid-cols-3">
                                 <Metric label="Items with listing data" value={number(mostListed.length)} detail="Highest-supply items in this snapshot" icon={Package} href={marketPath} />
@@ -304,7 +304,7 @@ export default function Dashboard({
                             </div>
                         </section>
 
-                        <section>
+                        <section className="sb-deferred-section">
                             <SectionHeading eyebrow="Supply" title="Most listed items" description="Items with the highest available listing quantities." href={marketPath} action="Browse market" icon={Package} />
                             {mostListed.length ? (
                                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
@@ -325,7 +325,7 @@ export default function Dashboard({
                         </section>
 
                         {forecasts.length > 0 && (
-                            <section>
+                            <section className="sb-deferred-section">
                                 <SectionHeading eyebrow="Model output" title="Market forecasts" description="Predictions are model estimates, separate from recorded market prices and never guaranteed outcomes." href={`/${game}/analytics`} action="Review analysis" icon={BrainCircuit} />
                                 <div className="flex gap-3 overflow-x-auto pb-3">
                                     {forecasts.map((item) => <ForecastCard key={item.id} item={item} game={game} formatMoney={formatMoney} />)}
@@ -334,7 +334,7 @@ export default function Dashboard({
                         )}
 
                         {collections.length > 0 && (
-                            <section>
+                            <section className="sb-deferred-section">
                                 <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href={`/${game}/collections`} action="All collections" icon={Layers3} />
                                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                                     {collections.slice(0, 5).map((collection) => (
@@ -349,7 +349,7 @@ export default function Dashboard({
                             </section>
                         )}
 
-                        <section className="sb-dashboard-note">
+                        <section className="sb-deferred-section sb-dashboard-note">
                             <div className="sb-dashboard-note-icon"><Activity size={17} /></div>
                             <div>
                                 <p className="text-xs font-semibold sv-text">Read market signals in context</p>
