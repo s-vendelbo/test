@@ -406,10 +406,10 @@ export default function Index({
                                             <InfoLine label="Price updated" value={selected.price_updated_at || selected.drop_prices_updated_at || 'Unknown'} />
                                             <InfoLine label="Drop contents" value={selected.drop_table_source || 'Not connected'} />
                                             <InfoLine label="Rarity odds" value={selected.probability_source || 'Not verified'} />
-                                            {selected.type === 'cases' && (
+                                            {['cases', 'souvenir'].includes(selected.type) && (
                                                 <InfoLine
                                                     label="Exact outcome prices"
-                                                    value={`${selected.case_outcome_coverage?.fresh ?? 0}/${selected.case_outcome_coverage?.total ?? 0} fresh · ${selected.case_outcome_coverage?.wear_models ?? 0}/${selected.case_outcome_coverage?.drops_total ?? 0} wear models`}
+                                                    value={`${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.fresh ?? 0}/${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.total ?? 0} fresh · ${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.wear_models ?? 0}/${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.drops_total ?? 0} wear models`}
                                                 />
                                             )}
                                         </div>
@@ -428,7 +428,7 @@ export default function Index({
                                         : selected.type === 'cases'
                                             ? 'Case listing-value estimates need fresh exact Skinport listings for every possible wear and eligible StatTrak outcome, plus a fresh case listing. These are lowest asking prices, not guaranteed sale proceeds, and exclude selling fees. Wear probabilities are community estimates, not official Valve probabilities.'
                                             : selected.type === 'souvenir'
-                                                ? 'Souvenir listing-value estimates are not available yet. Each package needs its own verified rarity model, item wear probabilities and exact market listings. Lowest asks are not guaranteed sale proceeds.'
+                                                ? 'Souvenir estimates use the package-specific rarity table where supported, exact Souvenir wear listings and a community-measured wear model. Sticker premiums are not separately modelled. Lowest asks are not guaranteed sale proceeds.'
                                                 : selected.type === 'armory'
                                                     ? 'Armory listing-value estimates depend on the reward pool. Sticker and charm pools can be estimated when every exact Skinport listing is fresh; skin pools also need wear and StatTrak modelling. Lowest asks are not sale proceeds.'
                                                     : 'Capsule listing-value estimates need verified rarity odds and a fresh exact Skinport listing for every possible sticker or autograph drop. They exclude selling fees and are not guaranteed sale proceeds.'}
@@ -524,7 +524,7 @@ export default function Index({
                                     <div>
                                         <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
                                         <p className="mt-1 text-[11px] sv-muted">
-                                            Items listed by the catalogue source. Case item odds now include the rarity split and eligible StatTrak roll. Wear bands use a measured community model, clearly labelled as an estimate.
+                                            Items listed by the catalogue source. Cases include eligible StatTrak outcomes; souvenir packages use their own rarity-set table and Souvenir wear variants. Wear bands are community estimates, not official odds.
                                             {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
                                         </p>
                                     </div>
@@ -577,10 +577,10 @@ export default function Index({
                                                                 ? `${money(drop.price_min)}–${money(drop.price_max)} · ${drop.price_variants} wear variants`
                                                                 : 'Market price unavailable'}
                                                     </p>
-                                                    {selected.type === 'cases' && (
+                                                    {['cases', 'souvenir'].includes(selected.type) && (
                                                         <div className="mt-2 space-y-1.5">
                                                             <div className="flex flex-wrap gap-1 text-[9px]">
-                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">Normal {percent(drop.normal_probability)} per open</span>
+                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">{selected.type === 'souvenir' ? 'Souvenir' : 'Normal'} {percent(drop.normal_probability)} per open</span>
                                                                 {drop.stattrak_eligible && (
                                                                     <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">StatTrak {percent(drop.stattrak_probability)} per open</span>
                                                                 )}
