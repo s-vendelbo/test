@@ -281,7 +281,8 @@ class OpeningController extends Controller
             'openingMeta' => [
                 'priced_containers' => $data['pricedCount'],
                 'last_catalogue_sync' => $data['lastSyncedAt'],
-                'roi_enabled' => false,\n                'selected_drop_prices' => $selectedDropPriceCount,
+                'roi_enabled' => false,
+                'selected_drop_prices' => $selectedDropPriceCount,
             ],
         ]);
     }
