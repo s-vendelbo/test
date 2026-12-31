@@ -20,13 +20,10 @@ class OpeningContainer extends Model
         'synced_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'contains' => 'array',
-            'contains_rare' => 'array',
-            'synced_at' => 'datetime',
-            'stars_required' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'contains' => 'array',
+        'contains_rare' => 'array',
+        'synced_at' => 'datetime',
+        'stars_required' => 'integer',
+    ];
 }
