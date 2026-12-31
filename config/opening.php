@@ -44,10 +44,8 @@ return [
     | Sticker capsule key rules
     |--------------------------------------------------------------------------
     |
-    | The public catalogue does not identify which legacy capsules require a
-    | key. Add exact market_hash_name => true/false entries only after checking
-    | the in-game opening flow. Until a capsule is listed here its total
-    | opening cost is intentionally withheld.
+    | These three legacy capsules require the $2.49 CS:GO Capsule Key.
+    | Other sticker and autograph capsules open without a separate key.
     |
     */
     'capsules_requiring_key' => [
