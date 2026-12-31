@@ -297,7 +297,7 @@ class OpeningController extends Controller
         // possible drop and the opening cost have a fresh market price.
         if (
             is_array($selectedContainer) &&
-            in_array(($selectedContainer['type'] ?? null), ['capsules', 'armory'], true) &&
+            in_array(($selectedContainer['type'] ?? null), ['capsules'], true) &&
             !empty($selectedContainer['opening_cost']) &&
             !empty($selectedContainer['rarity_breakdown']) &&
             !empty($selectedContainer['drops'])
