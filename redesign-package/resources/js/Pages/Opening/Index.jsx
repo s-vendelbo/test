@@ -362,6 +362,19 @@ export default function Index({
                                         <Metric label="Listing-value ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
                                         <Metric label="Chance lowest ask > cost" value={selected.ask_above_cost_chance != null ? percent(selected.ask_above_cost_chance) : '—'} />
                                     </div>
+                                    <div className="mt-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
+                                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">After estimated Skinport seller fee</p>
+                                            <span className="text-[9px] sv-muted">8% standard · 6% on eligible listings ≥ $1,000</span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                            <Metric label="Estimated net proceeds" value={selected.expected_net_value != null ? money(selected.expected_net_value) : '—'} />
+                                            <Metric label="Net P/L vs cost" value={selected.net_profit_loss != null ? money(selected.net_profit_loss) : '—'} />
+                                            <Metric label="Net ROI" value={selected.net_roi_percent != null ? percent(selected.net_roi_percent) : '—'} />
+                                            <Metric label="Chance net > cost" value={selected.net_profit_chance != null ? percent(selected.net_profit_chance) : '—'} />
+                                        </div>
+                                        <p className="mt-2 text-[9px] leading-4 sv-muted">Assumes each reward sells at its current lowest Skinport ask, less the estimated public seller fee. It does not account for time to sell, price movement, undercutting or liquidity, and is not guaranteed cash-out value.</p>
+                                    </div>
                                     {selected.roi_basis && (
                                         <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
                                     )}
@@ -559,7 +572,7 @@ export default function Index({
                                                     </p>
                                                     <p className="mt-1 truncate text-[10px] font-semibold sv-text">
                                                         {drop.price_is_exact && drop.price !== null
-                                                            ? `${money(drop.price)} · exact listing`
+                                                            ? `${money(drop.price)} ask · net ${money(drop.estimated_net_price)}`
                                                             : drop.price_min !== null && drop.price_min !== undefined
                                                                 ? `${money(drop.price_min)}–${money(drop.price_max)} · ${drop.price_variants} wear variants`
                                                                 : 'Market price unavailable'}
@@ -595,6 +608,7 @@ export default function Index({
                                                                                 </span>
                                                                                 <span className="shrink-0 font-semibold sv-text">
                                                                                     {outcome.price !== null ? money(outcome.price) : 'No quote'}
+                                                                                    {outcome.estimated_net_price !== null ? ` · net ${money(outcome.estimated_net_price)}` : ''}
                                                                                     {outcome.price !== null && !outcome.price_fresh ? ' · stale' : ''}
                                                                                 </span>
                                                                             </div>
