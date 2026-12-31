@@ -266,3 +266,13 @@ Souvenir valuation:
 - ROI-based rankings place opportunities without a complete verified net ROI after verified opportunities; missing break-even probabilities are not treated as zero.
 - Each comparison card labels the ranking basis so the displayed position is not mistaken for a universal investment recommendation.
 - The default remains lowest opening cost. Existing comparison selections and the underlying ROI calculations are unchanged.
+
+## Admin centre, settings and account navigation
+
+- Repaired the PHP namespace declaration in `AdminController` and kept the administrator-ID access gate in `config/admin.php`.
+- Expanded the Admin centre with catalogue checks for missing/zero prices, stale or undated prices, future-dated updates, missing images, failed queued jobs, market data source counts and runtime configuration.
+- Added an operating-cost calculator for domain/DNS, hosting, database/storage, market-data APIs, AI/GPT, email/monitoring and other recurring costs. It calculates monthly, annual and daily estimates.
+- Operating-cost estimates are stored in the current admin browser's local storage only. They are not shared or treated as accounting records.
+- Settings now uses the same wider page container as the rest of the workspace. Toggle thumbs are vertically centred and move between consistent left/right positions.
+- Watchlist has moved from the main sidebar to the account dropdown. The sidebar's Market pricing explainer has been removed.
+- Admin pricing checks are diagnostics, not automatic proof of a correct market quote. Stale price threshold is 24 hours; future timestamps are flagged when more than five minutes ahead of server time.
