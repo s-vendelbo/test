@@ -28,6 +28,10 @@ No database migration is required for the admin overview. Existing Steam authent
 - Reduced the Steam transaction history query to only the ledger fields displayed by the page and removed an unused eager-loaded item relation.
 - Added `PRODUCT_ROADMAP.md` documenting the intended Steam Community, multi-market pricing, trustworthy market history/candles, AI prediction research and optional Pro tier. These are future product plans, not active features in this frontend update.
 
+- Reworked the Opening container picker into a responsive searchable grid with category counts, cost sorting, progressive loading and a persistent current selection. Changing filters no longer hides the analysis panel for the selected container.
+- Updated the Opening probability charts and empty states to use the shared theme surfaces so the Odds and Value views remain readable in both light and dark mode. ROI explanations now distinguish cases, capsules, Armory offers and souvenir packages.
+- Restricted Opening container and drop price lookups to Skinport so the purchase cost and possible-drop values are compared on one consistent market source rather than mixing provider quotes.
+
 - Rebuilt the landing page around a stronger first impression, a clearer product explanation, supported-game artwork and one primary **Sign in with Steam** action.
 - Removed the redundant login link from the landing page without deleting the existing login route or changing Steam authentication.
 - Replaced the landing page's mixed hard-coded accent colours with the shared theme tokens.
