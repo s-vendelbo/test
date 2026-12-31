@@ -319,7 +319,7 @@ export default function Index({
                                 <p className="mt-3 text-xs leading-5 sv-muted">
                                     {selected.expected_value != null
                                         ? selected.roi_basis
-                                        : 'The catalogue lists possible contents, but not every container has a complete probability and pricing model. Wear-condition variants, StatTrak outcomes and current market coverage must be verified before an expected return can be shown.'}
+                                        : 'Case wear chances are modelled from a community-measured float distribution, not an official Valve table. Expected return remains withheld until every eligible normal and StatTrak wear outcome has a fresh, matching market price.'}
                                 </p>
                             </section>
                         </aside>
@@ -404,7 +404,7 @@ export default function Index({
                                     <div>
                                         <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
                                         <p className="mt-1 text-[11px] sv-muted">
-                                            Items listed by the catalogue source. Item probabilities are split evenly within a rarity tier where the source rules support it; case item-level odds still need StatTrak and wear modelling.
+                                            Items listed by the catalogue source. Case item odds now include the rarity split and eligible StatTrak roll. Wear bands use a measured community model, clearly labelled as an estimate.
                                             {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
                                         </p>
                                     </div>
@@ -435,6 +435,26 @@ export default function Index({
                                                                 ? `${money(drop.price_min)}–${money(drop.price_max)} · ${drop.price_variants} wear variants`
                                                                 : 'Market price unavailable'}
                                                     </p>
+                                                    {selected.type === 'cases' && (
+                                                        <div className="mt-2 space-y-1.5">
+                                                            <div className="flex flex-wrap gap-1 text-[9px]">
+                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">Item {percent(drop.probability)}</span>
+                                                                {drop.stattrak_eligible && (
+                                                                    <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">StatTrak {percent(10)}</span>
+                                                                )}
+                                                                {drop.wear_model_status === 'estimated' && (
+                                                                    <span className="rounded-md border border-amber-400/20 bg-amber-400/5 px-1.5 py-1 text-amber-400">Wear model</span>
+                                                                )}
+                                                            </div>
+                                                            {drop.wear_probabilities && (
+                                                                <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-500/15" title={Object.entries(drop.wear_probabilities).map(([wear, chance]) => `${wear}: ${percent(chance)}`).join(' · ')}>
+                                                                    {Object.entries(drop.wear_probabilities).map(([wear, chance]) => (
+                                                                        chance > 0 ? <span key={wear} style={{ width: `${chance}%`, backgroundColor: ({ 'Factory New': '#35b978', 'Minimal Wear': '#8dbd3f', 'Field-Tested': '#d6a52e', 'Well-Worn': '#d97736', 'Battle-Scarred': '#c34b4b' })[wear] }} /> : null
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         ))}
