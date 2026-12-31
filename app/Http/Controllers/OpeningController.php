@@ -136,7 +136,8 @@ class OpeningController extends Controller
                     'roi_status' => 'incomplete',
                     'price_source' => $marketItem?->source,
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
-                    'drop_table_source' => 'ByMykel CS2 API · contents only',
+                    'drop_table_source' => 'ByMykel CS2 API · listed contents',
+                    'probability_source' => 'Perfect World published rarity-tier rules',
                     'price_history_available' => false,
                     'steam_url' => $container->market_hash_name
                         ? 'https://steamcommunity.com/market/listings/730/' . rawurlencode($container->market_hash_name)
@@ -255,7 +256,7 @@ class OpeningController extends Controller
             ],
             'dataStatus' => [
                 'container_catalogue' => $data['catalogueReady'] ? 'complete' : 'not_connected',
-                'drop_tables' => $data['catalogueReady'] ? 'contents_only' : 'not_connected',
+                'drop_tables' => $data['catalogueReady'] ? 'tier_odds' : 'not_connected',
                 'market_prices' => ($data['pricedCount'] > 0 || $selectedDropPriceCount > 0) ? 'partial' : 'not_connected',
                 'price_history' => 'not_connected',
             ],
