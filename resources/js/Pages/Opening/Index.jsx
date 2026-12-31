@@ -62,6 +62,7 @@ export default function Index({
     const [search, setSearch] = useState('');
     const [selectedId, setSelectedId] = useState(selectedContainer?.id ?? null);
     const [detailMode, setDetailMode] = useState('odds');
+    const [visibleCount, setVisibleCount] = useState(36);
 
     useEffect(() => {
         setSelectedId(selectedContainer?.id ?? null);
@@ -77,9 +78,17 @@ export default function Index({
         });
     }, [openingOpportunities, category, search]);
 
-    const selected = filtered.some((item) => String(item.id) === String(selectedContainer?.id))
-        ? selectedContainer
-        : null;
+    useEffect(() => {
+        setVisibleCount(36);
+    }, [category, search]);
+
+    const selected = selectedContainer;
+    const selectedIsInResults = filtered.some((item) => String(item.id) === String(selected?.id));
+    const visibleContainers = filtered.slice(0, visibleCount);
+    const categoryCounts = openingOpportunities.reduce((counts, item) => {
+        counts[item.type] = (counts[item.type] || 0) + 1;
+        return counts;
+    }, {});
 
     const chooseContainer = (item) => {
         setSelectedId(item.id);
@@ -145,6 +154,16 @@ export default function Index({
                                     >
                                         <Icon size={14} />
                                         {item.label}
+                                        {item.id !== 'all' && (
+                                            <span className={`rounded-full px-1.5 py-0.5 text-[9px] ${active ? 'bg-white/15 text-white' : 'sv-surface sv-muted'}`}>
+                                                {categoryCounts[item.id] || 0}
+                                            </span>
+                                        )}
+                                        {item.id === 'all' && (
+                                            <span className={`rounded-full px-1.5 py-0.5 text-[9px] ${active ? 'bg-white/15 text-white' : 'sv-surface sv-muted'}`}>
+                                                {openingOpportunities.length}
+                                            </span>
+                                        )}
                                     </button>
                                 );
                             })}
@@ -161,42 +180,89 @@ export default function Index({
                         </div>
                     </div>
 
-                    <div className="mt-4 flex gap-2 overflow-x-auto border-t sv-border pt-3">
-                        {filtered.slice(0, 100).map((item) => {
-                            const active = String(selectedContainer?.id) === String(item.id);
-
-                            return (
+                    <div className="mt-4 border-t sv-border pt-3">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-[11px] sv-muted">
+                                {filtered.length.toLocaleString()} {filtered.length === 1 ? 'result' : 'results'}
+                                {search.trim() ? ` for “${search.trim()}”` : ''}
+                            </div>
+                            {selected && !selectedIsInResults && (
                                 <button
-                                    key={item.id}
                                     type="button"
-                                    onClick={() => chooseContainer(item)}
-                                    className={`flex min-w-[180px] max-w-[235px] shrink-0 items-center gap-3 rounded-xl border p-2.5 text-left transition ${
-                                        active
-                                            ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)]/10'
-                                            : 'sv-border sv-panel-soft hover:border-[var(--sv-accent)]/40'
-                                    }`}
+                                    onClick={() => { setCategory(selected.type); setSearch(''); }}
+                                    className="text-[10px] font-semibold sv-accent hover:underline"
                                 >
-                                    {item.image_url ? (
-                                        <img src={item.image_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 object-contain" />
-                                    ) : (
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sv-surface">
-                                            <Package size={18} className="sv-muted" />
-                                        </div>
-                                    )}
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-xs font-semibold sv-text">{item.name}</span>
-                                        <span className="mt-1 block text-[10px] sv-muted">
-                                            {item.opening_cost !== null ? money(item.opening_cost) : 'Cost unavailable'}
-                                        </span>
-                                    </span>
-                                    {active && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--sv-accent)]" />}
+                                    Show current selection
                                 </button>
-                            );
-                        })}
-                        {filtered.length > 100 && (
-                            <span className="flex min-w-[130px] items-center justify-center text-[10px] sv-muted">
-                                Search to narrow {filtered.length.toLocaleString()} containers
-                            </span>
+                            )}
+                        </div>
+
+                        {selected && !selectedIsInResults && (
+                            <div className="mb-3 flex items-center gap-3 rounded-xl border border-[var(--sv-accent)]/40 bg-[var(--sv-accent)]/5 p-3">
+                                {selected.image_url && <img src={selected.image_url} alt="" className="h-10 w-10 shrink-0 object-contain" />}
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-[9px] font-bold uppercase tracking-wider sv-accent">Current selection · outside these filters</p>
+                                    <p className="truncate text-xs font-semibold sv-text">{selected.name}</p>
+                                </div>
+                                <button type="button" onClick={() => { setCategory(selected.type); setSearch(''); }} className="rounded-lg border sv-border px-2.5 py-1.5 text-[10px] font-semibold sv-text">
+                                    View
+                                </button>
+                            </div>
+                        )}
+
+                        {visibleContainers.length > 0 ? (
+                            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                                {visibleContainers.map((item) => {
+                                    const active = String(selectedId) === String(item.id);
+
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => chooseContainer(item)}
+                                            aria-pressed={active}
+                                            className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition focus:outline-none focus:ring-2 focus:ring-[var(--sv-accent)] ${
+                                                active
+                                                    ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)]/10'
+                                                    : 'sv-border sv-panel-soft hover:border-[var(--sv-accent)]/40'
+                                            }`}
+                                        >
+                                            {item.image_url ? (
+                                                <img src={item.image_url} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 object-contain" />
+                                            ) : (
+                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg sv-surface">
+                                                    <Package size={18} className="sv-muted" />
+                                                </div>
+                                            )}
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-xs font-semibold sv-text">{item.name}</span>
+                                                <span className="mt-1 block text-[10px] sv-muted">
+                                                    {item.opening_cost !== null ? money(item.opening_cost) : 'Opening cost unavailable'}
+                                                </span>
+                                            </span>
+                                            {active && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--sv-accent)]" />}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border sv-border sv-panel-soft px-4 py-8 text-center">
+                                <p className="text-sm font-semibold sv-text">No containers found</p>
+                                <p className="mt-1 text-xs sv-muted">Try another search or choose a different category.</p>
+                                {(search || category !== 'all') && (
+                                    <button type="button" onClick={() => { setSearch(''); setCategory('all'); }} className="mt-3 text-xs font-semibold sv-accent hover:underline">
+                                        Clear filters
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {visibleCount < filtered.length && (
+                            <div className="mt-3 flex justify-center">
+                                <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 36, filtered.length))} className="rounded-xl border sv-border sv-panel-soft px-4 py-2.5 text-xs font-semibold sv-text hover:border-[var(--sv-accent)]/50">
+                                    Show more ({(filtered.length - visibleCount).toLocaleString()} remaining)
+                                </button>
+                            </div>
                         )}
                     </div>
                 </section>
@@ -205,24 +271,16 @@ export default function Index({
                     <section className="rounded-2xl border sv-border sv-surface p-8 text-center">
                         <Package size={28} className="mx-auto sv-accent" />
                         <h2 className="mt-4 text-lg font-semibold sv-text">
-                            {filtered.length > 0
-                                ? 'Select a container above'
-                                : category === 'armory'
-                                    ? 'Armory offers are not synced yet'
-                                    : search
-                                        ? 'No matching containers'
-                                        : 'No containers connected yet'}
+                            {openingOpportunities.length === 0
+                                ? 'Opening catalogue not connected yet'
+                                : 'Choose a container to analyse'}
                         </h2>
                         <p className="mx-auto mt-2 max-w-xl text-sm leading-6 sv-muted">
-                            {category === 'armory'
-                                ? 'Configured Armory collections are imported from the separate CS2 collection catalogue. Run the Opening sync to load their Star costs and drop pools.'
-                                : filtered.length > 0
-                                    ? 'Choose one of the matching containers in the selector to inspect its opening cost and drop pool.'
-                                    : search
-                                        ? 'Try another search or category.'
-                                        : 'Run the Opening catalogue sync to import cases, sticker capsules and souvenir packages.'}
+                            {openingOpportunities.length === 0
+                                ? 'The catalogue has not been imported. Once it is synced, cases, sticker capsules, Armory offers and souvenir packages will appear here.'
+                                : 'Use the categories and search above to find a case, capsule, Armory offer or souvenir package.'}
                         </p>
-                        {filtered.length === 0 && (
+                        {openingOpportunities.length === 0 && (
                             <div className="mx-auto mt-6 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
                                 <DataStatus label="Container catalogue" value={dataStatus.container_catalogue} />
                                 <DataStatus label="Drop pools" value={dataStatus.drop_tables} />
@@ -326,7 +384,13 @@ export default function Index({
                                 <p className="mt-3 text-xs leading-5 sv-muted">
                                     {selected.expected_value != null
                                         ? selected.roi_basis
-                                        : 'Case expected value uses exact market names for each wear and eligible StatTrak outcome. Outcome coverage shows how many quotes are fresh within 24 hours. EV is only shown when every possible outcome and the case price have fresh quotes. Wear chances remain community-measured estimates, not official Valve probabilities.'}
+                                        : selected.type === 'cases'
+                                            ? 'Case EV needs a fresh exact price for every possible wear and eligible StatTrak outcome, plus a fresh case price. Wear probabilities are community estimates, not official Valve probabilities.'
+                                            : selected.type === 'souvenir'
+                                                ? 'Souvenir EV is not available yet. Each package needs its own verified rarity model, item wear probabilities and exact market prices before expected returns can be trusted.'
+                                                : selected.type === 'armory'
+                                                    ? 'Armory EV depends on the selected reward pool. Sticker and charm pools can be valued when every exact item price is fresh; skin pools also need wear and StatTrak modelling.'
+                                                    : 'Capsule EV needs verified rarity odds and a fresh exact market price for every possible sticker or autograph drop.'}
                                 </p>
                             </section>
                         </aside>
@@ -356,8 +420,8 @@ export default function Index({
                                 {rarities.length ? (
                                     <RarityChart rarities={rarities} mode={detailMode} />
                                 ) : (
-                                    <div className="flex min-h-[360px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
-                                        <LockKeyhole size={30} className="text-slate-400" />
+                                    <div className="flex min-h-[360px] flex-col items-center justify-center sv-panel-soft p-8 text-center">
+                                        <LockKeyhole size={30} className="sv-muted" />
                                         <h3 className="mt-4 text-lg font-semibold text-white">Drop odds not verified</h3>
                                         <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
                                             We have imported the possible contents for this container. The next step is to attach a verified probability model for each rarity and drop.
@@ -528,7 +592,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
         return (
             <div className="flex min-h-[300px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
                 <LockKeyhole size={28} className="text-slate-400" />
-                <h3 className="mt-4 text-lg font-semibold text-white">Expected value is not ready</h3>
+                <h3 className="mt-4 text-lg font-semibold sv-text">Expected value is not ready</h3>
                 <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
                     The value view unlocks when every possible outcome has a suitable current price and a verified variant probability model.
                 </p>
@@ -542,7 +606,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
     }, 0);
 
     return (
-        <div className="space-y-4 bg-[#090a0d] p-4 sm:p-5">
+        <div className="space-y-4 sv-panel-soft p-4 sm:p-5">
             <div
                 className="flex h-14 w-full overflow-hidden rounded-xl border border-white/10"
                 role="img"
@@ -571,9 +635,9 @@ function RarityChart({ rarities, mode = 'odds' }) {
                         <div key={rarity.name} className="flex min-w-0 items-center justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-2">
                                 <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
-                                <span className="truncate text-xs font-medium text-slate-200">{rarity.name}</span>
+                                <span className="truncate text-xs font-medium sv-text">{rarity.name}</span>
                             </div>
-                            <strong className="shrink-0 text-xs tabular-nums text-white">{percent(share)}</strong>
+                            <strong className="shrink-0 text-xs tabular-nums sv-text">{percent(share)}</strong>
                         </div>
                     );
                 })}
