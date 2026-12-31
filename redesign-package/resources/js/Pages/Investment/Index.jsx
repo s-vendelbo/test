@@ -90,15 +90,16 @@ export default function Index({ game = 'cs2', reports = [], selectedReport, oppo
         <div className="mx-auto max-w-[1600px] space-y-6 pb-10">
             <header className="flex flex-col justify-between gap-4 border-b sv-border pb-6 xl:flex-row xl:items-end">
                 <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] sv-accent">{game.toUpperCase()} / RESEARCH DESK</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sv-text sm:text-4xl">AI Investment Intelligence</h1><p className="mt-2 max-w-2xl text-sm leading-6 sv-muted">Weekly, timestamped market research with 7, 30 and 90-day forecasts — and a permanent record of how each call performs.</p></div>
-                <div className="flex flex-wrap gap-2"><span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted">Model <strong className="sv-text">{selectedReport?.model_version || 'Awaiting first report'}</strong></span><span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted">Weekly snapshots</span></div>
+                <div className="flex flex-wrap gap-2"><span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted">Model <strong className="sv-text">{selectedReport?.model_version || 'Awaiting first report'}</strong></span><span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted">{selectedReport?.summary?.ai_commentary_enabled ? "AI research notes enabled" : "Quant model · AI notes optional"}</span></div>
             </header>
 
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                 <Metric label="Archived reports" value={summary.reports_available || 0} detail="Published weekly snapshots" icon={History} />
                 <Metric label="Report opportunities" value={selectedReport?.opportunities_count || 0} detail={(selectedReport?.items_scanned || 0) + ' fresh listings scanned'} icon={Sparkles} />
                 <Metric label="Evaluated horizons" value={summary.evaluated_horizons || 0} detail="Forecasts with target-date observations" icon={Target} />
                 <Metric label="Average forecast error" value={summary.average_forecast_error == null ? '—' : summary.average_forecast_error.toFixed(2) + '%'} detail="Absolute error on evaluated prices" icon={Gauge} />
                 <Metric label="Directional accuracy" value={summary.directional_accuracy_percent == null ? "—" : summary.directional_accuracy_percent.toFixed(1) + "%"} detail="Correct up / down calls on evaluated forecasts" icon={Target} />
+                <Metric label="Average actual net ROI" value={summary.average_actual_net_roi == null ? "—" : percent(summary.average_actual_net_roi)} detail="Evaluated forecast outcomes after configured seller fee" icon={Target} />
             </section>
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
