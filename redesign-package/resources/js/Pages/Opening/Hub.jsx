@@ -25,6 +25,10 @@ const money = (value) => value == null || !Number.isFinite(Number(value))
     ? 'Price unavailable'
     : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(value));
 
+const isVerified = (item) => item.roi_status === 'complete'
+    && item.net_roi_percent != null
+    && Number.isFinite(Number(item.net_roi_percent));
+
 const freshness = (item) => {
     if (item.container_price == null) return { label: 'No market quote', tone: 'muted' };
     if (item.container_price_fresh) return { label: 'Fresh quote', tone: 'good' };
@@ -107,10 +111,6 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState('roi_high');
     const [roiFilter, setRoiFilter] = useState('all');
-
-    const isVerified = (item) => item.roi_status === 'complete'
-        && item.net_roi_percent != null
-        && Number.isFinite(Number(item.net_roi_percent));
 
     const verifiedItems = useMemo(
         () => openingOpportunities.filter(isVerified),
