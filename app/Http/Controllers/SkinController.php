@@ -55,12 +55,13 @@ $pricingHealth = [
 $now = now();
 
 foreach ($ownedSkins as $skin) {
+    // Pricing health reflects trusted valuations, not any value left in the current-price field.
     $currentPrice = (
-        $skin->current_price !== null
-        && $skin->current_price_currency === 'DKK'
+        $skin->last_trusted_price !== null
+        && $skin->price_status === 'verified'
     );
 
-    $updatedAt = $skin->price_updated_at;
+    $updatedAt = $skin->price_verified_at;
 
     if (!$currentPrice || !$updatedAt) {
         $pricingHealth['missing']++;
