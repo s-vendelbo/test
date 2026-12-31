@@ -18,10 +18,14 @@ const rarityColors = {
     'Consumer Grade': '#5797c9',
     'Industrial Grade': '#5797c9',
     'Mil-Spec Grade': '#1764d5',
+    'High Grade': '#5797c9',
+    'Remarkable': '#6935c7',
     'Restricted': '#6935c7',
+    'Exotic': '#a20db5',
     'Classified': '#a20db5',
     'Covert': '#bd252d',
-    'Extraordinary': '#d4a52d',
+    'Extraordinary': '#bd252d',
+    'Rare special': '#d4a52d',
     'Contraband': '#d4a52d',
 };
 
