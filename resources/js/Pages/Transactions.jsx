@@ -323,7 +323,7 @@ function SaleForm({ skins = [], steamItems = [], defaultCurrency, game }) {
                             <option key={item.id} value={item.id}>
                                 {isSteam
                                     ? (item.market_hash_name || item.name) + ' ? Available: ' + item.quantity
-                                    : (item.game || 'cs2').toUpperCase() + ' ? ' + item.market_hash_name}
+                                    : item.market_hash_name}
                             </option>
                         ))}
                     </select>
