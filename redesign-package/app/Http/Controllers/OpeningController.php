@@ -262,6 +262,8 @@ class OpeningController extends Controller
                     $averagePrice = $pricesUsd->isNotEmpty()
                         ? round($pricesUsd->avg(), 2)
                         : null;
+                    $minimumPrice = $pricesUsd->isNotEmpty() ? round($pricesUsd->min(), 2) : null;
+                    $maximumPrice = $pricesUsd->isNotEmpty() ? round($pricesUsd->max(), 2) : null;
 
                     if ($averagePrice !== null) {
                         $selectedDropPriceCount++;
@@ -270,15 +272,19 @@ class OpeningController extends Controller
                     $latestUpdated = $matches->max('last_updated');
                     $priceFresh = $latestUpdated && $latestUpdated->gte(now()->subDay());
 
-                    $drop['price'] = $averagePrice;
+                    // For case skins, these are observed wear-variant listing bounds,
+                    // not a representative item value or an expected-value input.
+                    $drop['price'] = $exactMatches->isNotEmpty() ? $averagePrice : null;
+                    $drop['price_min'] = $minimumPrice;
+                    $drop['price_max'] = $maximumPrice;
                     $drop['price_variants'] = $pricesUsd->count();
                     $drop['price_is_exact'] = $exactMatches->isNotEmpty();
                     $drop['price_fresh'] = (bool) $priceFresh;
                     $drop['price_label'] = $exactMatches->isNotEmpty()
                         ? 'Exact market listing'
-                        : ($pricesUsd->count() > 1
-                            ? 'Average listed variant price'
-                            : ($pricesUsd->count() === 1 ? 'Current listing' : 'No matching listing'));
+                        : ($pricesUsd->isNotEmpty()
+                            ? 'Observed wear-variant range · not EV'
+                            : 'No matching listing');
 
                     return $drop;
                 })
