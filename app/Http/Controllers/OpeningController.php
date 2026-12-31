@@ -12,7 +12,7 @@ use Throwable;
 
 class OpeningController extends Controller
 {
-    public function index(CurrencyConverter $converter)
+    public function index(CurrencyConverter $converter, ?string $container = null)
     {
         abort_unless(request()->route('game') === 'cs2', 404);
 
@@ -168,9 +168,31 @@ class OpeningController extends Controller
             ];
         });
 
-        $selectedId = (string) request()->query('container', '');
-        $selectedContainer = $data['opportunities']->firstWhere('id', $selectedId)
-            ?? $data['opportunities']->first();
+        // The catalogue is the Opening landing page. Detailed probability and
+        // market-price analysis is loaded only after a container is selected.
+        $routeContainer = $container ?? request()->query('container');
+        if (!$routeContainer) {
+            $catalogue = $data['opportunities']->map(function ($item) {
+                unset($item['drops']);
+                return $item;
+            })->values();
+
+            return Inertia::render('Opening/Hub', [
+                'openingOpportunities' => $catalogue,
+                'openingMeta' => [
+                    'priced_containers' => $data['pricedCount'],
+                    'last_catalogue_sync' => $data['lastSyncedAt'],
+                ],
+                'dataStatus' => [
+                    'container_catalogue' => $data['catalogueReady'] ? 'complete' : 'not_connected',
+                    'market_prices' => $data['pricedCount'] > 0 ? 'partial' : 'not_connected',
+                ],
+            ]);
+        }
+
+        $selectedId = (string) $routeContainer;
+        $selectedContainer = $data['opportunities']->firstWhere('id', $selectedId);
+        abort_unless(is_array($selectedContainer), 404);
 
         // Load the full drop pool only for the selected container to keep the cached
         // catalogue and the initial Inertia payload small.
