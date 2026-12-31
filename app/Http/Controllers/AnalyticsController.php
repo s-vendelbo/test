@@ -42,6 +42,19 @@ class AnalyticsController extends Controller
             ->where('min_price', '>', 0)
             ->count();
 
+        // A price is fresh only when the market source updated it in the last 24 hours.
+        $freshPricedItems = MarketItem::query()->where('game', $game)
+            ->whereNotNull('min_price')
+            ->where('min_price', '>', 0)
+            ->whereNotNull('last_updated')
+            ->where('last_updated', '>=', $now->copy()->subDay())
+            ->count();
+
+        $stalePricedItems = max(0, $pricedItems - $freshPricedItems);
+        $freshPriceCoverage = $pricedItems > 0
+            ? round(($freshPricedItems / $pricedItems) * 100, 1)
+            : 0;
+
         // Calculate a weighted average after converting each
         // currency group's average into DKK.
         $priceGroups = MarketItem::query()->where('game', $game)
@@ -181,6 +194,8 @@ class AnalyticsController extends Controller
             ->whereIn('market_item_id', DB::table('market_items')->select('id')->where('game', $game))
             ->whereNotNull('recorded_at')
             ->where('recorded_at', '<=', $cutoff)
+            // Avoid comparing today's quote with an old or unrelated snapshot.
+            ->where('recorded_at', '>=', $cutoff->copy()->subHours(36))
             ->select('market_item_id', 'currency')
             ->selectRaw('MAX(recorded_at) AS latest_recorded_at')
             ->groupBy('market_item_id', 'currency');
@@ -215,6 +230,8 @@ class AnalyticsController extends Controller
             })
             ->whereNotNull('market_items.min_price')
             ->where('market_items.min_price', '>', 0)
+            ->whereNotNull('market_items.last_updated')
+            ->where('market_items.last_updated', '>=', $now->copy()->subDay())
             ->where('market_items.quantity', '>=', 3)
             ->select([
                 'market_items.id',
@@ -334,6 +351,9 @@ class AnalyticsController extends Controller
             'overview' => [
                 'total_items' => $totalItems,
                 'priced_items' => $pricedItems,
+                'fresh_priced_items' => $freshPricedItems,
+                'stale_priced_items' => $stalePricedItems,
+                'fresh_price_coverage_percent' => $freshPriceCoverage,
                 'converted_priced_items' => $convertedPricedItems,
                 'unconverted_priced_items' => $unconvertedPricedItems,
                 'average_price' => $averagePrice !== null
