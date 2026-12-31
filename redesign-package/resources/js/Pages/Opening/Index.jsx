@@ -396,7 +396,7 @@ export default function Index({
                                             {isSelected && selected?.expected_net_value != null ? (
                                                 <div className="mt-1 flex items-baseline justify-between gap-2">
                                                     <strong className="text-sm sv-text">{money(selected.expected_net_value)}</strong>
-                                                    <span className="text-[10px] font-semibold sv-muted">Net ROI {percent(selected.net_roi_percent)}</span>
+                                                    <span className="text-right text-[10px] font-semibold sv-muted">Net ROI {percent(selected.net_roi_percent)}<br />Chance net beats cost {percent(selected.net_profit_chance)}</span>
                                                 </div>
                                             ) : (
                                                 <p className="mt-1 text-[10px] leading-4 sv-muted">
