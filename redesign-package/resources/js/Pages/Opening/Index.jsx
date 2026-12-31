@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import {
     Boxes, Package, Sticker, Trophy, Search, Sparkles,
-    ChevronRight, ExternalLink, LockKeyhole, ShieldAlert,
+    ChevronRight, ExternalLink, LockKeyhole, ShieldAlert, ChevronDown, Scale,
 } from 'lucide-react';
 
 const categories = [
@@ -63,16 +63,15 @@ export default function Index({
 }) {
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
-    const [selectedId, setSelectedId] = useState(selectedContainer?.id ?? null);
     const [detailMode, setDetailMode] = useState('odds');
     const [visibleCount, setVisibleCount] = useState(36);
     const [sortBy, setSortBy] = useState('name');
+    const [comparisonOpen, setComparisonOpen] = useState(false);
     const [compareIds, setCompareIds] = useState(() => (
         selectedContainer?.id ? [String(selectedContainer.id), '', ''] : ['', '', '']
     ));
 
     useEffect(() => {
-        setSelectedId(selectedContainer?.id ?? null);
         if (selectedContainer?.id) {
             const id = String(selectedContainer.id);
             setCompareIds((current) => [id, ...current.filter((value) => value && value !== id)].slice(0, 3).concat(['', '', '']).slice(0, 3));
@@ -116,7 +115,6 @@ export default function Index({
     }, {});
 
     const chooseContainer = (item) => {
-        setSelectedId(item.id);
         router.get('/cs2/opening', { container: item.id }, {
             preserveScroll: true,
             preserveState: false,
@@ -151,9 +149,9 @@ export default function Index({
 
             <div className="mx-auto max-w-[1750px] space-y-5 pb-10">
                 <div className="flex items-center justify-between gap-3">
-                    <a href="/cs2/opening" className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
+                    <Link href="/cs2/opening" className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
                         <ChevronRight size={14} className="rotate-180" /> All opening opportunities
-                    </a>
+                    </Link>
                     <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] sv-muted sm:block">CS2 · Container analysis</span>
                 </div>
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -178,19 +176,24 @@ export default function Index({
                 </header>
 
                 <section className="rounded-2xl border sv-border sv-surface p-4 sm:p-5">
-                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-                        <div>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
                             <div className="text-[10px] font-bold uppercase tracking-[0.18em] sv-accent">Compare before opening</div>
-                            <h2 className="mt-1 text-lg font-semibold sv-text">Container comparison</h2>
-                            <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">
-                                Shortlist up to three containers. Costs and odds quality are compared across the catalogue;
-                                detailed return estimates are only shown after each container has been analysed.
-                            </p>
+                            <h2 className="mt-1 text-base font-semibold sv-text">Container comparison</h2>
+                            <p className="mt-1 text-xs leading-5 sv-muted">Compare up to three containers side by side before deciding what to open.</p>
                         </div>
-                        <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected · sorted by lowest known opening cost</span>
+                        <button type="button" onClick={() => setComparisonOpen((open) => !open)} aria-expanded={comparisonOpen} aria-controls="opening-container-comparison" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--sv-accent)]" style={comparisonOpen ? { color: 'var(--sv-accent)', background: 'var(--sv-accent-soft)', borderColor: 'var(--sv-accent)' } : { color: 'var(--sv-text)', background: 'var(--sv-surface-secondary)', borderColor: 'var(--sv-border)' }}>
+                            <Scale size={14} /> {comparisonOpen ? 'Hide comparison' : 'Open comparison'}
+                            <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ background: 'var(--sv-surface)' }}>{comparisonRows.length}/3</span>
+                            <ChevronDown size={14} className={comparisonOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                        </button>
                     </div>
-
-                    <div className="mt-4 grid gap-2 md:grid-cols-3">
+                    {comparisonOpen && <div id="opening-container-comparison" className="mt-4 border-t sv-border pt-4">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[11px] sv-muted">Choose up to three containers. Entries are ordered by lowest known opening cost, not predicted profit.</p>
+                        <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected</span>
+                    </div>
+                    <div className="grid gap-2 md:grid-cols-3">
                         {[0, 1, 2].map((slot) => (
                             <label key={slot} className="block min-w-0">
                                 <span className="mb-1.5 block text-[10px] font-semibold sv-muted">Container {slot + 1}</span>
@@ -294,6 +297,7 @@ export default function Index({
                             <p className="mt-1 text-[10px] sv-muted">Choose up to three cases, capsules, Armory offers or souvenir packages above.</p>
                         </div>
                     )}
+                    </div>}
                 </section>
 
                                 {!selected ? (
@@ -307,7 +311,7 @@ export default function Index({
                         <p className="mx-auto mt-2 max-w-xl text-sm leading-6 sv-muted">
                             {openingOpportunities.length === 0
                                 ? 'The catalogue has not been imported. Once it is synced, cases, sticker capsules, Armory offers and souvenir packages will appear here.'
-                                : 'Use the categories and search above to find a case, capsule, Armory offer or souvenir package.'}
+                                : 'Return to the opportunity catalogue to choose a case, capsule, Armory offer or souvenir package.'}
                         </p>
                         {openingOpportunities.length === 0 && (
                             <div className="mx-auto mt-6 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
@@ -450,8 +454,8 @@ export default function Index({
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="flex rounded-xl border sv-border sv-panel-soft p-1">
-                                            <button type="button" onClick={() => setDetailMode('value')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'value' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Value</button>
-                                            <button type="button" onClick={() => setDetailMode('odds')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'odds' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Odds</button>
+                                            <button type="button" aria-pressed={detailMode === 'value'} onClick={() => setDetailMode('value')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold transition ${detailMode === 'value' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted hover:sv-text'}`}>Value</button>
+                                            <button type="button" aria-pressed={detailMode === 'odds'} onClick={() => setDetailMode('odds')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold transition ${detailMode === 'odds' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted hover:sv-text'}`}>Odds</button>
                                         </div>
                                         <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold ${rarities.length ? 'bg-emerald-400/10 text-emerald-400' : 'bg-amber-400/10 text-amber-400'}`}>
                                             {rarities.length ? (selected.probability_status === 'estimated' ? 'Estimated tier odds' : 'Published tier odds') : 'Odds unavailable'}
