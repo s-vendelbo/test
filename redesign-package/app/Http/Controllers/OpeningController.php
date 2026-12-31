@@ -141,7 +141,7 @@ class OpeningController extends Controller
                     'rarity_breakdown' => $probabilityModel['rarity_breakdown'],
                     'expected_value' => null,
                     'roi_percent' => null,
-                    'profit_chance' => null,
+                    'ask_above_cost_chance' => null,
                     'roi_status' => 'incomplete',
                     'price_source' => $marketItem?->source,
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
@@ -422,9 +422,9 @@ class OpeningController extends Controller
                 if ($expectedValue > 0 && $openingCost > 0) {
                     $selectedContainer['expected_value'] = round($expectedValue, 4);
                     $selectedContainer['roi_percent'] = round((($expectedValue / $openingCost) - 1) * 100, 2);
-                    $selectedContainer['profit_chance'] = round($profitChance, 4);
+                    $selectedContainer['ask_above_cost_chance'] = round($profitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
-                    $selectedContainer['roi_basis'] = 'Gross probability-weighted value of exact normal and StatTrak wear listings, before selling fees. Wear probabilities are community estimates.';
+                    $selectedContainer['roi_basis'] = 'Probability-weighted Skinport lowest-listing-price estimate for exact normal and StatTrak wear outcomes. This is not expected sale proceeds and excludes selling fees; wear probabilities are community estimates.';
                     $selectedContainer['expected_loss'] = round($openingCost - $expectedValue, 4);
                 }
             }
@@ -487,11 +487,11 @@ class OpeningController extends Controller
                 if ($expectedValue > 0 && $openingCost > 0) {
                     $selectedContainer['expected_value'] = round($expectedValue, 4);
                     $selectedContainer['roi_percent'] = round((($expectedValue / $openingCost) - 1) * 100, 2);
-                    $selectedContainer['profit_chance'] = round($profitChance, 4);
+                    $selectedContainer['ask_above_cost_chance'] = round($profitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
                     $selectedContainer['roi_basis'] = ($selectedContainer['type'] ?? null) === 'armory'
-                        ? 'Gross exact Armory drop listings versus configured Star cost, before selling fees'
-                        : 'Gross exact sticker listing prices before selling fees';
+                        ? 'Probability-weighted Skinport lowest-listing-price estimate versus configured Star cost. Not expected sale proceeds; excludes selling fees.'
+                        : 'Probability-weighted Skinport lowest-listing-price estimate. Not expected sale proceeds; excludes selling fees.';
 
                     $totalEv = $expectedValue;
                     $selectedContainer['rarity_breakdown'] = array_map(function ($tier) use ($totalEv) {
