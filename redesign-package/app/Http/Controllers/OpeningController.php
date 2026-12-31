@@ -218,6 +218,9 @@ class OpeningController extends Controller
             }
         }
 
+        $selectedContainer['roi_reason'] = $selectedContainer['roi_reason']
+            ?? 'ROI is withheld until the probability model, opening cost and every possible outcome price are verified.';
+
         // Build exact market-name candidates for every case wear and StatTrak outcome.
         // Never borrow a price from another wear, StatTrak state, or an approximate match.
         $selectedDrops = collect($selectedContainer['drops'] ?? []);
@@ -456,14 +459,23 @@ class OpeningController extends Controller
             $caseOutcomes = collect($selectedContainer['drops'])->flatMap(
                 fn ($drop) => $drop['outcomes'] ?? []
             );
+            $caseProbabilityTotal = $caseOutcomes->sum(fn ($outcome) => (float) ($outcome['probability'] ?? 0));
+            $selectedContainer['outcome_probability_coverage'] = [
+                'percent' => round($caseProbabilityTotal, 4),
+                'complete' => $caseOutcomes->isNotEmpty() && abs($caseProbabilityTotal - 100) <= 0.25,
+                'outcomes' => $caseOutcomes->count(),
+            ];
             $allOutcomesPriced = $caseOutcomes->isNotEmpty()
-                && $caseOutcomes->every(fn ($outcome) => $outcome['price'] !== null && $outcome['price_fresh']);
+                && $caseOutcomes->every(fn ($outcome) => is_numeric($outcome['price'] ?? null)
+                    && !empty($outcome['price_fresh'])
+                    && is_numeric($outcome['estimated_net_price'] ?? null));
 
             $allCaseWearModelsAvailable = collect($selectedContainer['drops'])->every(
                 fn ($drop) => in_array(($drop['wear_model_status'] ?? null), ['estimated', 'not_required'], true)
             );
+            $caseProbabilityComplete = $selectedContainer['outcome_probability_coverage']['complete'];
 
-            if ($allOutcomesPriced && $allCaseWearModelsAvailable) {
+            if ($allOutcomesPriced && $allCaseWearModelsAvailable && $caseProbabilityComplete) {
                 $expectedValue = $caseOutcomes->sum(
                     fn ($outcome) => ((float) $outcome['probability'] / 100) * (float) $outcome['price']
                 );
@@ -493,6 +505,13 @@ class OpeningController extends Controller
                         : 'Listing-value ROI uses probability-weighted Skinport lowest asking prices before fees. The separate net estimate applies the public seller fee to each exact normal and StatTrak wear outcome; it is not guaranteed sale proceeds. Wear probabilities are community estimates.';
                     $selectedContainer['expected_loss'] = round($openingCost - $expectedValue, 4);
                 }
+            } elseif (!$caseProbabilityComplete) {
+                $selectedContainer['roi_reason'] = 'The outcome probabilities cover '
+                    . number_format($caseProbabilityTotal, 4) . '% rather than a complete 100% opening.';
+            } elseif (!$allCaseWearModelsAvailable) {
+                $selectedContainer['roi_reason'] = 'One or more possible rewards have no supported wear-probability model.';
+            } else {
+                $selectedContainer['roi_reason'] = 'Every possible wear and StatTrak outcome needs a fresh exact Skinport quote.';
             }
         }
 
@@ -515,10 +534,21 @@ class OpeningController extends Controller
                     fn ($drop) => in_array($drop['rarity'] ?? null, ['High Grade', 'Remarkable', 'Exotic', 'Extraordinary'], true)
                 );
 
+            $exactDrops = collect($selectedContainer['drops']);
+            $dropProbabilityTotal = $exactDrops->sum(fn ($drop) => (float) ($drop['probability'] ?? 0));
+            $selectedContainer['outcome_probability_coverage'] = [
+                'percent' => round($dropProbabilityTotal, 4),
+                'complete' => $exactDrops->isNotEmpty() && abs($dropProbabilityTotal - 100) <= 0.25,
+                'outcomes' => $exactDrops->count(),
+            ];
+            $dropProbabilityComplete = $selectedContainer['outcome_probability_coverage']['complete'];
+
             $allExactDropPricesCovered = $containerCostIsFresh
                 && $armoryPoolHasNoWearVariants
-                && collect($selectedContainer['drops'])->every(
-                    fn ($drop) => ($drop['price'] ?? null) !== null
+                && $dropProbabilityComplete
+                && $exactDrops->every(
+                    fn ($drop) => is_numeric($drop['price'] ?? null)
+                        && is_numeric($drop['estimated_net_price'] ?? null)
                         && !empty($drop['price_is_exact'])
                         && !empty($drop['price_fresh'])
                 );
@@ -578,6 +608,15 @@ class OpeningController extends Controller
                         return $tier;
                     }, $selectedContainer['rarity_breakdown']);
                 }
+            } elseif (!$dropProbabilityComplete) {
+                $selectedContainer['roi_reason'] = 'The outcome probabilities cover '
+                    . number_format($dropProbabilityTotal, 4) . '% rather than a complete 100% opening.';
+            } elseif (!$containerCostIsFresh) {
+                $selectedContainer['roi_reason'] = 'The container quote is missing or older than 24 hours.';
+            } elseif (!$armoryPoolHasNoWearVariants) {
+                $selectedContainer['roi_reason'] = 'Armory weapon outcomes need wear-specific pricing and probabilities.';
+            } else {
+                $selectedContainer['roi_reason'] = 'Every possible reward needs a fresh exact Skinport quote.';
             }
         }
 
