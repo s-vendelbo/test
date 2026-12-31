@@ -1639,12 +1639,12 @@ const safeCollectionPage = Math.min(
                                                     className="h-16 w-16 shrink-0 rounded-xl border sv-border bg-[var(--sv-surface)] object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03]"
                                                 />
                                             ) : (
-                                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/5">
+                                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-surface)]">
                                                     <Package size={18} className="text-zinc-500" />
                                                 </div>
                                             )}
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-medium text-white">
+                                                <p className="line-clamp-2 text-xs font-semibold leading-5 sv-text">
                                                     {item.market_hash_name}
                                                 </p>
                                                 <p className="mt-1 text-[11px] sv-muted">
