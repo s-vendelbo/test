@@ -75,7 +75,14 @@ function OpportunityCard({ item, index, featured = false }) {
                     <div className="mt-1">
                         {item.net_roi_percent != null
                             ? <span title={`Expected net value: ${money(item.expected_net_value)} per opening · Skinport public seller fee applied`} className={`text-[10px] font-bold tabular-nums ${Number(item.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>Net ROI {Number(item.net_roi_percent) > 0 ? '+' : ''}{Number(item.net_roi_percent).toFixed(2)}% · EV {money(item.expected_net_value)}</span>
-                            : <span title={item.roi_reason || 'Complete fresh market prices and supported odds are required.'} className="text-[10px] sv-muted">ROI not verified · hover for reason</span>}
+                            : (
+                                <div className="min-w-0">
+                                    <span className="text-[10px] font-semibold sv-muted">ROI not verified</span>
+                                    <p className="mt-1 line-clamp-2 text-[10px] leading-4 sv-muted">
+                                        {item.roi_reason || 'Complete fresh market prices and supported odds are required.'}
+                                    </p>
+                                </div>
+                            )}
                     </div>
                 </div>
             </div>
