@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminMaintenanceController;
 use App\Http\Controllers\MarketItemController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\GlobalMarketController;
