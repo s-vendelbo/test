@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import {
     Boxes, Package, Sticker, Trophy, Search, Sparkles,
@@ -63,7 +63,6 @@ export default function Index({
 }) {
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
-    const [selectedId, setSelectedId] = useState(selectedContainer?.id ?? null);
     const [detailMode, setDetailMode] = useState('odds');
     const [visibleCount, setVisibleCount] = useState(36);
     const [sortBy, setSortBy] = useState('name');
@@ -73,7 +72,6 @@ export default function Index({
     ));
 
     useEffect(() => {
-        setSelectedId(selectedContainer?.id ?? null);
         if (selectedContainer?.id) {
             const id = String(selectedContainer.id);
             setCompareIds((current) => [id, ...current.filter((value) => value && value !== id)].slice(0, 3).concat(['', '', '']).slice(0, 3));
@@ -117,7 +115,6 @@ export default function Index({
     }, {});
 
     const chooseContainer = (item) => {
-        setSelectedId(item.id);
         router.get('/cs2/opening', { container: item.id }, {
             preserveScroll: true,
             preserveState: false,
@@ -152,9 +149,9 @@ export default function Index({
 
             <div className="mx-auto max-w-[1750px] space-y-5 pb-10">
                 <div className="flex items-center justify-between gap-3">
-                    <a href="/cs2/opening" className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
+                    <Link href="/cs2/opening" className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
                         <ChevronRight size={14} className="rotate-180" /> All opening opportunities
-                    </a>
+                    </Link>
                     <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] sv-muted sm:block">CS2 · Container analysis</span>
                 </div>
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -314,7 +311,7 @@ export default function Index({
                         <p className="mx-auto mt-2 max-w-xl text-sm leading-6 sv-muted">
                             {openingOpportunities.length === 0
                                 ? 'The catalogue has not been imported. Once it is synced, cases, sticker capsules, Armory offers and souvenir packages will appear here.'
-                                : 'Use the categories and search above to find a case, capsule, Armory offer or souvenir package.'}
+                                : 'Return to the opportunity catalogue to choose a case, capsule, Armory offer or souvenir package.'}
                         </p>
                         {openingOpportunities.length === 0 && (
                             <div className="mx-auto mt-6 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
@@ -457,8 +454,8 @@ export default function Index({
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="flex rounded-xl border sv-border sv-panel-soft p-1">
-                                            <button type="button" onClick={() => setDetailMode('value')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'value' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Value</button>
-                                            <button type="button" onClick={() => setDetailMode('odds')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'odds' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Odds</button>
+                                            <button type="button" aria-pressed={detailMode === 'value'} onClick={() => setDetailMode('value')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold transition ${detailMode === 'value' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted hover:sv-text'}`}>Value</button>
+                                            <button type="button" aria-pressed={detailMode === 'odds'} onClick={() => setDetailMode('odds')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold transition ${detailMode === 'odds' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted hover:sv-text'}`}>Odds</button>
                                         </div>
                                         <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold ${rarities.length ? 'bg-emerald-400/10 text-emerald-400' : 'bg-amber-400/10 text-amber-400'}`}>
                                             {rarities.length ? (selected.probability_status === 'estimated' ? 'Estimated tier odds' : 'Published tier odds') : 'Odds unavailable'}
