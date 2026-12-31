@@ -230,3 +230,12 @@ Souvenir valuation:
 - Hardened Market Explorer filter initialization so malformed or non-string sort values cannot be passed to React as lazy state initializer functions.
 - Aligned legacy Market Explorer cards, filters, comparison panels, forecast panels and Analytics surfaces with the global light/dark palette tokens. Semantic gain/loss colours remain separate.
 - Made Market Insights headings and descriptions follow the active game rather than referring to CS2 on every route.
+
+
+## Latest portfolio and inventory update
+
+- Added holdings filters for fully fresh prices, aging prices, stale prices and holdings containing unpriced units. These filters use the existing per-item price-freshness metadata and do not infer freshness from the displayed price alone.
+- Added a price-freshness sort option, ranking holdings by their share of units with fresh pricing.
+- The holdings toolbar now reports fresh and unpriced unit counts alongside the current filtered result count and page.
+- Unified legacy portfolio panels, cards, text, borders, inputs and selects with the active global light/dark theme tokens. Positive and negative performance colours retain their semantic meaning.
+- Existing portfolio accounting, FIFO transaction logic, holdings grouping, pagination and market-value calculations are unchanged.
