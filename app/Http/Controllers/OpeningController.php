@@ -444,7 +444,7 @@ class OpeningController extends Controller
                     $selectedContainer['net_roi_percent'] = round((($expectedNetValue / $openingCost) - 1) * 100, 2);
                     $selectedContainer['net_profit_chance'] = round($netProfitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
-                    $selectedContainer['roi_basis'] = 'Probability-weighted Skinport lowest-listing-price estimate for exact normal and StatTrak wear outcomes. This is not expected sale proceeds and excludes selling fees; wear probabilities are community estimates.';
+                    $selectedContainer['roi_basis'] = 'Listing-value ROI uses probability-weighted Skinport lowest asking prices before fees. The separate net estimate applies the public seller fee to each exact normal and StatTrak wear outcome; it is not guaranteed sale proceeds. Wear probabilities are community estimates.';
                     $selectedContainer['expected_loss'] = round($openingCost - $expectedValue, 4);
                 }
             }
@@ -521,8 +521,8 @@ class OpeningController extends Controller
                     $selectedContainer['net_profit_chance'] = round($netProfitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
                     $selectedContainer['roi_basis'] = ($selectedContainer['type'] ?? null) === 'armory'
-                        ? 'Probability-weighted Skinport lowest-listing-price estimate versus configured Star cost. Not expected sale proceeds; excludes selling fees.'
-                        : 'Probability-weighted Skinport lowest-listing-price estimate. Not expected sale proceeds; excludes selling fees.';
+                        ? 'Listing-value ROI uses probability-weighted Skinport lowest asking prices before fees. The separate net estimate applies the public seller fee to each outcome; it is not guaranteed sale proceeds.'
+                        : 'Listing-value ROI uses probability-weighted Skinport lowest asking prices before fees. The separate net estimate applies the public seller fee to each outcome; it is not guaranteed sale proceeds.';
 
                     $totalEv = $expectedValue;
                     $selectedContainer['rarity_breakdown'] = array_map(function ($tier) use ($totalEv) {
