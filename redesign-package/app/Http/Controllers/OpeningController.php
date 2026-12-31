@@ -583,8 +583,6 @@ class OpeningController extends Controller
             ],
             'feeAssumptions' => [
                 'standard_fee_percent' => (float) config('opening.skinport_standard_fee', 0.08) * 100,
-                'high_value_fee_percent' => (float) config('opening.skinport_high_value_fee', 0.06) * 100,
-                'high_value_threshold_usd' => (float) config('opening.skinport_high_value_threshold_usd', 1000.00),
             ],
             'dataStatus' => [
                 'container_catalogue' => $data['catalogueReady'] ? 'complete' : 'not_connected',
@@ -938,15 +936,12 @@ class OpeningController extends Controller
 
     /**
      * Estimate proceeds after Skinport's public seller fee.
-     * The $1,000 USD high-value threshold and rates follow Skinport's published
-     * fee schedule. This remains a model based on the lowest listing, not a sale.
+     * Use the standard public seller fee. The reduced high-value tier is not
+     * applied because its eligibility threshold depends on seller currency.
      */
     private function skinportNetProceeds(float $listingPrice): array
     {
-        $threshold = (float) config('opening.skinport_high_value_threshold_usd', 1000.00);
-        $standardRate = (float) config('opening.skinport_standard_fee', 0.08);
-        $highValueRate = (float) config('opening.skinport_high_value_fee', 0.06);
-        $rate = $listingPrice >= $threshold ? $highValueRate : $standardRate;
+        $rate = (float) config('opening.skinport_standard_fee', 0.08);
 
         // Skinport rounds the seller fee up to the smallest currency unit.
         // Prices in this calculator are normalized to USD, so use one cent.
