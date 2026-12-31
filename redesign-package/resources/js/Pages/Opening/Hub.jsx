@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import {
     Search, Sparkles, Boxes, Package, Sticker, Trophy, ArrowUpRight,
-    SlidersHorizontal, ShieldCheck, Clock3, Layers3,
+    SlidersHorizontal, ShieldCheck, Clock3, Layers3, RotateCcw, BadgeCheck,
 } from 'lucide-react';
 
 const filters = [
@@ -106,8 +106,21 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState('roi_high');
+    const [roiFilter, setRoiFilter] = useState('all');
 
-    const verifiedRoiCount = useMemo(() => openingOpportunities.filter((item) => item.roi_status === 'complete' && item.net_roi_percent != null).length, [openingOpportunities]);
+    const isVerified = (item) => item.roi_status === 'complete'
+        && item.net_roi_percent != null
+        && Number.isFinite(Number(item.net_roi_percent));
+
+    const verifiedItems = useMemo(
+        () => openingOpportunities.filter(isVerified),
+        [openingOpportunities]
+    );
+    const verifiedRoiCount = verifiedItems.length;
+    const bestOpportunity = useMemo(
+        () => [...verifiedItems].sort((a, b) => Number(b.net_roi_percent) - Number(a.net_roi_percent))[0] || null,
+        [verifiedItems]
+    );
 
     const counts = useMemo(() => openingOpportunities.reduce((result, item) => {
         result[item.type] = (result[item.type] || 0) + 1;
@@ -119,6 +132,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
         const list = openingOpportunities.filter((item) =>
             (category === 'all' || item.type === category)
             && (!query || String(item.name || '').toLowerCase().includes(query))
+            && (roiFilter === 'all' || (roiFilter === 'verified' ? isVerified(item) : !isVerified(item)))
         );
         return list.sort((a, b) => {
             if (sort === 'name') return String(a.name).localeCompare(String(b.name));
@@ -139,7 +153,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
             if (bc == null && ac != null) return -1;
             return sort === 'cost_high' ? (bc || 0) - (ac || 0) : (ac || 0) - (bc || 0);
         });
-    }, [openingOpportunities, category, search, sort]);
+    }, [openingOpportunities, category, search, sort, roiFilter]);
 
     const featured = category === 'all' && !search.trim() && sort === 'cost_low'
         ? visible.filter((item) => item.opening_cost != null).slice(0, 3)
@@ -161,7 +175,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                             <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sv-text sm:text-4xl lg:text-5xl">Find your next opening.</h1>
                             <p className="mt-3 max-w-2xl text-sm leading-6 sv-muted">Explore cases, Armory collections, sticker capsules and souvenir packages. Compare known opening costs and probability data, then open a container to inspect its full economics.</p>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 sm:min-w-[320px]">
+                        <div className="grid grid-cols-2 gap-2 sm:min-w-[420px]">
                             <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--sv-border)', background: 'var(--sv-surface)' }}>
                                 <div className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Catalogue</div>
                                 <div className="mt-1 text-3xl font-bold tabular-nums sv-text">{openingOpportunities.length.toLocaleString()}</div>
@@ -171,6 +185,15 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                                 <div className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Verified net ROI</div>
                                 <div className="mt-1 text-3xl font-bold tabular-nums sv-text">{verifiedRoiCount.toLocaleString()}</div>
                                 <div className="text-[10px] sv-muted">of {openingOpportunities.length.toLocaleString()} containers</div>
+                            </div>
+                            <div className="col-span-2 rounded-2xl border p-4" style={{ borderColor: 'var(--sv-border)', background: 'var(--sv-surface)' }}>
+                                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider sv-muted"><BadgeCheck size={12} /> Highest verified net ROI</div>
+                                {bestOpportunity ? (
+                                    <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                                        <span className="min-w-0 truncate text-sm font-semibold sv-text">{bestOpportunity.name}</span>
+                                        <span className={`text-xl font-bold tabular-nums ${Number(bestOpportunity.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>{Number(bestOpportunity.net_roi_percent) > 0 ? '+' : ''}{Number(bestOpportunity.net_roi_percent).toFixed(2)}%</span>
+                                    </div>
+                                ) : <p className="mt-2 text-xs sv-muted">No containers currently meet the full verification requirements.</p>}
                             </div>
                         </div>
                     </div>
@@ -191,11 +214,19 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                                 );
                             })}
                         </div>
-                        <div className="flex flex-col gap-2 sm:flex-row xl:w-[430px]">
+                        <div className="flex flex-col gap-2 sm:flex-row xl:w-[600px]">
                             <div className="relative min-w-0 flex-1">
                                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 sv-muted" />
                                 <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search the opening catalogue..." aria-label="Search containers" className="w-full rounded-xl border py-3 pl-9 pr-3 text-xs sv-text outline-none" style={{ background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }} />
                             </div>
+                            <label className="flex items-center gap-2 rounded-xl border px-3 text-xs sv-muted" style={{ background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }}>
+                                <BadgeCheck size={14} />
+                                <select value={roiFilter} onChange={(event) => setRoiFilter(event.target.value)} aria-label="Filter by ROI verification" className="min-w-0 bg-transparent py-3 text-xs sv-text outline-none">
+                                    <option value="all">All ROI statuses</option>
+                                    <option value="verified">Verified ROI only</option>
+                                    <option value="unverified">Unverified only</option>
+                                </select>
+                            </label>
                             <label className="flex items-center gap-2 rounded-xl border px-3 text-xs sv-muted" style={{ background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }}>
                                 <SlidersHorizontal size={14} />
                                 <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort opportunities" className="min-w-0 bg-transparent py-3 text-xs sv-text outline-none">
@@ -209,13 +240,20 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 className="text-lg font-semibold sv-text">{category === 'all' ? 'Opening catalogue' : filters.find((item) => item.id === category)?.label}</h2>
                             <p className="mt-1 text-xs sv-muted">{visible.length.toLocaleString()} results · opening costs include known keys and Armory Stars where applicable</p>
-                            {sort === 'roi_high' && <p className="mt-1 text-[10px] sv-muted">{visible.filter((item) => item.roi_status === 'complete' && item.net_roi_percent != null).length} of {visible.length} shown have complete fresh-price coverage; all others remain unranked.</p>}
+                            {sort === 'roi_high' && <p className="mt-1 text-[10px] sv-muted">{visible.filter(isVerified).length} verified · {visible.length - visible.filter(isVerified).length} unranked in this view.</p>}
                         </div>
-                        <span className="hidden rounded-full border px-3 py-1.5 text-[10px] sv-muted sm:inline-flex" style={{ borderColor: 'var(--sv-border)' }}>Skinport container quotes · 24h freshness check</span>
+                        <div className="flex items-center gap-2">
+                            {(search || category !== 'all' || roiFilter !== 'all' || sort !== 'roi_high') && (
+                                <button type="button" onClick={() => { setSearch(''); setCategory('all'); setRoiFilter('all'); setSort('roi_high'); }} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-semibold sv-muted transition hover:sv-text" style={{ borderColor: 'var(--sv-border)', background: 'var(--sv-surface)' }}>
+                                    <RotateCcw size={12} /> Reset filters
+                                </button>
+                            )}
+                            <span className="hidden rounded-full border px-3 py-1.5 text-[10px] sv-muted sm:inline-flex" style={{ borderColor: 'var(--sv-border)' }}>Skinport quotes · 24h freshness</span>
+                        </div>
                     </div>
 
                     {featured.length > 0 && (
