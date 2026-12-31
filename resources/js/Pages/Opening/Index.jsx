@@ -380,6 +380,17 @@ export default function Index({
                                         </div>
                                         <p className="mt-2 text-[9px] leading-4 sv-muted">Assumes each reward sells at its current lowest Skinport ask, less the estimated public seller fee. It does not account for time to sell, price movement, undercutting or liquidity, and is not guaranteed cash-out value. <a href="https://skinport.com/faq" target="_blank" rel="noreferrer" className="font-semibold sv-accent hover:underline">Fee details</a>.</p>
                                     </div>
+                                    {selected.roi_status !== 'complete' && selected.roi_reason && (
+                                        <div className="mt-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[10px] leading-4 text-amber-700 dark:text-amber-300">
+                                            <strong className="font-semibold">ROI not verified:</strong> {selected.roi_reason}
+                                        </div>
+                                    )}
+                                    {selected.outcome_probability_coverage && (
+                                        <p className="mt-2 text-[9px] sv-muted">
+                                            Probability coverage: {percent(selected.outcome_probability_coverage.percent)}
+                                            {selected.outcome_probability_coverage.complete ? ' · complete outcome set' : ' · incomplete, ROI withheld'}.
+                                        </p>
+                                    )}
                                     {selected.roi_basis && (
                                         <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
                                     )}
