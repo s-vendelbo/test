@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('market_hash_name', 191)->nullable()->index();
             $table->string('type', 30)->index();
+            $table->unsignedTinyInteger('stars_required')->nullable();
             $table->text('image_url')->nullable();
             $table->text('description')->nullable();
             $table->json('contains')->nullable();
