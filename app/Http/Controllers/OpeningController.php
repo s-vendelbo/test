@@ -180,12 +180,14 @@ class OpeningController extends Controller
                 ->where('game', 'cs2')
                 ->whereNotNull('min_price')
                 ->where('min_price', '>', 0)
-                ->where(function ($query) use ($selectedDropNames) {
+                ->where(function ($query) use ($selectedDropNames, $selectedContainer) {
                     $query->whereIn('market_hash_name', $selectedDropNames);
 
-                    foreach ($selectedDropNames as $dropName) {
-                        $prefix = $dropName . ' (';
-                        $query->orWhere('market_hash_name', 'like', $prefix . '%');
+                    if (($selectedContainer['type'] ?? null) !== 'capsules') {
+                        foreach ($selectedDropNames as $dropName) {
+                            $prefix = $dropName . ' (';
+                            $query->orWhere('market_hash_name', 'like', $prefix . '%');
+                        }
                     }
                 })
                 ->get([
@@ -308,6 +310,11 @@ class OpeningController extends Controller
                     }, $selectedContainer['rarity_breakdown']);
                 }
             }
+        }
+
+        if (is_array($selectedContainer) && isset($selectedContainer['drops'])) {
+            $selectedContainer['drops_total'] = count($selectedContainer['drops']);
+            $selectedContainer['drops'] = array_slice($selectedContainer['drops'], 0, 100);
         }
 
         // Keep the catalogue payload light; only the selected container sends its drop pool.
