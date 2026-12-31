@@ -258,3 +258,11 @@ Souvenir valuation:
 - The comparison panel now uses catalogue-wide verified net ROI and expected net value for every selected container that has a complete model, instead of only displaying return data for the currently analysed container.
 - Comparison cards show the exact-outcome quote coverage and probability coverage where available, and explain why an opportunity remains unverified.
 - These changes preserve the existing opening-cost ranking; they do not imply that containers without a verified ROI are profitable or comparable by expected return.
+
+
+## Latest opening comparison controls
+
+- Added comparison ranking modes for lowest opening cost, highest verified net ROI and highest verified chance of beating opening cost after estimated seller fees.
+- ROI-based rankings place opportunities without a complete verified net ROI after verified opportunities; missing break-even probabilities are not treated as zero.
+- Each comparison card labels the ranking basis so the displayed position is not mistaken for a universal investment recommendation.
+- The default remains lowest opening cost. Existing comparison selections and the underlying ROI calculations are unchanged.
