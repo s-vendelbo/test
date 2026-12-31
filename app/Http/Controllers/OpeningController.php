@@ -146,7 +146,9 @@ class OpeningController extends Controller
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
                     'container_price_fresh' => (bool) ($marketItem?->last_updated?->gte(now()->subDay()) ?? false),
                     'drop_table_source' => 'ByMykel CS2 API · listed contents',
-                    'probability_source' => config('opening.probability_source.name', 'Published rarity-tier rules'),
+                    'probability_source' => $probabilityModel['probability_source'],
+                    'probability_label' => $probabilityModel['probability_label'],
+                    'probability_status' => $probabilityModel['probability_status'],
                     'price_history_available' => false,
                     'steam_url' => $container->market_hash_name
                         ? 'https://steamcommunity.com/market/listings/730/' . rawurlencode($container->market_hash_name)
@@ -408,6 +410,36 @@ class OpeningController extends Controller
      */
     private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = []): array
     {
+        // Keep published disclosures distinct from estimates. Valve has not published
+        // an Armory-specific probability table, so those tier weights are explicitly estimates.
+        $probabilityMeta = match ($type) {
+            'cases' => [
+                'probability_label' => 'Published case odds',
+                'probability_source' => 'Perfect World probability disclosure · weapon cases',
+                'probability_status' => 'published',
+            ],
+            'capsules' => [
+                'probability_label' => 'Published capsule odds',
+                'probability_source' => 'Perfect World probability disclosure · normalized to this capsule rarity pool',
+                'probability_status' => 'published',
+            ],
+            'souvenir' => [
+                'probability_label' => 'Published souvenir odds',
+                'probability_source' => 'Perfect World probability disclosure · normalized to this package rarity pool',
+                'probability_status' => 'published',
+            ],
+            'armory' => [
+                'probability_label' => 'Estimated Armory odds',
+                'probability_source' => 'Estimated 5× rarity progression · Valve has not published Armory odds',
+                'probability_status' => 'estimated',
+            ],
+            default => [
+                'probability_label' => 'Odds unavailable',
+                'probability_source' => 'No probability model configured',
+                'probability_status' => 'unavailable',
+            ],
+        };
+
         $normal = collect($normalDrops)->map(function ($drop) {
             return [
                 'id' => $drop['id'] ?? null,
@@ -450,6 +482,7 @@ class OpeningController extends Controller
                     return [
                         'drops' => $normal->concat($rare)->values()->all(),
                         'rarity_breakdown' => [],
+                    ...$probabilityMeta,
                     ];
                 }
 
@@ -460,6 +493,7 @@ class OpeningController extends Controller
                 return [
                     'drops' => $normal->concat($rare)->values()->all(),
                     'rarity_breakdown' => [],
+                    ...$probabilityMeta,
                 ];
             }
 
@@ -485,6 +519,7 @@ class OpeningController extends Controller
                 return [
                     'drops' => $normal->concat($rare)->values()->all(),
                     'rarity_breakdown' => [],
+                    ...$probabilityMeta,
                 ];
             }
 
@@ -508,6 +543,7 @@ class OpeningController extends Controller
                 return [
                     'drops' => $normal->concat($rare)->values()->all(),
                     'rarity_breakdown' => [],
+                    ...$probabilityMeta,
                 ];
             }
 
@@ -534,6 +570,7 @@ class OpeningController extends Controller
                 return [
                     'drops' => $normal->concat($rare)->values()->all(),
                     'rarity_breakdown' => [],
+                    ...$probabilityMeta,
                 ];
             }
 
@@ -546,6 +583,7 @@ class OpeningController extends Controller
             return [
                 'drops' => $normal->concat($rare)->values()->all(),
                 'rarity_breakdown' => [],
+                    ...$probabilityMeta,
             ];
         }
 
@@ -597,6 +635,7 @@ class OpeningController extends Controller
         return [
             'drops' => $allDrops->all(),
             'rarity_breakdown' => $breakdown,
+            ...$probabilityMeta,
         ];
     }
 }
