@@ -204,21 +204,21 @@ export default function Index({
                             {filtered.length > 0
                                 ? 'Select a container above'
                                 : category === 'armory'
-                                    ? 'Armory data needs a separate source'
+                                    ? 'Armory offers are not synced yet'
                                     : search
                                         ? 'No matching containers'
                                         : 'No containers connected yet'}
                         </h2>
                         <p className="mx-auto mt-2 max-w-xl text-sm leading-6 sv-muted">
                             {category === 'armory'
-                                ? 'Armory Star offers and collections are not included in the public crate catalogue. We will connect those separately rather than mislabel ordinary collections.'
+                                ? 'Configured Armory collections are imported from the separate CS2 collection catalogue. Run the Opening sync to load their Star costs and drop pools.'
                                 : filtered.length > 0
                                     ? 'Choose one of the matching containers in the selector to inspect its opening cost and drop pool.'
                                     : search
                                         ? 'Try another search or category.'
                                         : 'Run the Opening catalogue sync to import cases, sticker capsules and souvenir packages.'}
                         </p>
-                        {filtered.length === 0 && category !== 'armory' && (
+                        {filtered.length === 0 && (
                             <div className="mx-auto mt-6 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
                                 <DataStatus label="Container catalogue" value={dataStatus.container_catalogue} />
                                 <DataStatus label="Drop pools" value={dataStatus.drop_tables} />
@@ -288,14 +288,16 @@ export default function Index({
                                         </a>
                                     ) : (
                                         <div className="flex items-center justify-center gap-2 rounded-xl border sv-border sv-panel-soft px-4 py-3 text-xs font-semibold sv-muted">
-                                            <LockKeyhole size={13} /> Steam market name unavailable
+                                            <LockKeyhole size={13} /> {selected.type === 'armory' ? 'Armory Star redemption' : 'Steam market name unavailable'}
                                         </div>
                                     )}
 
                                     <div>
                                         <h3 className="text-xs font-bold uppercase tracking-wider sv-muted">Data coverage</h3>
                                         <div className="mt-3 space-y-2.5">
-                                            <InfoLine label="Container price" value={selected.container_price !== null ? money(selected.container_price) : 'Unavailable'} />
+                                            {selected.type === 'armory'
+                                                ? <InfoLine label="Stars required" value={`${selected.stars_required} Stars`} />
+                                                : <InfoLine label="Container price" value={selected.container_price !== null ? money(selected.container_price) : 'Unavailable'} />}
                                             <InfoLine label="Price source" value={selected.price_source || 'Not matched'} />
                                             <InfoLine label="Price updated" value={selected.price_updated_at || 'Unknown'} />
                                             <InfoLine label="Drop contents" value={selected.drop_table_source || 'Not connected'} />
