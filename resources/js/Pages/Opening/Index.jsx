@@ -668,7 +668,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
     return (
         <div className="space-y-4 sv-panel-soft p-4 sm:p-5">
             <div
-                className="flex h-14 w-full overflow-hidden rounded-xl border sv-border"
+                className="flex h-[76px] w-full overflow-hidden rounded-xl border sv-border"
                 role="img"
                 aria-label={rarities.map((rarity) => `${rarity.name}: ${percent(mode === 'value' ? rarity.value_share : rarity.probability)}`).join(', ')}
             >
