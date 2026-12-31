@@ -96,7 +96,9 @@ class OpeningController extends Controller
 
                     if ($starsRequired > 0) {
                         $openingCost = $starsRequired * $starValue;
-                        $openingCostLabel = $starsRequired . ' Stars × ' . '
+                        $openingCostLabel = $starsRequired . ' Stars x $' . number_format($starValue, 2) . ' per Star';
+                    }
+                } elseif ($container->type === 'cases' && $containerPriceUsd !== null) {
                     $openingCost = $containerPriceUsd + $caseKeyUsd;
                     $openingCostLabel = 'Market case price + $2.49 key';
                 } elseif ($container->type === 'souvenir' && $containerPriceUsd !== null) {
@@ -109,13 +111,12 @@ class OpeningController extends Controller
                     if ($containerPriceUsd !== null) {
                         $openingCost = $containerPriceUsd + ($keyRequired ? $caseKeyUsd : 0);
                         $openingCostLabel = $keyRequired
-                            ? 'Capsule market price + configured key'
+                            ? 'Capsule market price + $2.49 key'
                             : 'Capsule market price · no key';
                     } else {
                         $openingCostLabel = 'Capsule market price unavailable';
                     }
                 }
-
                 $probabilityModel = $this->buildProbabilityModel(
                     $container->type,
                     $container->contains ?? [],
