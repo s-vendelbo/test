@@ -110,29 +110,13 @@ class OpeningController extends Controller
                     }
                 }
 
-                $normalDrops = collect($container->contains ?? [])->map(function ($drop) {
-                    return [
-                        'id' => $drop['id'] ?? null,
-                        'name' => $drop['name'] ?? 'Unknown item',
-                        'rarity' => $drop['rarity'] ?? null,
-                        'image_url' => $drop['image_url'] ?? null,
-                        'is_rare' => false,
-                        'price' => null,
-                    ];
-                });
+                $probabilityModel = $this->buildProbabilityModel(
+                    $container->type,
+                    $container->contains ?? [],
+                    $container->contains_rare ?? []
+                );
 
-                $rareDrops = collect($container->contains_rare ?? [])->map(function ($drop) {
-                    return [
-                        'id' => $drop['id'] ?? null,
-                        'name' => $drop['name'] ?? 'Unknown item',
-                        'rarity' => $drop['rarity'] ?? null,
-                        'image_url' => $drop['image_url'] ?? null,
-                        'is_rare' => true,
-                        'price' => null,
-                    ];
-                });
-
-                $drops = $normalDrops->concat($rareDrops)->values();
+                $drops = collect($probabilityModel['drops']);
 
                 return [
                     'id' => $container->source_id,
@@ -145,14 +129,15 @@ class OpeningController extends Controller
                     'opening_cost_label' => $openingCostLabel,
                     'drop_count' => $drops->count(),
                     'drops' => $drops->take(80)->all(),
-                    'rarity_breakdown' => [],
+                    'rarity_breakdown' => $probabilityModel['rarity_breakdown'],
                     'expected_value' => null,
                     'roi_percent' => null,
                     'profit_chance' => null,
                     'roi_status' => 'incomplete',
                     'price_source' => $marketItem?->source,
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
-                    'drop_table_source' => 'ByMykel CS2 API · contents only',
+                    'drop_table_source' => 'ByMykel CS2 API · listed contents',
+                    'probability_source' => config('opening.probability_source.name', 'Published rarity-tier rules'),
                     'price_history_available' => false,
                     'steam_url' => $container->market_hash_name
                         ? 'https://steamcommunity.com/market/listings/730/' . rawurlencode($container->market_hash_name)
@@ -271,7 +256,7 @@ class OpeningController extends Controller
             ],
             'dataStatus' => [
                 'container_catalogue' => $data['catalogueReady'] ? 'complete' : 'not_connected',
-                'drop_tables' => $data['catalogueReady'] ? 'contents_only' : 'not_connected',
+                'drop_tables' => $data['catalogueReady'] ? 'tier_odds' : 'not_connected',
                 'market_prices' => ($data['pricedCount'] > 0 || $selectedDropPriceCount > 0) ? 'partial' : 'not_connected',
                 'price_history' => 'not_connected',
             ],
@@ -279,8 +264,178 @@ class OpeningController extends Controller
                 'priced_containers' => $data['pricedCount'],
                 'last_catalogue_sync' => $data['lastSyncedAt'],
                 'roi_enabled' => false,
+                'selected_odds_available' => !empty($selectedContainer['rarity_breakdown']),
                 'selected_drop_prices' => $selectedDropPriceCount,
             ],
         ]);
     }
+    /**
+     * Build item and rarity probabilities from the official Perfect World tier rules.
+     * Each item within the same rarity tier has an equal share of that tier's odds.
+     */
+    private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = []): array
+    {
+        $normal = collect($normalDrops)->map(function ($drop) {
+            return [
+                'id' => $drop['id'] ?? null,
+                'name' => $drop['name'] ?? 'Unknown item',
+                'rarity' => $drop['rarity'] ?? null,
+                'image_url' => $drop['image_url'] ?? null,
+                'is_rare' => false,
+                'probability' => null,
+                'price' => null,
+            ];
+        });
+
+        $rare = collect($rareDrops)->map(function ($drop) {
+            return [
+                'id' => $drop['id'] ?? null,
+                'name' => $drop['name'] ?? 'Unknown item',
+                'rarity' => 'Rare special',
+                'image_url' => $drop['image_url'] ?? null,
+                'is_rare' => true,
+                'probability' => null,
+                'price' => null,
+            ];
+        });
+
+        $groups = $normal->groupBy(fn ($drop) => (string) ($drop['rarity'] ?? ''));
+        $tierProbabilities = [];
+
+        if ($type === 'cases') {
+            $caseOdds = [
+                'Mil-Spec Grade' => 79.923,
+                'Restricted' => 15.985,
+                'Classified' => 3.197,
+                'Covert' => 0.639,
+            ];
+
+            foreach ($caseOdds as $tier => $probability) {
+                if (!$groups->has($tier) || $groups->get($tier)->isEmpty()) {
+                    return [
+                        'drops' => $normal->concat($rare)->values()->all(),
+                        'rarity_breakdown' => [],
+                    ];
+                }
+
+                $tierProbabilities[$tier] = $probability;
+            }
+
+            if ($rare->isEmpty()) {
+                return [
+                    'drops' => $normal->concat($rare)->values()->all(),
+                    'rarity_breakdown' => [],
+                ];
+            }
+
+            $tierProbabilities['Rare special'] = 0.256;
+            $groups->put('Rare special', $rare);
+        } elseif ($type === 'capsules') {
+            // Official capsule odds use one-fifth the weight for each successive rarity.
+            $weights = [
+                'High Grade' => 125,
+                'Remarkable' => 25,
+                'Exotic' => 5,
+                'Extraordinary' => 1,
+            ];
+
+            $present = $groups->keys()->filter(fn ($name) => isset($weights[$name]));
+
+            if ($present->count() !== $groups->count() || $present->isEmpty()) {
+                return [
+                    'drops' => $normal->concat($rare)->values()->all(),
+                    'rarity_breakdown' => [],
+                ];
+            }
+
+            $totalWeight = $present->sum(fn ($name) => $weights[$name]);
+
+            foreach ($present as $tier) {
+                $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
+            }
+        } elseif ($type === 'souvenir') {
+            // Perfect World's published 5:24 Industrial/Mil-Spec ratio and 5x
+            // progression for the remaining souvenir rarity tiers.
+            $weights = [
+                'Consumer Grade' => 120,
+                'Industrial Grade' => 24,
+                'Mil-Spec Grade' => 5,
+                'Restricted' => 1,
+                'Classified' => 0.2,
+                'Covert' => 0.04,
+            ];
+
+            $present = $groups->keys()->filter(fn ($name) => isset($weights[$name]));
+
+            if ($present->count() !== $groups->count() || $present->isEmpty()) {
+                return [
+                    'drops' => $normal->concat($rare)->values()->all(),
+                    'rarity_breakdown' => [],
+                ];
+            }
+
+            $totalWeight = $present->sum(fn ($name) => $weights[$name]);
+
+            foreach ($present as $tier) {
+                $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
+            }
+        } else {
+            return [
+                'drops' => $normal->concat($rare)->values()->all(),
+                'rarity_breakdown' => [],
+            ];
+        }
+
+        $breakdown = [];
+        $pricedDrops = collect();
+
+        foreach ($tierProbabilities as $tier => $probability) {
+            $items = $groups->get($tier, collect());
+            $count = $items->count();
+
+            if ($count === 0) {
+                continue;
+            }
+
+            $perItemProbability = $probability / $count;
+
+            $items = $items->map(function ($drop) use ($perItemProbability) {
+                $drop['probability'] = round($perItemProbability, 8);
+                return $drop;
+            });
+
+            $groups->put($tier, $items);
+            $pricedDrops = $pricedDrops->concat($items);
+
+            $breakdown[] = [
+                'name' => $tier,
+                'probability' => round($probability, 6),
+                'item_count' => $count,
+                'average_value' => null,
+                'ev_per_open' => null,
+                'value_share' => null,
+            ];
+        }
+
+        // Preserve the source's item order while attaching each item's tier probability.
+        $probabilityById = [];
+        foreach ($groups as $tierItems) {
+            foreach ($tierItems as $drop) {
+                $key = $drop['id'] ?: $drop['name'];
+                $probabilityById[$key] = $drop['probability'] ?? null;
+            }
+        }
+
+        $allDrops = $normal->concat($rare)->map(function ($drop) use ($probabilityById) {
+            $key = $drop['id'] ?: $drop['name'];
+            $drop['probability'] = $probabilityById[$key] ?? null;
+            return $drop;
+        })->values();
+
+        return [
+            'drops' => $allDrops->all(),
+            'rarity_breakdown' => $breakdown,
+        ];
+    }
+
 }
