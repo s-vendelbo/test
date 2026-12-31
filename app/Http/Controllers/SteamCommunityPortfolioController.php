@@ -102,6 +102,12 @@ class SteamCommunityPortfolioController extends Controller
 
         $snapshots = $user->steamCommunityPortfolioSnapshots()
             ->where('snapshot_at', '>=', now()->subYear())
+            ->select([
+                'snapshot_at',
+                'collection_value_dkk',
+                'total_quantity',
+                'priced_items',
+            ])
             ->orderBy('snapshot_at')
             ->get()
             ->map(fn ($snapshot) => [
