@@ -396,7 +396,11 @@ export default function Index({
 
                                     <div className="mt-2 grid min-w-0 grid-cols-2 gap-2">
                                         <Metric label="Expected listing value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
-                                        <Metric label="Listing value vs cost" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
+                                        <Metric
+                                            label="Listing value vs cost"
+                                            value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'}
+                                            tone={selected.expected_value != null && selected.opening_cost != null ? (selected.expected_value >= selected.opening_cost ? 'positive' : 'negative') : 'default'}
+                                        />
                                         <Metric label="Listing-value ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
                                         <Metric label="Chance lowest ask > cost" value={selected.ask_above_cost_chance != null ? percent(selected.ask_above_cost_chance) : '—'} />
                                     </div>
@@ -407,7 +411,11 @@ export default function Index({
                                         </div>
                                         <div className="grid min-w-0 grid-cols-2 gap-2">
                                             <Metric label="Estimated net proceeds" value={selected.expected_net_value != null ? money(selected.expected_net_value) : '—'} />
-                                            <Metric label="Net P/L vs cost" value={selected.net_profit_loss != null ? money(selected.net_profit_loss) : '—'} />
+                                            <Metric
+                                                label="Net P/L vs cost"
+                                                value={selected.net_profit_loss != null ? money(selected.net_profit_loss) : '—'}
+                                                tone={selected.net_profit_loss != null ? (selected.net_profit_loss >= 0 ? 'positive' : 'negative') : 'default'}
+                                            />
                                             <Metric label="Net ROI" value={selected.net_roi_percent != null ? percent(selected.net_roi_percent) : '—'} />
                                             <Metric label="Chance net > cost" value={selected.net_profit_chance != null ? percent(selected.net_profit_chance) : '—'} />
                                         </div>
@@ -746,11 +754,31 @@ function CompareMetric({ label, value }) {
     );
 }
 
-function Metric({ label, value }) {
+function Metric({ label, value, tone = 'default' }) {
+    const descriptions = {
+        'Expected listing value': 'Probability-weighted value of all possible drops using current lowest asking prices, before seller fees.',
+        'Listing value vs cost': 'Expected listing value minus the total cost to open once.',
+        'Listing-value ROI': 'Expected listing value divided by opening cost, minus 1. This is before seller fees.',
+        'Chance lowest ask > cost': 'Probability that the drop’s current lowest asking price is higher than the opening cost.',
+        'Estimated net proceeds': 'Probability-weighted proceeds after the estimated Skinport public seller fee.',
+        'Net P/L vs cost': 'Estimated net proceeds minus the opening cost.',
+        'Net ROI': 'Estimated net proceeds divided by opening cost, minus 1.',
+        'Chance net > cost': 'Probability that the fee-adjusted estimated proceeds exceed the opening cost.',
+    };
+    const valueTone = tone === 'positive'
+        ? 'text-emerald-500'
+        : tone === 'negative'
+            ? 'text-rose-500'
+            : 'sv-text';
+
     return (
-        <div className="min-w-0 rounded-xl border sv-border sv-panel-soft p-2.5 sm:p-3">
+        <div
+            className="min-w-0 rounded-xl border sv-border sv-panel-soft p-2.5 sm:p-3"
+            title={descriptions[label] || label}
+            aria-label={`${label}: ${value}. ${descriptions[label] || ''}`}
+        >
             <p className="break-words text-[9px] leading-4 sv-muted sm:text-[10px]">{label}</p>
-            <p className="mt-1 break-words text-base font-bold leading-tight tabular-nums sv-text sm:text-lg">{value}</p>
+            <p className={`mt-1 break-words text-sm font-bold leading-tight tabular-nums sm:text-base ${valueTone}`}>{value}</p>
         </div>
     );
 }
