@@ -44,7 +44,9 @@ const formatDate = (value) => {
 
     if (Number.isNaN(date.getTime())) return '—';
 
-    return date.toLocaleDateString('da-DK');
+    const parts = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(date);
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${values.day} ${values.month} ${values.year}`;
 };
 
 function PurchaseForm({ skins = [], steamItems = [], defaultCurrency, game }) {
@@ -115,7 +117,7 @@ function PurchaseForm({ skins = [], steamItems = [], defaultCurrency, game }) {
                             <option key={item.id} value={item.id}>
                                 {isSteam
                                     ? (item.market_hash_name || item.name) + ' ? Owned: ' + item.quantity
-                                    : (item.game || 'cs2').toUpperCase() + ' ? ' + item.market_hash_name}
+                                    : item.market_hash_name}
                             </option>
                         ))}
                     </select>
@@ -206,7 +208,7 @@ function PurchaseForm({ skins = [], steamItems = [], defaultCurrency, game }) {
                         <label className="mb-2 block text-xs text-zinc-400">Purchase date</label>
                         <input
                             required
-                            type="date"
+                            type="date" lang="en-GB"
                             value={data.occurred_at}
                             onChange={e => setData('occurred_at', e.target.value)}
                             className={inputClass}
@@ -411,7 +413,7 @@ function SaleForm({ skins = [], steamItems = [], defaultCurrency, game }) {
                         <label className="mb-2 block text-xs text-zinc-400">Sale date</label>
                         <input
                             required
-                            type="date"
+                            type="date" lang="en-GB"
                             value={data.occurred_at}
                             onChange={e => setData('occurred_at', e.target.value)}
                             className={inputClass}
@@ -767,7 +769,7 @@ export default function Transactions({
                                         </label>
 
                                         <input
-                                            type="date"
+                                            type="date" lang="en-GB"
                                             value={dateFrom}
                                             onChange={e => setDateFrom(e.target.value)}
                                             className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400/50"
@@ -781,7 +783,7 @@ export default function Transactions({
                                         </label>
 
                                         <input
-                                            type="date"
+                                            type="date" lang="en-GB"
                                             min={dateFrom || undefined}
                                             value={dateTo}
                                             onChange={e => setDateTo(e.target.value)}
@@ -952,9 +954,21 @@ export default function Transactions({
                             </div>
                         </section>
 
-                        <div className="space-y-6">
-                            <PurchaseForm skins={skins} steamItems={steamItems} game={game} />
-                            <SaleForm skins={skins} steamItems={steamItems} game={game} />
+                        <div className="space-y-3">
+                            <details className="sb-transaction-disclosure rounded-2xl border sv-border sv-surface">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
+                                    <span><span className="block text-sm font-semibold sv-text">Record a purchase</span><span className="mt-1 block text-[11px] sv-muted">Add or correct the cost basis for an owned item.</span></span>
+                                    <span className="rounded-lg border sv-border px-3 py-2 text-[11px] font-semibold sv-accent">Open form</span>
+                                </summary>
+                                <div className="border-t sv-border p-3 sm:p-4"><PurchaseForm skins={skins} steamItems={steamItems} game={game} /></div>
+                            </details>
+                            <details className="sb-transaction-disclosure rounded-2xl border sv-border sv-surface">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4">
+                                    <span><span className="block text-sm font-semibold sv-text">Record a sale</span><span className="mt-1 block text-[11px] sv-muted">Record proceeds and fees when an item is sold.</span></span>
+                                    <span className="rounded-lg border sv-border px-3 py-2 text-[11px] font-semibold sv-accent">Open form</span>
+                                </summary>
+                                <div className="border-t sv-border p-3 sm:p-4"><SaleForm skins={skins} steamItems={steamItems} game={game} /></div>
+                            </details>
                         </div>
                     </div>
 
@@ -1064,7 +1078,7 @@ export default function Transactions({
                                 </label>
                                 <input
                                     required
-                                    type="date"
+                                    type="date" lang="en-GB"
                                     value={editData.occurred_at}
                                     onChange={e => setEditData('occurred_at', e.target.value)}
                                     className="w-full rounded-xl border border-white/10 bg-[var(--sv-page)] px-3 py-3 text-sm text-white"
