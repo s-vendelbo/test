@@ -1910,6 +1910,7 @@ const safeCollectionPage = Math.min(
                             </select>
                                 </div>
                             </details>
+                            )}
                         </div>
 
                         {game === 'rust' && (
