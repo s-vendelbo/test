@@ -376,16 +376,18 @@ class OpeningController extends Controller
                 ->all();
         }
 
-        $selectedContainer['case_outcome_coverage'] = [
-            'total' => $caseOutcomeStats['total'],
-            'priced' => $caseOutcomeStats['priced'],
-            'fresh' => $caseOutcomeStats['fresh'],
-            'drops_total' => $caseOutcomeStats['drops_total'],
-            'wear_models' => $caseOutcomeStats['wear_models'],
-            'percent' => $caseOutcomeStats['total'] > 0
-                ? round(($caseOutcomeStats['fresh'] / $caseOutcomeStats['total']) * 100, 2)
-                : 0,
-        ];
+        if (is_array($selectedContainer) && ($selectedContainer['type'] ?? null) === 'cases') {
+            $selectedContainer['case_outcome_coverage'] = [
+                'total' => $caseOutcomeStats['total'],
+                'priced' => $caseOutcomeStats['priced'],
+                'fresh' => $caseOutcomeStats['fresh'],
+                'drops_total' => $caseOutcomeStats['drops_total'],
+                'wear_models' => $caseOutcomeStats['wear_models'],
+                'percent' => $caseOutcomeStats['total'] > 0
+                    ? round(($caseOutcomeStats['fresh'] / $caseOutcomeStats['total']) * 100, 2)
+                    : 0,
+            ];
+        }
 
         // Case EV is calculated from each exact wear + StatTrak market outcome.
         // Every possible outcome must have a fresh quote; no missing outcome is imputed.
