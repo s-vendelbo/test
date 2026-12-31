@@ -221,3 +221,12 @@ Souvenir valuation:
 - Expanded the colour-theme previews in Settings to show the selected palette's page/surface tint, base surface, accent and chart colour. Preview swatches adapt to the current light or dark mode.
 - Extended compact mode to common medium-density cards and layouts without hiding information or reducing text readability.
 - Kept reduced-motion behaviour global and accessibility-oriented; it disables nonessential animation and transition timing without changing application behaviour.
+
+
+## Latest market research update
+
+- Restored the Market Explorer's below-seven-day-average research shortlist as a visible, filterable section. It supports minimum-discount, weapon, rarity and ranking filters, and shows up to 12 of the highest-ranked matches at a time.
+- The shortlist reuses the existing backend opportunity scores, discount calculations, confidence adjustments and listing-supply signals. It does not create new forecasts or treat a discount as a buy recommendation.
+- Hardened Market Explorer filter initialization so malformed or non-string sort values cannot be passed to React as lazy state initializer functions.
+- Aligned legacy Market Explorer cards, filters, comparison panels, forecast panels and Analytics surfaces with the global light/dark palette tokens. Semantic gain/loss colours remain separate.
+- Made Market Insights headings and descriptions follow the active game rather than referring to CS2 on every route.
