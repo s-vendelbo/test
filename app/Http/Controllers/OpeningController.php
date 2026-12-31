@@ -63,13 +63,13 @@ class OpeningController extends Controller
                 // Prices remain unavailable if the exchange rate cannot be verified.
             }
 
-            $capsuleKeyRules = config('opening.capsule_key_required', []);
+            $capsulesRequiringKey = config('opening.capsules_requiring_key', []);
             $caseKeyUsd = (float) config('opening.case_key_usd', 2.49);
 
             $opportunities = $containers->map(function (OpeningContainer $container) use (
                 $marketItems,
                 $usdToDkk,
-                $capsuleKeyRules,
+                $capsulesRequiringKey,
                 $caseKeyUsd
             ) {
                 $marketItem = $container->market_hash_name
@@ -98,18 +98,15 @@ class OpeningController extends Controller
                     $openingCostLabel = 'Package market price · no separate key';
                 } elseif ($container->type === 'capsules') {
                     $ruleName = $container->market_hash_name ?: $container->name;
-                    $hasKnownKeyRule = array_key_exists($ruleName, $capsuleKeyRules);
+                    $keyRequired = in_array($ruleName, $capsulesRequiringKey, true);
 
-                    if ($containerPriceUsd !== null && $hasKnownKeyRule) {
-                        $keyRequired = (bool) $capsuleKeyRules[$ruleName];
+                    if ($containerPriceUsd !== null) {
                         $openingCost = $containerPriceUsd + ($keyRequired ? $caseKeyUsd : 0);
                         $openingCostLabel = $keyRequired
                             ? 'Capsule market price + configured key'
                             : 'Capsule market price · no key';
                     } else {
-                        $openingCostLabel = $containerPriceUsd === null
-                            ? 'Capsule market price unavailable'
-                            : 'Opening-key rule not verified';
+                        $openingCostLabel = 'Capsule market price unavailable';
                     }
                 }
 
