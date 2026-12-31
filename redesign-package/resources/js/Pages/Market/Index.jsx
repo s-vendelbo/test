@@ -605,13 +605,33 @@ predictionHistory = [],
     watchlistTargets = {},
 }) {
     const { currency, formatMoney } = useCurrency();
-    const [search, setSearch] = useState(filters.search || '');
-    const [weapon, setWeapon] = useState(filters.weapon || '');
-    const [exterior, setExterior] = useState(filters.exterior || '');
-    const [rarity, setRarity] = useState(filters.rarity || '');
-    const [sort, setSort] = useState(filters.sort || 'name');
-    const [steamType, setSteamType] = useState(filters.type || '');
-    const [steamSort, setSteamSort] = useState(() => typeof filters.sort === 'string' ? filters.sort : 'popular');
+
+    // Inertia props can be null when a controller has no data to return.
+    // Normalize collection props once so filters and sorting always receive arrays.
+    const safeFilters = filters && typeof filters === 'object' ? filters : {};
+    const safeSkins = skins && typeof skins === 'object'
+        ? { ...skins, data: Array.isArray(safeSkins.data) ? safeSkins.data : [] }
+        : { data: [], total: 0, current_page: 1, last_page: 1, from: 0, to: 0, prev_page_url: null, next_page_url: null };
+    const safeWeapons = Array.isArray(weapons) ? weapons : [];
+    const safeExteriors = Array.isArray(exteriors) ? exteriors : [];
+    const safeRarities = Array.isArray(rarities) ? rarities : [];
+    const safeSteamTypes = Array.isArray(steamTypes) ? steamTypes : [];
+    const safeGainers = Array.isArray(gainers) ? gainers : [];
+    const safeLosers = Array.isArray(losers) ? losers : [];
+    const safeOpportunities = Array.isArray(opportunities) ? opportunities : [];
+    const safeShortTermPredictions = Array.isArray(shortTermPredictions) ? shortTermPredictions : [];
+    const safeLongTermPredictions = Array.isArray(longTermPredictions) ? longTermPredictions : [];
+    const safePredictionHistory = Array.isArray(predictionHistory) ? predictionHistory : [];
+    const safeWatchlistIds = Array.isArray(watchlistIds) ? watchlistIds : [];
+    const safeWatchlistTargets = watchlistTargets && typeof watchlistTargets === 'object' ? watchlistTargets : {};
+    const safeCatalogueStats = catalogueStats && typeof catalogueStats === 'object' ? catalogueStats : {};
+    const [search, setSearch] = useState(safeFilters.search || '');
+    const [weapon, setWeapon] = useState(safeFilters.weapon || '');
+    const [exterior, setExterior] = useState(safeFilters.exterior || '');
+    const [rarity, setRarity] = useState(safeFilters.rarity || '');
+    const [sort, setSort] = useState(safeFilters.sort || 'name');
+    const [steamType, setSteamType] = useState(safeFilters.type || '');
+    const [steamSort, setSteamSort] = useState(() => typeof safeFilters.sort === 'string' ? safeFilters.sort : 'popular');
     const [minimumDiscount, setMinimumDiscount] = useState('10');
     const [opportunityWeapon, setOpportunityWeapon] = useState('');
     const [opportunityRarity, setOpportunityRarity] = useState('');
@@ -623,7 +643,7 @@ predictionHistory = [],
         ? '/steam-community/market'
         : `/${game}/market`;
 
-    const savedIds = watchlistIds.map(Number);
+    const savedIds = safeWatchlistIds.map(Number);
 
     const toggleComparison = (skin) => {
         const selected = comparisonItems.some((item) => Number(item.id) === Number(skin.id));
@@ -682,17 +702,17 @@ predictionHistory = [],
     };
 
     const opportunityWeapons = useMemo(
-        () => [...new Set(opportunities.map((item) => item.weapon_name).filter(Boolean))].sort(),
-        [opportunities]
+        () => [...new Set(safeOpportunities.map((item) => item.weapon_name).filter(Boolean))].sort(),
+        [safeOpportunities]
     );
 
     const opportunityRarities = useMemo(
-        () => [...new Set(opportunities.map((item) => item.rarity).filter(Boolean))].sort(),
-        [opportunities]
+        () => [...new Set(safeOpportunities.map((item) => item.rarity).filter(Boolean))].sort(),
+        [safeOpportunities]
     );
 
     const filteredOpportunities = useMemo(() => {
-        let result = opportunities.filter((item) => {
+        let result = safeOpportunities.filter((item) => {
             return (
                 Number(item.discount_percent) >= Number(minimumDiscount) &&
                 (!opportunityWeapon || item.weapon_name === opportunityWeapon) &&
@@ -718,7 +738,7 @@ predictionHistory = [],
 
         return result;
     }, [
-        opportunities,
+        safeOpportunities,
         minimumDiscount,
         opportunityWeapon,
         opportunityRarity,
@@ -761,21 +781,21 @@ predictionHistory = [],
                     <section className="sb-market-summary mb-8" aria-label="Market catalogue summary">
                         <div className="sb-market-summary-lead"><div><p className="sb-market-kicker">Market snapshot</p><h2>Know the market before you buy.</h2><p>Browse the priced catalogue, check recorded movement and save items worth following.</p></div><div className="sb-market-summary-note"><span className="sb-market-live-dot" /><span>Market data workspace</span></div></div>
                         <div className={`sb-market-stat-grid ${game === 'steam' ? 'sb-market-stat-grid-three' : ''}`}>
-                            <div className="sb-market-stat"><span>Catalogue</span><strong>{Number(catalogueStats.total || 0).toLocaleString('en-US')}</strong><small>Items in this game catalogue</small></div>
-                            <div className="sb-market-stat"><span>Currently priced</span><strong>{Number(catalogueStats.priced || 0).toLocaleString('en-US')}</strong><small>Items with a current market price</small></div>
-                            <div className="sb-market-stat"><span>Tracked today</span><strong>{Number(catalogueStats.history || 0).toLocaleString('en-US')}</strong><small>Items with a price snapshot today</small></div>
-                            {game !== 'steam' && <div className="sb-market-stat sb-market-stat-accent"><span>Below 7-day average</span><strong>{opportunities.length.toLocaleString('en-US')}</strong><small>At least 10% below their recorded average</small></div>}
+                            <div className="sb-market-stat"><span>Catalogue</span><strong>{Number(safeCatalogueStats.total || 0).toLocaleString('en-US')}</strong><small>Items in this game catalogue</small></div>
+                            <div className="sb-market-stat"><span>Currently priced</span><strong>{Number(safeCatalogueStats.priced || 0).toLocaleString('en-US')}</strong><small>Items with a current market price</small></div>
+                            <div className="sb-market-stat"><span>Tracked today</span><strong>{Number(safeCatalogueStats.history || 0).toLocaleString('en-US')}</strong><small>Items with a price snapshot today</small></div>
+                            {game !== 'steam' && <div className="sb-market-stat sb-market-stat-accent"><span>Below 7-day average</span><strong>{safeOpportunities.length.toLocaleString('en-US')}</strong><small>At least 10% below their recorded average</small></div>}
                         </div>
                     </section>
 
                     {game !== 'steam' && (
                         <form onSubmit={(event) => { event.preventDefault(); applyFilters({ search, weapon, exterior, rarity, sort }); }} className="sb-market-filters mb-6">
-                            <div className="sb-market-filter-heading"><div><p className="sb-market-kicker">Find an item</p><h2>Explore the catalogue</h2></div><span>{Number(skins.total || 0).toLocaleString('en-US')} matching results</span></div>
+                            <div className="sb-market-filter-heading"><div><p className="sb-market-kicker">Find an item</p><h2>Explore the catalogue</h2></div><span>{Number(safeSkins.total || 0).toLocaleString('en-US')} matching results</span></div>
                             <div className="sb-market-filter-grid">
                                 <label className="sb-market-search"><span>Search by skin or item name</span><div className="sb-market-search-field"><Search size={18} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={game === 'cs2' ? 'Try AK-47 | Redline…' : 'Search the market catalogue…'} /></div></label>
-                                <FilterSelect label="Weapon" value={weapon} options={weapons} onChange={setWeapon} />
-                                <FilterSelect label="Exterior" value={exterior} options={exteriors} onChange={setExterior} />
-                                <FilterSelect label="Rarity" value={rarity} options={rarities} onChange={setRarity} />
+                                <FilterSelect label="Weapon" value={weapon} options={safeWeapons} onChange={setWeapon} />
+                                <FilterSelect label="Exterior" value={exterior} options={safeExteriors} onChange={setExterior} />
+                                <FilterSelect label="Rarity" value={rarity} options={safeRarities} onChange={setRarity} />
                                 <label className="sb-market-sort"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="name">Name</option><option value="price_low">Lowest price</option><option value="price_high">Highest price</option><option value="newest">Recently updated</option></select></label>
                             </div>
                             <div className="sb-market-filter-actions"><p>Price movement appears when historical snapshots are available.</p><div><button type="button" onClick={() => { setSearch(''); setWeapon(''); setExterior(''); setRarity(''); setSort('name'); resetFilters(); }}>Clear filters</button><button type="submit"><Search size={15} /> Apply filters</button></div></div>
@@ -786,7 +806,7 @@ predictionHistory = [],
                     <div className="mb-5 space-y-4">
     <MarketMovementSection
     title="Biggest Gainers"
-    items={gainers}
+    items={safeGainers}
     type="gainer"
     formatMoney={formatMoney}
     game={game}
@@ -794,7 +814,7 @@ predictionHistory = [],
 
 <MarketMovementSection
     title="Biggest Losers"
-    items={losers}
+    items={safeLosers}
     type="loser"
     formatMoney={formatMoney}
     game={game}
@@ -823,13 +843,13 @@ predictionHistory = [],
 <div className="divide-y divide-white/5">
 <ForecastCarousel
     title="Short-term · 30 days"
-    predictions={shortTermPredictions}
+    predictions={safeShortTermPredictions}
     formatMoney={formatMoney}
 />
 
 <ForecastCarousel
     title="Long-term · 180 days"
-    predictions={longTermPredictions}
+    predictions={safeLongTermPredictions}
     formatMoney={formatMoney}
 />
 </div>
@@ -938,7 +958,7 @@ predictionHistory = [],
                             </div>
                         </div>
 
-                        {predictionHistory.length > 0 ? (
+                        {safePredictionHistory.length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[850px] text-left text-sm">
                                     <thead className="bg-white/[0.02] text-[10px] uppercase tracking-wider text-zinc-500">
@@ -953,7 +973,7 @@ predictionHistory = [],
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-white/5">
-                                        {predictionHistory.map((prediction) => {
+                                        {safePredictionHistory.map((prediction) => {
                                             const sourceCurrency = prediction.currency || 'DKK';
 
                                             return (
@@ -1069,7 +1089,7 @@ predictionHistory = [],
                                 className="rounded-xl border border-white/[0.09] bg-[#0c1020] px-3 py-3 text-sm text-zinc-100 outline-none transition focus:border-violet-400/50 focus:ring-2 focus:ring-violet-500/10"
                             >
                                 <option value="">All item types</option>
-                                {steamTypes.map((type) => (
+                                {safeSteamTypes.map((type) => (
                                     <option key={type} value={type}>{type}</option>
                                 ))}
                             </select>
@@ -1118,7 +1138,7 @@ predictionHistory = [],
     </div>
 
     <span className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-xs tabular-nums text-zinc-400">
-        Page {skins.current_page} of {skins.last_page}
+        Page {safeSkins.current_page} of {safeSkins.last_page}
     </span>
 </div>
 
@@ -1177,13 +1197,13 @@ predictionHistory = [],
                             {game !== 'steam' && <span>Actions</span>}
                         </div>
 
-                        {skins.data.length > 0 ? (
-                            skins.data.map((skin) => {
+                        {safeSkins.data.length > 0 ? (
+                            safeSkins.data.map((skin) => {
                                 const isSaved = savedIds.includes(Number(skin.id));
                                 const isCompared = comparisonItems.some((item) => Number(item.id) === Number(skin.id));
                                 const hasTarget =
-                                    watchlistTargets[skin.id] !== null &&
-                                    watchlistTargets[skin.id] !== undefined;
+                                    safeWatchlistTargets[skin.id] !== null &&
+                                    safeWatchlistTargets[skin.id] !== undefined;
 
                                 return (
                                     <div
@@ -1229,7 +1249,7 @@ predictionHistory = [],
 
                                                 {hasTarget && (
                                                     <span className="mt-2 inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[10px] font-medium text-emerald-400">
-                                                        Target Set: {formatMoney(watchlistTargets[skin.id], 'DKK')}
+                                                        Target Set: {formatMoney(safeWatchlistTargets[skin.id], 'DKK')}
                                                     </span>
                                                 )}
 
@@ -1338,21 +1358,21 @@ predictionHistory = [],
 
                     <div className="mt-6 flex items-center justify-between">
                         <p className="text-xs text-zinc-500">
-                            Showing {skins.from || 0}–{skins.to || 0} of {skins.total}
+                            Showing {safeSkins.from || 0}–{safeSkins.to || 0} of {safeSkins.total}
                         </p>
 
                         <div className="flex gap-2">
                             <button
-                                disabled={!skins.prev_page_url}
-                                onClick={() => router.get(skins.prev_page_url)}
+                                disabled={!safeSkins.prev_page_url}
+                                onClick={() => router.get(safeSkins.prev_page_url)}
                                 className="rounded-xl border border-white/[0.10] bg-white/[0.03] p-2.5 text-zinc-300 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 <ChevronLeft size={18} />
                             </button>
 
                             <button
-                                disabled={!skins.next_page_url}
-                                onClick={() => router.get(skins.next_page_url)}
+                                disabled={!safeSkins.next_page_url}
+                                onClick={() => router.get(safeSkins.next_page_url)}
                                 className="rounded-xl border border-white/[0.10] bg-white/[0.03] p-2.5 text-zinc-300 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 <ChevronRight size={18} />
