@@ -8,13 +8,16 @@ This folder contains complete frontend replacement files for the SkinBuddy redes
 2. Download and extract the branch archive.
 3. Copy the contents of `redesign-package/resources/` into the matching `resources/` folder, keeping the directory structure.
 4. Copy the contents of `redesign-package/app/` into the matching `app/` folder, keeping the directory structure. Review the included `HandleInertiaRequests.php` before replacing your local copy.
-5. Copy `redesign-package/config/admin.php` to `config/admin.php`.
-6. Review and merge `redesign-package/routes/web.php` into your existing `routes/web.php`. It contains the complete branch route file; do not overwrite a locally customised route file without reviewing it.
-7. Admin access is temporarily hardcoded to database user IDs **2, 3 and 4** in `config/admin.php`. No `.env` setting is required. Only authenticated users with one of those IDs can open `/admin`.
-8. If configuration is cached, run `php artisan config:clear` (and `php artisan config:cache` when preparing production).
-9. Let your existing Vite server reload the frontend, then run `npm run build` and review the changed files before deploying.
+5. Copy the included files from `redesign-package/config/` into the matching `config/` folder. This includes `admin.php`, `investment.php` and `market.php`.
+6. Copy the included files from `redesign-package/database/migrations/` into your matching `database/migrations/` folder.
+7. Review and merge `redesign-package/routes/web.php` and `redesign-package/routes/console.php` into your existing route files. They contain the complete branch files; do not overwrite locally customised files without reviewing them.
+8. Admin access is temporarily hardcoded to database user IDs **2, 3 and 4** in `config/admin.php`. Only authenticated users with one of those IDs can open `/admin`.
+9. If configuration is cached, run `php artisan config:clear`.
+10. Run `php artisan migrate` to create the weekly investment report and opportunity archive tables.
+11. To publish the first report immediately, run `php artisan investment:publish-weekly --game=cs2`. Use `--game=all` for CS2, Rust and TF2. The Laravel scheduler must be running for weekly publication and daily evaluation to continue automatically.
+12. Let Vite reload, then run `npm run build` and review the changed files before deploying.
 
-No database migration is required for the admin overview. Existing Steam authentication and login routes are retained.
+The weekly investment archive adds a database migration. Existing Steam authentication and login routes are retained.
 
 ## What changed in this pass
 
