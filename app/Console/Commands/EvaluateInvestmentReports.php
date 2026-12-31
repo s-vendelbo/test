@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 class EvaluateInvestmentReports extends Command
 {
-    protected $signature = 'investment:evaluate {--limit=2000 : Maximum report opportunities to evaluate}';
+    protected $signature = 'investment:evaluate {--limit=10000 : Maximum report opportunities to evaluate}';
     protected $description = 'Track weekly investment forecasts against later Skinport price observations';
 
     public function handle(): int
