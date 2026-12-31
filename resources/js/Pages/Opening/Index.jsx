@@ -497,7 +497,7 @@ export default function Index({
                                         ['Container catalogue', 'Imported'],
                                         ['Possible drops', selected.drop_count ?? 0],
                                         ['Rarity-tier odds', rarities.length ? (selected.probability_status === 'estimated' ? 'Estimated model' : 'Published rules') : 'Pending'],
-                                        ['Expected value', selected.expected_value != null ? money(selected.expected_value) : 'Withheld'],
+                                        ['Expected listing value', selected.expected_value != null ? money(selected.expected_value) : 'Withheld'],
                                     ].map(([label, value]) => (
                                         <span key={label} className="rounded-full border sv-border sv-panel-soft px-3 py-2 text-[10px] sv-muted">
                                             {label}: <strong className="sv-text">{value}</strong>
