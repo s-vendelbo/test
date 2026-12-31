@@ -63,6 +63,7 @@ export default function Index({
     const [selectedId, setSelectedId] = useState(selectedContainer?.id ?? null);
     const [detailMode, setDetailMode] = useState('odds');
     const [visibleCount, setVisibleCount] = useState(36);
+    const [sortBy, setSortBy] = useState('name');
 
     useEffect(() => {
         setSelectedId(selectedContainer?.id ?? null);
@@ -70,13 +71,27 @@ export default function Index({
 
     const filtered = useMemo(() => {
         const query = search.trim().toLowerCase();
-
-        return openingOpportunities.filter((item) => {
+        const results = openingOpportunities.filter((item) => {
             const inCategory = category === 'all' || item.type === category;
             const matches = !query || String(item.name || '').toLowerCase().includes(query);
             return inCategory && matches;
         });
-    }, [openingOpportunities, category, search]);
+
+        return results.sort((a, b) => {
+            const aCost = a.opening_cost == null ? null : Number(a.opening_cost);
+            const bCost = b.opening_cost == null ? null : Number(b.opening_cost);
+
+            if (sortBy !== 'name') {
+                if (aCost === null && bCost !== null) return 1;
+                if (bCost === null && aCost !== null) return -1;
+                if (aCost !== null && bCost !== null && aCost !== bCost) {
+                    return sortBy === 'cost_high' ? bCost - aCost : aCost - bCost;
+                }
+            }
+
+            return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+    }, [openingOpportunities, category, search, sortBy]);
 
     useEffect(() => {
         setVisibleCount(36);
@@ -169,14 +184,27 @@ export default function Index({
                             })}
                         </div>
 
-                        <div className="relative w-full lg:max-w-xs">
-                            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 sv-muted" />
-                            <input
-                                value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Search cases, capsules, packages..."\n                                aria-label="Search opening containers"
-                                className="w-full rounded-xl border sv-border sv-panel-soft py-2.5 pl-9 pr-3 text-xs sv-text outline-none focus:border-[var(--sv-accent)]"
-                            />
+                        <div className="flex w-full flex-col gap-2 sm:flex-row lg:max-w-[460px]">
+                            <div className="relative min-w-0 flex-1">
+                                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 sv-muted" />
+                                <input
+                                    value={search}
+                                    onChange={(event) => setSearch(event.target.value)}
+                                    placeholder="Search cases, capsules, packages..."
+                                    aria-label="Search opening containers"
+                                    className="w-full rounded-xl border sv-border sv-panel-soft py-2.5 pl-9 pr-3 text-xs sv-text outline-none focus:border-[var(--sv-accent)]"
+                                />
+                            </div>
+                            <select
+                                value={sortBy}
+                                onChange={(event) => setSortBy(event.target.value)}
+                                aria-label="Sort containers"
+                                className="rounded-xl border sv-border sv-panel-soft px-3 py-2.5 text-xs sv-text outline-none focus:border-[var(--sv-accent)] sm:w-44"
+                            >
+                                <option value="name">Name A–Z</option>
+                                <option value="cost_low">Lowest opening cost</option>
+                                <option value="cost_high">Highest opening cost</option>
+                            </select>
                         </div>
                     </div>
 
