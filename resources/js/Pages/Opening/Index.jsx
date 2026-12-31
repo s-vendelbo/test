@@ -598,7 +598,7 @@ export default function Index({
                                                             {drop.wear_probabilities && (
                                                                 <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-500/15" title={Object.entries(drop.wear_probabilities).map(([wear, chance]) => `${wear}: ${percent(chance)}`).join(' · ')}>
                                                                     {Object.entries(drop.wear_probabilities).map(([wear, chance]) => (
-                                                                        chance > 0 ? <span key={wear} style={{ width: `${chance}%`, backgroundColor: ({ 'Factory New': '#35b978', 'Minimal Wear': '#8dbd3f', 'Field-Tested': '#d6a52e', 'Well-Worn': '#d97736', 'Battle-Scarred': '#c34b4b' })[wear] }} /> : null
+                                                                        chance > 0 ? <span key={wear} style={{ width: `${chance}%`, backgroundColor: ({ 'Factory New': '#35b978', 'Minimal Wear': '#8dbd3f', 'Field-Tested': '#d6a52e', 'Well-Worn': '#d97736', 'Battle-Scarred': '#c34b4b', 'No wear': '#64748b' })[wear] }} /> : null
                                                                     ))}
                                                                 </div>
                                                             )}
