@@ -67,6 +67,13 @@ class SyncOpeningCatalogue extends Command
                     continue;
                 }
 
+                $contains = $this->normalizeDrops($record['contains'] ?? []);
+                $rare = $this->normalizeDrops($record['contains_rare'] ?? []);
+
+                if (count($contains) + count($rare) === 0) {
+                    continue;
+                }
+
                 $rows[] = [
                     'source_id' => (string) $record['id'],
                     'name' => (string) $record['name'],
@@ -77,8 +84,8 @@ class SyncOpeningCatalogue extends Command
                     'stars_required' => null,
                     'image_url' => is_string($record['image'] ?? null) ? $record['image'] : null,
                     'description' => is_string($record['description'] ?? null) ? $record['description'] : null,
-                    'contains' => json_encode($this->normalizeDrops($record['contains'] ?? []), JSON_THROW_ON_ERROR),
-                    'contains_rare' => json_encode($this->normalizeDrops($record['contains_rare'] ?? []), JSON_THROW_ON_ERROR),
+                    'contains' => json_encode($contains, JSON_THROW_ON_ERROR),
+                    'contains_rare' => json_encode($rare, JSON_THROW_ON_ERROR),
                     'source_url' => $cratesUrl,
                     'synced_at' => $now,
                     'created_at' => $now,
