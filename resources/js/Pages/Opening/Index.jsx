@@ -572,7 +572,7 @@ export default function Index({
                                                     </p>
                                                     <p className="mt-1 truncate text-[10px] font-semibold sv-text">
                                                         {drop.price_is_exact && drop.price !== null
-                                                            ? `${money(drop.price)} · exact listing`
+                                                            ? `${money(drop.price)} ask · net ${money(drop.estimated_net_price)}`
                                                             : drop.price_min !== null && drop.price_min !== undefined
                                                                 ? `${money(drop.price_min)}–${money(drop.price_max)} · ${drop.price_variants} wear variants`
                                                                 : 'Market price unavailable'}
