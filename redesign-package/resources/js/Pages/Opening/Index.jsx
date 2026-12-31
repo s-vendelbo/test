@@ -117,16 +117,11 @@ export default function Index({
 
     const chooseContainer = (item) => {
         setSelectedId(item.id);
-        router.get(
-            window.location.pathname,
-            { container: item.id },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-                only: ['selectedContainer'],
-            }
-        );
+        const openingPath = window.location.pathname.split('/').slice(0, 3).join('/');
+        router.get(`${openingPath}/${encodeURIComponent(item.id)}`, {}, {
+            preserveScroll: true,
+            preserveState: false,
+        });
     };
 
     const rarities = Array.isArray(selected?.rarity_breakdown)
@@ -156,6 +151,12 @@ export default function Index({
             <Head title="CS2 Opening Intelligence | SkinBuddy" />
 
             <div className="mx-auto max-w-[1750px] space-y-5 pb-10">
+                <div className="flex items-center justify-between gap-3">
+                    <a href={window.location.pathname.split('/').slice(0, 3).join('/')} className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
+                        <ChevronRight size={14} className="rotate-180" /> All opening opportunities
+                    </a>
+                    <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] sv-muted sm:block">CS2 · Container analysis</span>
+                </div>
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sv-accent">
