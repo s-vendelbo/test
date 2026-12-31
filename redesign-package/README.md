@@ -172,6 +172,6 @@ For a local installation:
 5. Run `php artisan opening:sync-catalogue`.
 6. Run `php artisan optimize:clear` and refresh the Opening page.
 
-The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings against the existing CS2 `market_items` catalogue. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. Sticker capsule opening costs stay unavailable until their key requirement is explicitly configured in `config/opening.php`. Armory offers are not part of this crate feed and remain separate.
+The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings and the selected container's possible drops against the existing CS2 `market_items` catalogue. Where a skin has multiple wear listings, the displayed price is an unweighted average of the available variants for context only; it is not used as expected value. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. Sticker capsule opening costs stay unavailable until their key requirement is explicitly configured in `config/opening.php`. Armory offers are not part of this crate feed and remain separate.
 
 The sync command can be run again at any time; it updates known source records without deleting existing rows. The market catalogue must already be populated for container prices to appear.
