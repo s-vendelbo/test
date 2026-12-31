@@ -137,7 +137,7 @@ export default function SettingsIndex() {
         if (!window.confirm('Reset your SkinBuddy preferences to their defaults?')) return;
 
         setSettings(resetAppSettings());
-        const defaultTheme = { theme: 'dark', accent: accentOptions[0]?.value || 'emerald' };
+        const defaultTheme = { theme: 'dark', accent: 'emerald' };
         setTheme(defaultTheme);
         applyThemePreferences(defaultTheme);
         updateHideUntradables(false);
@@ -197,15 +197,23 @@ export default function SettingsIndex() {
                         </div>
                     </SettingSection>
 
-                    <SettingSection icon={Palette} title="SkinBuddy accent" description="One shared highlight colour for navigation, charts, controls and active states across the app.">
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <SettingSection icon={Palette} title="Color theme" description="Choose a complete palette for surfaces, cards, charts, navigation and active controls.">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             {accentOptions.map((option) => {
                                 const selected = theme.accent === option.value;
                                 return <button key={option.value} type="button" onClick={() => updateTheme({ accent: option.value })} aria-pressed={selected}
-                                    className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-medium sv-text ${selected ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]' : 'sv-border bg-[var(--sv-surface-secondary)]'}`}>
-                                    <span className="h-4 w-4 rounded-full" style={{ backgroundColor: option.color }} />
-                                    {option.label}
-                                    {selected && <Check size={14} className="ml-auto" />}
+                                    className={`rounded-xl border p-3 text-left transition ${selected ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] shadow-sm' : 'sv-border bg-[var(--sv-surface-secondary)] hover:border-[var(--sv-border-strong)]'}`}>
+                                    <span className="flex items-center justify-between gap-2">
+                                        <span className="text-sm font-semibold sv-text">{option.label}</span>
+                                        {selected && <Check size={15} className="sv-accent" />}
+                                    </span>
+                                    <span className="mt-1 block text-[10px] sv-muted">{option.mood}</span>
+                                    <span className="mt-3 flex h-7 overflow-hidden rounded-lg border sv-border">
+                                        <span className="flex-1" style={{ backgroundColor: option.soft }} />
+                                        <span className="flex-1" style={{ backgroundColor: option.color }} />
+                                        <span className="flex-1" style={{ backgroundColor: option.color, opacity: .58 }} />
+                                        <span className="flex-1" style={{ backgroundColor: option.soft, filter: 'brightness(.92)' }} />
+                                    </span>
                                 </button>;
                             })}
                         </div>
