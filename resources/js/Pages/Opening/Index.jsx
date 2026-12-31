@@ -3,7 +3,7 @@ import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import {
     Boxes, Package, Sticker, Trophy, Search, Sparkles,
-    ChevronRight, ExternalLink, LockKeyhole, ShieldAlert,
+    ChevronRight, ExternalLink, LockKeyhole, ShieldAlert, ChevronDown, Scale,
 } from 'lucide-react';
 
 const categories = [
@@ -67,6 +67,7 @@ export default function Index({
     const [detailMode, setDetailMode] = useState('odds');
     const [visibleCount, setVisibleCount] = useState(36);
     const [sortBy, setSortBy] = useState('name');
+    const [comparisonOpen, setComparisonOpen] = useState(false);
     const [compareIds, setCompareIds] = useState(() => (
         selectedContainer?.id ? [String(selectedContainer.id), '', ''] : ['', '', '']
     ));
@@ -178,19 +179,24 @@ export default function Index({
                 </header>
 
                 <section className="rounded-2xl border sv-border sv-surface p-4 sm:p-5">
-                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-                        <div>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
                             <div className="text-[10px] font-bold uppercase tracking-[0.18em] sv-accent">Compare before opening</div>
-                            <h2 className="mt-1 text-lg font-semibold sv-text">Container comparison</h2>
-                            <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">
-                                Shortlist up to three containers. Costs and odds quality are compared across the catalogue;
-                                detailed return estimates are only shown after each container has been analysed.
-                            </p>
+                            <h2 className="mt-1 text-base font-semibold sv-text">Container comparison</h2>
+                            <p className="mt-1 text-xs leading-5 sv-muted">Compare up to three containers side by side before deciding what to open.</p>
                         </div>
-                        <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected · sorted by lowest known opening cost</span>
+                        <button type="button" onClick={() => setComparisonOpen((open) => !open)} aria-expanded={comparisonOpen} aria-controls="opening-container-comparison" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--sv-accent)]" style={comparisonOpen ? { color: 'var(--sv-accent)', background: 'var(--sv-accent-soft)', borderColor: 'var(--sv-accent)' } : { color: 'var(--sv-text)', background: 'var(--sv-surface-secondary)', borderColor: 'var(--sv-border)' }}>
+                            <Scale size={14} /> {comparisonOpen ? 'Hide comparison' : 'Open comparison'}
+                            <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ background: 'var(--sv-surface)' }}>{comparisonRows.length}/3</span>
+                            <ChevronDown size={14} className={comparisonOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                        </button>
                     </div>
-
-                    <div className="mt-4 grid gap-2 md:grid-cols-3">
+                    {comparisonOpen && <div id="opening-container-comparison" className="mt-4 border-t sv-border pt-4">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[11px] sv-muted">Choose up to three containers. Entries are ordered by lowest known opening cost, not predicted profit.</p>
+                        <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected</span>
+                    </div>
+                    <div className="grid gap-2 md:grid-cols-3">
                         {[0, 1, 2].map((slot) => (
                             <label key={slot} className="block min-w-0">
                                 <span className="mb-1.5 block text-[10px] font-semibold sv-muted">Container {slot + 1}</span>
@@ -294,6 +300,7 @@ export default function Index({
                             <p className="mt-1 text-[10px] sv-muted">Choose up to three cases, capsules, Armory offers or souvenir packages above.</p>
                         </div>
                     )}
+                    </div>}
                 </section>
 
                                 {!selected ? (
