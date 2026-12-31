@@ -630,11 +630,14 @@ predictionHistory = [],
     const safeWatchlistIds = Array.isArray(watchlistIds) ? watchlistIds : [];
     const safeWatchlistTargets = watchlistTargets && typeof watchlistTargets === 'object' ? watchlistTargets : {};
     const safeCatalogueStats = catalogueStats && typeof catalogueStats === 'object' ? catalogueStats : {};
-    const [search, setSearch] = useState(safeFilters.search || '');
-    const [weapon, setWeapon] = useState(safeFilters.weapon || '');
-    const [exterior, setExterior] = useState(safeFilters.exterior || '');
-    const [rarity, setRarity] = useState(safeFilters.rarity || '');
-    const [sort, setSort] = useState(safeFilters.sort || 'name');
+    const initialSort = typeof safeFilters.sort === 'string' && safeFilters.sort
+        ? safeFilters.sort
+        : 'name';
+    const [search, setSearch] = useState(typeof safeFilters.search === 'string' ? safeFilters.search : '');
+    const [weapon, setWeapon] = useState(typeof safeFilters.weapon === 'string' ? safeFilters.weapon : '');
+    const [exterior, setExterior] = useState(typeof safeFilters.exterior === 'string' ? safeFilters.exterior : '');
+    const [rarity, setRarity] = useState(typeof safeFilters.rarity === 'string' ? safeFilters.rarity : '');
+    const [sort, setSort] = useState(initialSort);
     const [steamType, setSteamType] = useState(safeFilters.type || '');
     const [steamSort, setSteamSort] = useState(() => typeof safeFilters.sort === 'string' ? safeFilters.sort : 'popular');
     const [minimumDiscount, setMinimumDiscount] = useState('10');
