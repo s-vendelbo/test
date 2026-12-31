@@ -10,11 +10,7 @@ This folder contains complete frontend replacement files for the SkinBuddy redes
 4. Copy the contents of `redesign-package/app/` into the matching `app/` folder, keeping the directory structure. Review the included `HandleInertiaRequests.php` before replacing your local copy.
 5. Copy `redesign-package/config/admin.php` to `config/admin.php`.
 6. Review and merge `redesign-package/routes/web.php` into your existing `routes/web.php`. It contains the complete branch route file; do not overwrite a locally customised route file without reviewing it.
-7. Add the admin email allowlist to your `.env` file (use the email address of the account you will sign in with):
-
-   `SKINBUDDY_ADMIN_EMAILS=you@example.com`
-
-   Multiple administrators can be separated with commas. Only allowlisted accounts can open `/admin`.
+7. Admin access is temporarily hardcoded to database user IDs **2, 3 and 4** in `config/admin.php`. No `.env` setting is required. Only authenticated users with one of those IDs can open `/admin`.
 8. If configuration is cached, run `php artisan config:clear` (and `php artisan config:cache` when preparing production).
 9. Let your existing Vite server reload the frontend, then run `npm run build` and review the changed files before deploying.
 
@@ -143,4 +139,4 @@ The package copies are synced from the matching source files on this branch. The
 
 ## Admin centre
 
-The new `/admin` area is protected by authentication and a server-side email allowlist configured through `SKINBUDDY_ADMIN_EMAILS`. It currently reports database-backed account, catalogue, Steam inventory, transaction and prediction counts; recent registrations; market data update timestamps; and non-secret runtime configuration. Counts are cached for 60 seconds. Missing tables are reported as unavailable rather than zero. This is an initial operations overview—not yet a full log viewer, user-management console, queue monitor or AI model evaluation suite.
+The new `/admin` area is protected by authentication and a server-side hardcoded user ID allowlist (`[2, 3, 4]`) in `config/admin.php`. This is a temporary development shortcut; replace it with managed roles/permissions before public launch. It currently reports database-backed account, catalogue, Steam inventory, transaction and prediction counts; recent registrations; market data update timestamps; and non-secret runtime configuration. Counts are cached for 60 seconds. Missing tables are reported as unavailable rather than zero. This is an initial operations overview—not yet a full log viewer, user-management console, queue monitor or AI model evaluation suite.
