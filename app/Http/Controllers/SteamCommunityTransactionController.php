@@ -20,8 +20,25 @@ class SteamCommunityTransactionController extends Controller
         $user = $request->user();
 
         $transactions = $user->transactions()
-            ->with('steamInventoryItem:id,name,market_hash_name')
             ->where('game', 'steam')
+            // The ledger only needs these fields; avoid hydrating unrelated
+            // transaction metadata on accounts with a long trading history.
+            ->select([
+                'id',
+                'steam_inventory_item_id',
+                'game',
+                'skin_name',
+                'type',
+                'amount',
+                'quantity',
+                'fee',
+                'currency',
+                'occurred_at',
+                'notes',
+                'exchange_rate_to_dkk',
+                'amount_dkk',
+                'fee_dkk',
+            ])
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
             ->get();
