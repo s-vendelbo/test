@@ -1166,7 +1166,7 @@ predictionHistory = [],
                             <span>{game === 'steam' ? 'Listings' : 'Rarity'}</span>
                             <span>{game === 'steam' ? 'Volume' : '24h / 7d change'}</span>
                             <span className="text-right">Market price</span>
-                            {game !== 'steam' && <span>Watch</span>}
+                            {game !== 'steam' && <span>Actions</span>}
                         </div>
 
                         {skins.data.length > 0 ? (
