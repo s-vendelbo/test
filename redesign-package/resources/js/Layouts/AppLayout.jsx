@@ -128,6 +128,7 @@ function NavLinks({ url, closeMenu, collapsed = false, selectedGame = 'cs2' }) {
                 .map(item => ({
                     ...item,
                     href: steamRouteMap[item.href],
+                    label: item.href === '/' ? 'Steam Overview' : item.href === '/skins' ? 'Steam Inventory' : item.label,
                 })),
         }))
         .filter(group => group.items.length > 0);
@@ -604,15 +605,8 @@ function GameSelector({ selectedGame, onChange }) {
         { id: 'steam', label: 'STEAM', accent: 'sky' },
     ];
 
-    const styles = {
-        amber: 'text-amber-300 border-amber-400/30 bg-amber-400/10',
-        orange: 'text-orange-300 border-orange-400/30 bg-orange-400/10',
-        red: 'text-red-300 border-red-400/30 bg-red-400/10',
-        sky: 'text-sky-300 border-sky-400/30 bg-sky-400/10',
-    };
-
     return (
-        <div className="flex shrink-0 items-center gap-0.5 rounded-xl border border-white/[0.08] bg-[#080a12]/80 p-1 shadow-inner shadow-black/30 sm:gap-1 sm:rounded-2xl sm:p-1.5">
+        <div className="sb-game-selector flex shrink-0 items-center gap-0.5 rounded-xl border p-1 sm:gap-1 sm:rounded-2xl sm:p-1.5">
             {games.map((game) => {
                 const active = selectedGame === game.id;
 
@@ -625,7 +619,7 @@ function GameSelector({ selectedGame, onChange }) {
                         aria-pressed={active}
                         className={`flex items-center gap-1.5 rounded-lg border px-2 py-2 text-[9px] font-black tracking-wide transition-all duration-200 sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-[11px] ${
                             active
-                                ? `${styles[game.accent]} shadow-lg shadow-black/20`
+                                ? `is-active`
                                 : 'border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-white'
                         }`}
                     >
@@ -644,7 +638,7 @@ function GameSelector({ selectedGame, onChange }) {
 
 export default function AppLayout({ children, title = 'Dashboard' }) {
     const { url, props } = usePage();
-const selectedGame = url.startsWith('/steam-community') ? 'steam' : (props.gameContext?.selected ?? 'cs2');
+const selectedGame = url.startsWith('/steam') ? 'steam' : (props.gameContext?.selected ?? 'cs2');
 
 const switchGame = (game) => {
     const destination = game === 'steam'
