@@ -53,7 +53,10 @@ function OpportunityCard({ item, index, featured = false }) {
                 <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold" style={{ color: 'var(--sv-accent)', borderColor: 'color-mix(in srgb, var(--sv-accent) 35%, transparent)', background: 'var(--sv-accent-soft)' }}>
                     {labels[item.type] || 'Container'}
                 </span>
-                <span className="text-[10px] font-semibold tabular-nums sv-muted">#{String(index + 1).padStart(2, '0')}</span>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    {item.is_discontinued && <span className="rounded-full border border-rose-400/30 bg-rose-500/10 px-2 py-1 text-[9px] font-bold text-rose-400">Discontinued</span>}
+                    <span className="text-[10px] font-semibold tabular-nums sv-muted">#{String(index + 1).padStart(2, '0')}</span>
+                </div>
             </div>
 
             <div className="relative mt-4 flex min-w-0 flex-1 items-center gap-4">
@@ -90,7 +93,7 @@ function OpportunityCard({ item, index, featured = false }) {
 export default function Hub({ openingOpportunities = [], openingMeta = {}, dataStatus = {} }) {
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
-    const [sort, setSort] = useState('cost_low');
+    const [sort, setSort] = useState('roi_high');
 
     const counts = useMemo(() => openingOpportunities.reduce((result, item) => {
         result[item.type] = (result[item.type] || 0) + 1;
@@ -106,6 +109,16 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
         return list.sort((a, b) => {
             if (sort === 'name') return String(a.name).localeCompare(String(b.name));
             if (sort === 'drops') return (Number(b.drop_count) || 0) - (Number(a.drop_count) || 0);
+            if (sort === 'roi_high') {
+                const ar = a.net_roi_percent ?? a.roi_percent;
+                const br = b.net_roi_percent ?? b.roi_percent;
+                const av = ar == null || !Number.isFinite(Number(ar)) ? null : Number(ar);
+                const bv = br == null || !Number.isFinite(Number(br)) ? null : Number(br);
+                if (av == null && bv != null) return 1;
+                if (bv == null && av != null) return -1;
+                if (av != null && bv != null && av !== bv) return bv - av;
+                return String(a.name).localeCompare(String(b.name));
+            }
             const ac = a.opening_cost == null ? null : Number(a.opening_cost);
             const bc = b.opening_cost == null ? null : Number(b.opening_cost);
             if (ac == null && bc != null) return 1;
@@ -172,6 +185,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                             <label className="flex items-center gap-2 rounded-xl border px-3 text-xs sv-muted" style={{ background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }}>
                                 <SlidersHorizontal size={14} />
                                 <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort opportunities" className="min-w-0 bg-transparent py-3 text-xs sv-text outline-none">
+                                    <option value="roi_high">Highest verified ROI</option>
                                     <option value="cost_low">Lowest opening cost</option>
                                     <option value="cost_high">Highest opening cost</option>
                                     <option value="drops">Most possible drops</option>
@@ -185,6 +199,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                         <div>
                             <h2 className="text-lg font-semibold sv-text">{category === 'all' ? 'Opening catalogue' : filters.find((item) => item.id === category)?.label}</h2>
                             <p className="mt-1 text-xs sv-muted">{visible.length.toLocaleString()} results · opening costs include known keys and Armory Stars where applicable</p>
+                            {sort === 'roi_high' && !visible.some((item) => item.net_roi_percent != null || item.roi_percent != null) && <p className="mt-1 text-[10px] text-amber-500">No catalogue-wide ROI is verified yet. Containers without a complete analysis are kept unranked by return.</p>}
                         </div>
                         <span className="hidden rounded-full border px-3 py-1.5 text-[10px] sv-muted sm:inline-flex" style={{ borderColor: 'var(--sv-border)' }}>Skinport container quotes · 24h freshness check</span>
                     </div>
