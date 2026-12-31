@@ -321,12 +321,17 @@ class OpeningController extends Controller
                                         $caseOutcomeStats['fresh']++;
                                     }
 
+                                                    $netEstimate = $priceUsd !== null ? $this->skinportNetProceeds($priceUsd) : null;
+
                                     $outcomes[] = [
                                         'wear' => $wear,
                                         'stattrak' => $variant['stattrak'],
                                         'market_name' => $variant['market_name'],
                                         'probability' => round($variant['probability'], 8),
                                         'price' => $priceUsd !== null ? round($priceUsd, 2) : null,
+                                        'estimated_net_price' => $netEstimate['net'] ?? null,
+                                        'estimated_seller_fee' => $netEstimate['fee'] ?? null,
+                                        'seller_fee_percent' => $netEstimate['rate_percent'] ?? null,
                                         'price_fresh' => (bool) $fresh,
                                         'price_source' => $quote?->source,
                                         'price_updated_at' => $quote?->last_updated?->toDateTimeString(),
@@ -350,7 +355,11 @@ class OpeningController extends Controller
                         }
 
                         $fresh = $quote?->last_updated?->gte(now()->subDay()) ?? false;
+                        $netEstimate = $priceUsd !== null ? $this->skinportNetProceeds($priceUsd) : null;
                         $drop['price'] = $priceUsd !== null ? round($priceUsd, 2) : null;
+                        $drop['estimated_net_price'] = $netEstimate['net'] ?? null;
+                        $drop['estimated_seller_fee'] = $netEstimate['fee'] ?? null;
+                        $drop['seller_fee_percent'] = $netEstimate['rate_percent'] ?? null;
                         $drop['price_is_exact'] = $priceUsd !== null;
                         $drop['price_fresh'] = (bool) $fresh;
                         $drop['price_source'] = $quote?->source;
@@ -423,6 +432,17 @@ class OpeningController extends Controller
                     $selectedContainer['expected_value'] = round($expectedValue, 4);
                     $selectedContainer['roi_percent'] = round((($expectedValue / $openingCost) - 1) * 100, 2);
                     $selectedContainer['ask_above_cost_chance'] = round($profitChance, 4);
+
+                    $expectedNetValue = $caseOutcomes->sum(
+                        fn ($outcome) => ((float) $outcome['probability'] / 100) * (float) $outcome['estimated_net_price']
+                    );
+                    $netProfitChance = $caseOutcomes
+                        ->filter(fn ($outcome) => (float) $outcome['estimated_net_price'] > $openingCost)
+                        ->sum(fn ($outcome) => (float) $outcome['probability']);
+                    $selectedContainer['expected_net_value'] = round($expectedNetValue, 4);
+                    $selectedContainer['net_profit_loss'] = round($expectedNetValue - $openingCost, 4);
+                    $selectedContainer['net_roi_percent'] = round((($expectedNetValue / $openingCost) - 1) * 100, 2);
+                    $selectedContainer['net_profit_chance'] = round($netProfitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
                     $selectedContainer['roi_basis'] = 'Probability-weighted Skinport lowest-listing-price estimate for exact normal and StatTrak wear outcomes. This is not expected sale proceeds and excludes selling fees; wear probabilities are community estimates.';
                     $selectedContainer['expected_loss'] = round($openingCost - $expectedValue, 4);
@@ -488,6 +508,17 @@ class OpeningController extends Controller
                     $selectedContainer['expected_value'] = round($expectedValue, 4);
                     $selectedContainer['roi_percent'] = round((($expectedValue / $openingCost) - 1) * 100, 2);
                     $selectedContainer['ask_above_cost_chance'] = round($profitChance, 4);
+
+                    $expectedNetValue = $dropsForValue->sum(
+                        fn ($drop) => ((float) ($drop['probability'] ?? 0) / 100) * (float) $drop['estimated_net_price']
+                    );
+                    $netProfitChance = $dropsForValue
+                        ->filter(fn ($drop) => (float) $drop['estimated_net_price'] > $openingCost)
+                        ->sum(fn ($drop) => (float) ($drop['probability'] ?? 0));
+                    $selectedContainer['expected_net_value'] = round($expectedNetValue, 4);
+                    $selectedContainer['net_profit_loss'] = round($expectedNetValue - $openingCost, 4);
+                    $selectedContainer['net_roi_percent'] = round((($expectedNetValue / $openingCost) - 1) * 100, 2);
+                    $selectedContainer['net_profit_chance'] = round($netProfitChance, 4);
                     $selectedContainer['roi_status'] = 'complete';
                     $selectedContainer['roi_basis'] = ($selectedContainer['type'] ?? null) === 'armory'
                         ? 'Probability-weighted Skinport lowest-listing-price estimate versus configured Star cost. Not expected sale proceeds; excludes selling fees.'
@@ -814,6 +845,29 @@ class OpeningController extends Controller
             'drops' => $allDrops->all(),
             'rarity_breakdown' => $breakdown,
             ...$probabilityMeta,
+        ];
+    }
+
+    /**
+     * Estimate proceeds after Skinport's public seller fee.
+     * The $1,000 USD high-value threshold and rates follow Skinport's published
+     * fee schedule. This remains a model based on the lowest listing, not a sale.
+     */
+    private function skinportNetProceeds(float $listingPrice): array
+    {
+        $threshold = (float) config('opening.skinport_high_value_threshold_usd', 1000.00);
+        $standardRate = (float) config('opening.skinport_standard_fee', 0.08);
+        $highValueRate = (float) config('opening.skinport_high_value_fee', 0.06);
+        $rate = $listingPrice >= $threshold ? $highValueRate : $standardRate;
+
+        // Skinport rounds the seller fee up to the smallest currency unit.
+        // Prices in this calculator are normalized to USD, so use one cent.
+        $fee = ceil(($listingPrice * $rate) * 100) / 100;
+
+        return [
+            'rate_percent' => round($rate * 100, 2),
+            'fee' => round($fee, 2),
+            'net' => round(max(0, $listingPrice - $fee), 2),
         ];
     }
 
