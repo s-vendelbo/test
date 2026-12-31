@@ -179,6 +179,8 @@ class OpeningController extends Controller
                 return $item;
             })->values();
 
+            $catalogue = $this->attachCatalogueWideRoi($catalogue, $converter);
+
             return Inertia::render('Opening/Hub', [
                 'openingOpportunities' => $catalogue,
                 'openingMeta' => [
@@ -626,6 +628,251 @@ class OpeningController extends Controller
                 'selected_drop_prices' => $selectedDropPriceCount,
             ],
         ]);
+    }
+
+    /**
+     * Calculate comparable catalogue-wide ROI using the same probability,
+     * exact market-name, freshness and Skinport fee rules as the detail view.
+     * Results are cached because this intentionally covers the entire catalogue.
+     */
+    private function attachCatalogueWideRoi($catalogue, CurrencyConverter $converter)
+    {
+        return Cache::remember('opening:catalogue:roi:v1', now()->addMinutes(10), function () use ($catalogue, $converter) {
+            if (!Schema::hasTable('market_items') || !Schema::hasTable('opening_containers')) {
+                return $catalogue;
+            }
+
+            $records = OpeningContainer::query()
+                ->whereIn('type', ['armory', 'cases', 'capsules', 'souvenir'])
+                ->get(['source_id', 'name', 'type', 'contains', 'contains_rare']);
+
+            $models = [];
+            $candidateNames = collect();
+
+            foreach ($records as $record) {
+                $model = $this->buildProbabilityModel(
+                    $record->type,
+                    $record->contains ?? [],
+                    $record->contains_rare ?? [],
+                    $record->name
+                );
+                $models[(string) $record->source_id] = [
+                    'record' => $record,
+                    'model' => $model,
+                ];
+
+                if (($model['probability_status'] ?? 'unavailable') === 'unavailable' || empty($model['rarity_breakdown'])) {
+                    continue;
+                }
+
+                foreach ($model['drops'] as $drop) {
+                    $base = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
+                    if ($base === '') {
+                        continue;
+                    }
+
+                    if (in_array($record->type, ['cases', 'souvenir'], true)) {
+                        foreach (($drop['wear_probabilities'] ?? []) as $wear => $chance) {
+                            if ((float) $chance <= 0) {
+                                continue;
+                            }
+
+                            $suffix = $wear === 'No wear' ? '' : ' (' . $wear . ')';
+                            $prefix = $record->type === 'souvenir'
+                                ? $this->toSouvenirMarketName($base)
+                                : $base;
+                            $candidateNames->push($prefix . $suffix);
+
+                            if ($record->type === 'cases' && !empty($drop['stattrak_eligible'])) {
+                                $candidateNames->push($this->toStatTrakMarketName($base) . $suffix);
+                            }
+                        }
+                    } else {
+                        $candidateNames->push($base);
+                    }
+                }
+            }
+
+            $candidateNames = $candidateNames->filter()->unique()->values();
+            $quotes = collect();
+            foreach ($candidateNames->chunk(500) as $nameBatch) {
+                $batchQuotes = MarketItem::query()
+                    ->where('game', 'cs2')
+                    ->where('source', 'Skinport')
+                    ->whereIn('market_hash_name', $nameBatch->all())
+                    ->whereNotNull('min_price')
+                    ->where('min_price', '>', 0)
+                    ->get(['market_hash_name', 'min_price', 'currency', 'last_updated'])
+                    ->keyBy('market_hash_name');
+
+                $quotes = $quotes->union($batchQuotes);
+            }
+
+            $usdToDkk = null;
+            try {
+                $usdToDkk = (float) $converter->rateToDkk('USD')['rate'];
+            } catch (Throwable) {
+                // DKK-denominated quotes remain unavailable without a verified rate.
+            }
+
+            $now = now();
+            $opportunityById = $catalogue->keyBy(fn ($item) => (string) $item['id']);
+
+            foreach ($models as $sourceId => $entry) {
+                if (!$opportunityById->has($sourceId)) {
+                    continue;
+                }
+
+                $item = $opportunityById->get($sourceId);
+                $record = $entry['record'];
+                $model = $entry['model'];
+                $item['roi_status'] = 'incomplete';
+                $item['roi_reason'] = 'Complete fresh prices are not available for every possible outcome.';
+
+                if (
+                    ($model['probability_status'] ?? 'unavailable') === 'unavailable'
+                    || empty($model['rarity_breakdown'])
+                    || !is_numeric($item['opening_cost'] ?? null)
+                    || (float) $item['opening_cost'] <= 0
+                ) {
+                    $opportunityById->put($sourceId, $item);
+                    continue;
+                }
+
+                $isVariantPool = in_array($record->type, ['cases', 'souvenir'], true);
+                if ($record->type === 'armory' && collect($model['drops'])->contains(
+                    fn ($drop) => !in_array($drop['rarity'] ?? null, ['High Grade', 'Remarkable', 'Exotic', 'Extraordinary'], true)
+                )) {
+                    $item['roi_reason'] = 'Armory weapon outcomes need wear-specific pricing; this pool is not eligible for exact ROI yet.';
+                    $opportunityById->put($sourceId, $item);
+                    continue;
+                }
+
+                $outcomes = [];
+                $complete = true;
+                $wearModelsAvailable = true;
+
+                foreach ($model['drops'] as $drop) {
+                    $base = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
+                    $variants = [];
+
+                    if ($isVariantPool) {
+                        if (!is_array($drop['wear_probabilities'] ?? null)
+                            || !in_array(($drop['wear_model_status'] ?? null), ['estimated', 'not_required'], true)) {
+                            $wearModelsAvailable = false;
+                            $complete = false;
+                            break;
+                        }
+
+                        $isSouvenir = $record->type === 'souvenir';
+                        $normalProbability = $isSouvenir
+                            ? (float) ($drop['probability'] ?? 0)
+                            : (float) ($drop['normal_probability'] ?? 0);
+                        $statTrakProbability = (float) ($drop['stattrak_probability'] ?? 0);
+
+                        foreach ($drop['wear_probabilities'] as $wear => $wearChance) {
+                            $suffix = $wear === 'No wear' ? '' : ' (' . $wear . ')';
+                            $variants[] = [
+                                'name' => ($isSouvenir ? $this->toSouvenirMarketName($base) : $base) . $suffix,
+                                'probability' => $normalProbability * ((float) $wearChance / 100),
+                            ];
+
+                            if (!$isSouvenir && !empty($drop['stattrak_eligible'])) {
+                                $variants[] = [
+                                    'name' => $this->toStatTrakMarketName($base) . $suffix,
+                                    'probability' => $statTrakProbability * ((float) $wearChance / 100),
+                                ];
+                            }
+                        }
+                    } else {
+                        $variants[] = [
+                            'name' => $base,
+                            'probability' => (float) ($drop['probability'] ?? 0),
+                        ];
+                    }
+
+                    foreach ($variants as $variant) {
+                        if ($variant['probability'] <= 0) {
+                            continue;
+                        }
+
+                        $quote = $quotes->get($variant['name']);
+                        $price = null;
+                        if ($quote) {
+                            $raw = (float) $quote->min_price;
+                            $currency = strtoupper((string) $quote->currency);
+                            if ($currency === 'USD') {
+                                $price = $raw;
+                            } elseif ($currency === 'DKK' && $usdToDkk && $usdToDkk > 0) {
+                                $price = $raw / $usdToDkk;
+                            }
+                        }
+
+                        $fresh = $quote?->last_updated?->gte($now->copy()->subDay()) ?? false;
+                        if ($price === null || !$fresh) {
+                            $complete = false;
+                            continue;
+                        }
+
+                        $net = $this->skinportNetProceeds($price)['net'];
+                        $outcomes[] = [
+                            'probability' => $variant['probability'],
+                            'price' => $price,
+                            'net' => $net,
+                        ];
+                    }
+                }
+
+                $containerFresh = $record->type === 'armory' || !empty($item['container_price_fresh']);
+                if (!$complete || !$containerFresh || empty($outcomes) || !$wearModelsAvailable) {
+                    $item['roi_reason'] = !$containerFresh
+                        ? 'Container quote is missing or older than 24 hours.'
+                        : 'One or more possible outcomes has no exact fresh Skinport quote.';
+                    $opportunityById->put($sourceId, $item);
+                    continue;
+                }
+
+                $totalProbability = array_sum(array_column($outcomes, 'probability'));
+                if ($totalProbability <= 0 || abs($totalProbability - 100) > 0.25) {
+                    $item['roi_reason'] = 'Outcome probabilities do not cover a complete opening.';
+                    $opportunityById->put($sourceId, $item);
+                    continue;
+                }
+
+                $expectedGross = 0.0;
+                $expectedNet = 0.0;
+                $grossBreakEven = 0.0;
+                $netBreakEven = 0.0;
+                foreach ($outcomes as $outcome) {
+                    $chance = $outcome['probability'] / 100;
+                    $expectedGross += $chance * $outcome['price'];
+                    $expectedNet += $chance * $outcome['net'];
+                    if ($outcome['price'] > (float) $item['opening_cost']) {
+                        $grossBreakEven += $outcome['probability'];
+                    }
+                    if ($outcome['net'] > (float) $item['opening_cost']) {
+                        $netBreakEven += $outcome['probability'];
+                    }
+                }
+
+                $cost = (float) $item['opening_cost'];
+                $item['expected_value'] = round($expectedGross, 4);
+                $item['expected_net_value'] = round($expectedNet, 4);
+                $item['roi_percent'] = round((($expectedGross / $cost) - 1) * 100, 2);
+                $item['net_roi_percent'] = round((($expectedNet / $cost) - 1) * 100, 2);
+                $item['ask_above_cost_chance'] = round($grossBreakEven, 4);
+                $item['net_profit_chance'] = round($netBreakEven, 4);
+                $item['roi_status'] = 'complete';
+                $item['roi_reason'] = null;
+                $item['roi_coverage'] = [
+                    'priced' => count($outcomes),
+                    'probability_percent' => round($totalProbability, 4),
+                ];
+                $opportunityById->put($sourceId, $item);
+            }
+
+            return $catalogue->map(fn ($item) => $opportunityById->get((string) $item['id'], $item))->values();
+        });
     }
 
     private function descriptionConfirmsDiscontinued(?string $description): bool
