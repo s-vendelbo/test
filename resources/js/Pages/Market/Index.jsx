@@ -17,6 +17,8 @@ import {
     Target,
     Activity,
     BarChart3,
+    Scale,
+    X,
 } from 'lucide-react';
 
 
@@ -593,12 +595,32 @@ predictionHistory = [],
     const [opportunityWeapon, setOpportunityWeapon] = useState('');
     const [opportunityRarity, setOpportunityRarity] = useState('');
     const [opportunitySort, setOpportunitySort] = useState('adjusted');
+    const [comparisonItems, setComparisonItems] = useState([]);
+    const [comparisonNotice, setComparisonNotice] = useState('');
 
     const marketUrl = game === 'steam'
         ? '/steam-community/market'
         : `/${game}/market`;
 
     const savedIds = watchlistIds.map(Number);
+
+    const toggleComparison = (skin) => {
+        const selected = comparisonItems.some((item) => Number(item.id) === Number(skin.id));
+
+        if (selected) {
+            setComparisonItems((current) => current.filter((item) => Number(item.id) !== Number(skin.id)));
+            setComparisonNotice('');
+            return;
+        }
+
+        if (comparisonItems.length >= 3) {
+            setComparisonNotice('Compare up to three items at a time.');
+            return;
+        }
+
+        setComparisonItems((current) => [...current, skin]);
+        setComparisonNotice('');
+    };
 
     const toggleWatchlist = (skin) => {
         const isSaved = savedIds.includes(Number(skin.id));
@@ -1077,6 +1099,51 @@ predictionHistory = [],
     </span>
 </div>
 
+                    {game !== 'steam' && comparisonItems.length > 0 && (
+                        <section className="sb-market-compare mb-6 rounded-2xl border p-5 sm:p-6" aria-label="Selected skin comparison">
+                            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sv-accent"><Scale size={14} /> Side-by-side research</div>
+                                    <h2 className="mt-2 text-lg font-semibold sv-text">Compare selected skins</h2>
+                                    <p className="mt-1 text-xs sv-muted">Compare current listing context and recorded price movement. This is not a buy or sell recommendation.</p>
+                                </div>
+                                <button type="button" onClick={() => { setComparisonItems([]); setComparisonNotice(''); }} className="sb-market-compare-clear">Clear comparison</button>
+                            </div>
+                            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                {comparisonItems.map((item) => {
+                                    const currentPrice = item.current_price_dkk ?? item.current_price;
+                                    const currentCurrency = item.current_price_dkk !== null && item.current_price_dkk !== undefined ? 'DKK' : (item.current_price_currency || 'DKK');
+                                    return (
+                                        <article key={item.id} className="sb-market-compare-card">
+                                            <div className="flex items-start gap-3">
+                                                <div className="sb-market-compare-art">
+                                                    {item.image_url ? <img src={item.image_url} alt="" loading="lazy" decoding="async" /> : <Store size={20} />}
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="line-clamp-2 text-sm font-semibold sv-text">{item.market_hash_name}</p>
+                                                    <p className="mt-1 text-[11px] sv-muted">{item.weapon_name || 'Market item'} · {item.exterior || 'Unknown exterior'}</p>
+                                                </div>
+                                                <button type="button" onClick={() => setComparisonItems((current) => current.filter((entry) => Number(entry.id) !== Number(item.id)))} className="sb-market-compare-remove" aria-label={`Remove ${item.market_hash_name} from comparison`}><X size={15} /></button>
+                                            </div>
+                                            <div className="mt-4 border-t sv-border pt-3">
+                                                <p className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Current listing price</p>
+                                                <p className="mt-1 text-xl font-semibold tabular-nums sv-text">{currentPrice !== null && currentPrice !== undefined ? formatMoney(currentPrice, currentCurrency) : 'No price available'}</p>
+                                            </div>
+                                            <div className="mt-4 grid grid-cols-2 gap-3">
+                                                <div><p className="text-[10px] sv-muted">24-hour move</p><div className="mt-1">{currentPrice !== null && currentPrice !== undefined ? <PriceChange current={item.current_price} previous={item.price_24h_ago} /> : <span className="text-xs sv-muted">—</span>}</div></div>
+                                                <div><p className="text-[10px] sv-muted">7-day move</p><div className="mt-1">{currentPrice !== null && currentPrice !== undefined ? <PriceChange current={item.current_price} previous={item.price_7d_ago} /> : <span className="text-xs sv-muted">—</span>}</div></div>
+                                                <div><p className="text-[10px] sv-muted">Rarity</p><p className="mt-1 text-xs sv-text">{item.rarity || '—'}</p></div>
+                                                <div><p className="text-[10px] sv-muted">Listings</p><p className="mt-1 text-xs sv-text tabular-nums">{item.quantity !== null && item.quantity !== undefined ? Number(item.quantity).toLocaleString() : '—'}</p></div>
+                                            </div>
+                                            <Link href={`/${game}/market/${item.id}`} className="sb-market-compare-link mt-4 inline-flex items-center gap-1 text-xs font-semibold">Open item details <span aria-hidden="true">→</span></Link>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                            {comparisonNotice && <p className="mt-3 text-xs sv-muted" role="status">{comparisonNotice}</p>}
+                        </section>
+                    )}
+
                    <div className="sb-market-results overflow-hidden rounded-2xl border sv-border sv-surface">
                         <div className={`hidden gap-4 border-b border-white/10 px-6 py-4 text-xs font-medium uppercase tracking-wider text-zinc-500 xl:grid ${game === 'steam' ? 'grid-cols-[minmax(0,2fr)_1fr_0.8fr_0.8fr_1fr]' : 'grid-cols-[minmax(0,2fr)_0.8fr_0.8fr_0.8fr_1fr_auto]'}`}>
                             <span>{game === 'steam' ? 'Item' : 'Skin'}</span>
@@ -1090,6 +1157,7 @@ predictionHistory = [],
                         {skins.data.length > 0 ? (
                             skins.data.map((skin) => {
                                 const isSaved = savedIds.includes(Number(skin.id));
+                                const isCompared = comparisonItems.some((item) => Number(item.id) === Number(skin.id));
                                 const hasTarget =
                                     watchlistTargets[skin.id] !== null &&
                                     watchlistTargets[skin.id] !== undefined;
@@ -1198,10 +1266,20 @@ predictionHistory = [],
                                         </div>
 
                                         {game !== 'steam' && (
-                                        <div className="flex justify-end">
+                                        <div className="flex flex-wrap justify-end gap-2">
                                             <button
                                                 type="button"
-                                                onClick={() => toggleWatchlist(skin)}
+                                                onClick={() => toggleComparison(skin)}
+                                                title={isCompared ? 'Remove from comparison' : 'Add to comparison'}
+                                                aria-pressed={isCompared}
+                                                className={`sb-market-compare-trigger ${isCompared ? 'is-selected' : ''}`}
+                                            >
+                                                <Scale size={15} />
+                                                <span>{isCompared ? 'Comparing' : 'Compare'}</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleWatchlist(skin)
                                                 title={isSaved ? 'Remove from watchlist' : 'Add to watchlist'}
                                                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                                                     isSaved
