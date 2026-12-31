@@ -23,6 +23,7 @@ use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\MarketIntelligenceController;
 use App\Http\Controllers\ItemLibraryController;
 use App\Http\Controllers\OpeningController;
+use App\Http\Controllers\AdvancedController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -156,6 +157,10 @@ Route::post('/steam-community/snapshots', [SteamCommunitySnapshotController::cla
 
         Route::delete('/watchlist/{marketItem}', [WatchlistController::class, 'destroy'])
             ->name('watchlist.destroy');
+
+        // Advanced market terminal
+        Route::get('/advanced', [AdvancedController::class, 'index'])
+            ->name('advanced.index');
 
         // Analytics and market intelligence
         Route::get('/analytics', [AnalyticsController::class, 'index'])
