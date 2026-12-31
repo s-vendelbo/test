@@ -33,7 +33,11 @@ class EvaluateInvestmentReports extends Command
                 $key = (string) $days;
                 if (($tracking[$key]['status'] ?? 'tracking') === 'evaluated') continue;
 
-                $target = Carbon::parse($row->created_at)->addDays($days);
+                $snapshot = $row->forecast_snapshot ?? [];
+                $horizon = $snapshot['horizons'][$key] ?? [];
+                $target = isset($horizon['target_at'])
+                    ? Carbon::parse($horizon['target_at'])
+                    : Carbon::parse($row->created_at)->addDays($days);
                 if (now()->lt($target)) continue;
 
                 $actual = MarketPriceHistory::query()
@@ -55,12 +59,19 @@ class EvaluateInvestmentReports extends Command
                     ->first(['price', 'recorded_at']);
 
                 if (!$actual) {
-                    $waiting++;
+                    if (now()->gt($target->copy()->addDays(7))) {
+                        $tracking[$key] = [
+                            'status' => 'unavailable',
+                            'target_at' => $target->toIso8601String(),
+                            'reason' => 'No valid price observation in the seven-day evaluation window.',
+                            'evaluated_at' => now()->toIso8601String(),
+                        ];
+                        $changed = true;
+                    } else {
+                        $waiting++;
+                    }
                     continue;
                 }
-
-                $snapshot = $row->forecast_snapshot ?? [];
-                $horizon = $snapshot['horizons'][$key] ?? [];
                 $expected = (float) ($horizon['expected_price'] ?? 0);
                 $entry = (float) $row->entry_price;
                 $feePercent = config('market.skinport.sell_fee_percent');
