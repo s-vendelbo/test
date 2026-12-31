@@ -1154,7 +1154,7 @@ const safeCollectionPage = Math.min(
                         </div>
                     </div>
 
-                    <div id="portfolio-performance">
+                    <div id="portfolio-performance" className="sb-deferred-section">
                     <Panel
                         title="Portfolio performance history"
                         subtitle={`Daily portfolio snapshots. Values displayed in ${currency}. Weekly and monthly views show the latest snapshot in each period.`}
@@ -1808,7 +1808,7 @@ const safeCollectionPage = Math.min(
 
                     </details>
 
-                    <div id="portfolio-holdings">
+                    <div id="portfolio-holdings" className="sb-deferred-section">
                     <Panel
                         title="Holdings"
                         subtitle={`Your grouped inventory with estimated market value, recorded cost basis and item-level return. Unpriced or incomplete records stay clearly marked. Values displayed in ${currency}.`}
