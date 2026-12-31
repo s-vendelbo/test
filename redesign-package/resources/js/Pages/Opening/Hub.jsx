@@ -79,7 +79,7 @@ function OpportunityCard({ item, index, featured = false }) {
                 <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold ${status.tone === 'good' ? 'text-emerald-500' : status.tone === 'warn' ? 'text-amber-500' : 'sv-muted'}`}>
                     <Clock3 size={12} /> {status.label}
                 </span>
-                <span className="inline-flex w-full items-center justify-between rounded-lg px-3 py-2 text-[11px] font-bold transition group-hover:brightness-110" style={{ color: 'var(--sv-accent-contrast, white)', background: 'var(--sv-accent-strong)' }}>
+                <span className="inline-flex w-full items-center justify-between rounded-lg px-3 py-2 text-[11px] font-bold transition group-hover:brightness-110" style={{ color: 'var(--sv-accent)', background: 'var(--sv-accent-soft)', border: '1px solid color-mix(in srgb, var(--sv-accent) 32%, transparent)' }}>
                     Analyse container <ArrowUpRight size={14} />
                 </span>
             </div>
@@ -157,7 +157,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                                 const active = category === filter.id;
                                 const count = filter.id === 'all' ? openingOpportunities.length : (counts[filter.id] || 0);
                                 return (
-                                    <button key={filter.id} type="button" onClick={() => setCategory(filter.id)} aria-pressed={active} className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition" style={active ? { color: 'var(--sv-accent-contrast, white)', background: 'var(--sv-accent-strong)', borderColor: 'var(--sv-accent)' } : { color: 'var(--sv-muted)', background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }}>
+                                    <button key={filter.id} type="button" onClick={() => setCategory(filter.id)} aria-pressed={active} className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition" style={active ? { color: 'var(--sv-accent)', background: 'var(--sv-accent-soft)', borderColor: 'var(--sv-accent)' } : { color: 'var(--sv-muted)', background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }}>
                                         <Icon size={14} /> {filter.label}
                                         <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ background: active ? 'rgba(255,255,255,.16)' : 'var(--sv-surface-secondary)' }}>{count}</span>
                                     </button>
