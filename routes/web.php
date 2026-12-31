@@ -51,6 +51,8 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('/watchlist', '/cs2/watchlist');
 
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::post('/admin/maintenance', [AdminMaintenanceController::class, 'start'])->name('admin.maintenance.start');
+    Route::get('/admin/maintenance/status', [AdminMaintenanceController::class, 'status'])->name('admin.maintenance.status');
 
     // Account settings
     Route::get('/settings', fn () => Inertia\Inertia::render('Settings/Index'))
