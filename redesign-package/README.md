@@ -52,7 +52,9 @@ No database migration or backend route replacement is included. The Steam authen
 
 - Hardened the shared market price-change display so missing, zero, non-numeric or incomplete price pairs render as unavailable instead of producing `NaN` or misleading zero-price movements. Gain/loss colours now use the shared semantic theme tokens.
 
-- Extended the exposure and allocation view to Steam Community inventories by grouping priced items into their existing item types and weighting each type by owned quantity. The Steam view now shows meaningful composition instead of an empty allocation panel; values remain limited to items with a DKK market price.\n\n## Existing workspace features retained
+- Extended the exposure and allocation view to Steam Community inventories by grouping priced items into their existing item types and weighting each type by owned quantity. The Steam view now shows meaningful composition instead of an empty allocation panel; values remain limited to items with a DKK market price.
+
+## Existing workspace features retained
 
 The earlier redesign work remains included: shared theme and accent preferences, currency and decimal formatting, compact layout, reduced motion, portfolio sorting, confirmation preferences, account-backed untradable filtering, the refreshed dashboard and portfolio, market intelligence, leaderboard, community, Steam Community pages, watchlist, transactions, alerts and library.
 
