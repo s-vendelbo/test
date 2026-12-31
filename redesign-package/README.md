@@ -74,6 +74,7 @@ See [PRODUCT_ROADMAP.md](./PRODUCT_ROADMAP.md) for the planned multi-market pric
 - `resources/css/app.css`
 - `resources/js/app.jsx`
 - `resources/js/lib/appSettings.js`
+- `resources/js/lib/theme.js`
 - `resources/js/hooks/useCurrency.js`
 - `resources/js/Layouts/AppLayout.jsx`
 - `resources/js/Pages/Analytics.jsx`
