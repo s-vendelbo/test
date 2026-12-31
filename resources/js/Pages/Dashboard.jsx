@@ -222,7 +222,7 @@ export default function Dashboard({
     const inventoryEntries = Number(stats.unique_items || 0);
     const pricedEntries = Number(stats.priced_items || 0);
     const pricingCoverage = inventoryEntries > 0 ? (pricedEntries / inventoryEntries) * 100 : 0;
-    const marketPath = isSteam ? '/steam-community/market' : `/${game}/market';
+    const marketPath = isSteam ? '/steam-community/market' : `/${game}/market`;
 
     return (
         <AppLayout title={isSteam ? 'Steam Dashboard' : 'Market Dashboard'}>
