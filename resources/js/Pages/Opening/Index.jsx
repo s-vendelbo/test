@@ -533,7 +533,7 @@ export default function Index({
 
                                 {Array.isArray(selected.drops) && selected.drops.length > 0 ? (
                                     <>
-                                    {selected.type === 'cases' && (
+                                    {['cases', 'souvenir'].includes(selected.type) && (
                                         <div className="border-b sv-border px-4 py-3">
                                             <p className="text-[10px] leading-5 sv-muted">
                                                 Item chances split the published rarity odds equally within each tier. Eligible skins have a 10% StatTrak roll. Wear chances are estimates from community-measured float data fitted to each skin's min/max float; Valve does not publish wear odds.
