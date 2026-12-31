@@ -35,6 +35,14 @@ class WeeklyInvestmentResearchService
             ->whereIn('market_item_id', $items->pluck('id'))
             ->where('provider', 'Skinport')
             ->where('price', '>', 0)
+            ->whereNotExists(function ($flags) {
+                $flags->selectRaw('1')->from('market_price_flags as flags')
+                    ->whereColumn('flags.market_item_id', 'market_price_histories.market_item_id')
+                    ->whereColumn('flags.provider', 'market_price_histories.provider')
+                    ->whereColumn('flags.currency', 'market_price_histories.currency')
+                    ->where('flags.status', 'suspicious')->whereNull('flags.reviewed_at')
+                    ->whereRaw('ABS(market_price_histories.price - flags.observed_price) <= GREATEST(ABS(flags.observed_price) * 0.01, 0.01)');
+            })
             ->groupBy('market_item_id', 'currency')
             ->get()
             ->keyBy(fn ($row) => $row->market_item_id . '|' . $row->currency);
