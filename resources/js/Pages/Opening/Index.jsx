@@ -117,7 +117,7 @@ export default function Index({
                     </div>
                     <div className="flex items-center gap-2 self-start rounded-full border sv-border sv-panel-soft px-3 py-2 text-xs sv-muted sm:self-auto">
                         <span className="h-2 w-2 rounded-full bg-amber-400" />
-                        {openingMeta.roi_enabled ? 'ROI model active' : 'ROI awaiting verified odds'}
+                        {openingMeta.roi_enabled ? 'ROI model active' : openingMeta.selected_odds_available ? 'Official rarity odds loaded' : 'Rarity odds unavailable'}
                     </div>
                 </header>
 
