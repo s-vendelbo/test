@@ -297,7 +297,7 @@ class OpeningController extends Controller
         // possible drop and the opening cost have a fresh market price.
         if (
             is_array($selectedContainer) &&
-            in_array(($selectedContainer['type'] ?? null), ['capsules'], true) &&
+            in_array(($selectedContainer['type'] ?? null), ['capsules', 'armory'], true) &&
             !empty($selectedContainer['opening_cost']) &&
             !empty($selectedContainer['rarity_breakdown']) &&
             !empty($selectedContainer['drops'])
@@ -305,7 +305,15 @@ class OpeningController extends Controller
             $containerCostIsFresh = ($selectedContainer['type'] ?? null) === 'armory'
                 || !empty($selectedContainer['container_price_fresh']);
 
+            // Armory weapon skins have wear-condition variants; only sticker and charm
+            // pools are eligible for this exact-price calculation until wear odds are modelled.
+            $armoryPoolHasNoWearVariants = ($selectedContainer['type'] ?? null) !== 'armory'
+                || collect($selectedContainer['drops'])->every(
+                    fn ($drop) => in_array($drop['rarity'] ?? null, ['High Grade', 'Remarkable', 'Exotic', 'Extraordinary'], true)
+                );
+
             $allExactDropPricesCovered = $containerCostIsFresh
+                && $armoryPoolHasNoWearVariants
                 && collect($selectedContainer['drops'])->every(
                     fn ($drop) => ($drop['price'] ?? null) !== null
                         && !empty($drop['price_is_exact'])
@@ -410,8 +418,7 @@ class OpeningController extends Controller
      */
     private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = []): array
     {
-        // Keep published disclosures distinct from estimates. Valve has not published
-        // an Armory-specific probability table, so those tier weights are explicitly estimates.
+        // Keep each container's published probability table tied to its actual rarity pool.
         $probabilityMeta = match ($type) {
             'cases' => [
                 'probability_label' => 'Published case odds',
@@ -429,9 +436,9 @@ class OpeningController extends Controller
                 'probability_status' => 'published',
             ],
             'armory' => [
-                'probability_label' => 'Estimated Armory odds',
-                'probability_source' => 'Estimated 5× rarity progression · Valve has not published Armory odds',
-                'probability_status' => 'estimated',
+                'probability_label' => 'Published Armory odds',
+                'probability_source' => 'Perfect World probability disclosure · Armory weapon, sticker and charm pools',
+                'probability_status' => 'published',
             ],
             default => [
                 'probability_label' => 'Odds unavailable',
