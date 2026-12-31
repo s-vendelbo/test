@@ -46,7 +46,6 @@ const navigation = [
             { label: 'Opening', href: '/opening', icon: Sparkles },
             { label: 'Market Explorer', href: '/market', icon: ShoppingBag },
             { label: 'Market Insights', href: '/analytics', icon: ChartNoAxesCombined },
-            { label: 'Watchlist', href: '/watchlist', icon: Bookmark },
         ],
     },
     {
@@ -383,6 +382,16 @@ function AccountMenu({ user }) {
                     </div>
 
                     <div className="space-y-1 p-2">
+                        <Link
+                            href="/watchlist"
+                            onClick={() => setOpen(false)}
+                            role="menuitem"
+                            className="flex items-center justify-between rounded-xl px-3 py-3 text-xs sv-text transition hover:bg-[var(--sv-surface-hover)]"
+                        >
+                            <span className="flex items-center gap-3"><Bookmark size={15} className="sv-muted" />Watchlist</span>
+                            <ChevronRight size={14} className="sv-muted" />
+                        </Link>
+
                         <Link
                             href="/settings"
                             onClick={() => setOpen(false)}
@@ -794,17 +803,6 @@ const switchGame = (game) => {
     <NavLinks url={url} collapsed={collapsed} selectedGame={selectedGame} isAdmin={!!user?.is_admin} />
 
 
-    {!collapsed && (
-        <div className="mx-1 mt-10 rounded-2xl border sv-border bg-[var(--sv-surface)] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold sv-text">
-                <Activity size={15} className="sv-accent" />
-                Market pricing
-            </div>
-            <p className="mt-2 text-[11px] leading-5 sv-muted">
-                Displayed values are estimates from available listings. Actual sale prices can differ.
-            </p>
-        </div>
-    )}
 </div>
             </aside>
 
