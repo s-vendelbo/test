@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Support\\Facades\\Cache;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Schema;
-use Inertia\\Inertia;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
 
 class AdminController extends Controller
 {
@@ -31,6 +31,38 @@ class AdminController extends Controller
                 return DB::table($table)->max($column);
             };
 
+            $table = 'market_items';
+            $available = Schema::hasTable($table);
+            $hasPrice = $available && Schema::hasColumn($table, 'min_price');
+            $hasUpdated = $available && Schema::hasColumn($table, 'last_updated');
+            $hasImage = $available && Schema::hasColumn($table, 'image_url');
+
+            $pricing = [
+                'total' => $available ? DB::table($table)->count() : null,
+                'missing_or_zero' => $hasPrice
+                    ? DB::table($table)->whereNull('min_price')->orWhere('min_price', '<=', 0)->count()
+                    : null,
+                'stale' => $hasUpdated
+                    ? DB::table($table)->whereNull('last_updated')->orWhere('last_updated', '<', now()->subHours(24))->count()
+                    : null,
+                'future_timestamps' => $hasUpdated
+                    ? DB::table($table)->where('last_updated', '>', now()->addMinutes(5))->count()
+                    : null,
+                'missing_images' => $hasImage
+                    ? DB::table($table)->whereNull('image_url')->orWhere('image_url', '')->count()
+                    : null,
+                'latest_update' => $latestTimestamp($table, 'last_updated'),
+            ];
+
+            $sources = $available && Schema::hasColumn($table, 'source')
+                ? DB::table($table)
+                    ->select('source', DB::raw('COUNT(*) as total'))
+                    ->groupBy('source')
+                    ->orderByDesc('total')
+                    ->limit(8)
+                    ->get()
+                : [];
+
             return [
                 'users' => $count('users'),
                 'market_items' => $count('market_items'),
@@ -38,16 +70,15 @@ class AdminController extends Controller
                 'steam_inventory_items' => $count('steam_inventory_items'),
                 'transactions' => $count('transactions'),
                 'predictions' => $count('market_predictions'),
-                'latest_user' => Schema::hasTable('users')
-                    ? DB::table('users')->select('id', 'name', 'email', 'steam_name', 'created_at')
-                        ->latest('created_at')->first()
-                    : null,
+                'failed_jobs' => $count('failed_jobs'),
                 'recent_users' => Schema::hasTable('users')
                     ? DB::table('users')->select('id', 'name', 'email', 'steam_name', 'steam_id', 'created_at')
                         ->latest('created_at')->limit(8)->get()
                     : [],
-                'market_updated_at' => $latestTimestamp('market_items', 'last_updated'),
+                'market_updated_at' => $pricing['latest_update'],
                 'steam_market_updated_at' => $latestTimestamp('steam_community_market_items', 'last_synced_at'),
+                'pricing' => $pricing,
+                'market_sources' => $sources,
                 'generated_at' => now()->toIso8601String(),
             ];
         });
