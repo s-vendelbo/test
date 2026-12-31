@@ -85,6 +85,7 @@ class AdminController extends Controller
 
         return Inertia::render('Admin/Index', [
             'stats' => $stats,
+            'maintenance' => Cache::get('admin.maintenance.status', ['state' => 'idle']),
             'system' => [
                 'environment' => app()->environment(),
                 'php' => PHP_VERSION,
