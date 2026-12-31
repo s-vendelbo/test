@@ -579,6 +579,12 @@ class OpeningController extends Controller
             'costAssumptions' => [
                 'armory_star_usd' => (float) config('opening.armory_star_usd', 0.40),
                 'case_key_usd' => (float) config('opening.case_key_usd', 2.49),
+                'capsule_key_usd' => (float) config('opening.capsule_key_usd', 0.99),
+            ],
+            'feeAssumptions' => [
+                'standard_fee_percent' => (float) config('opening.skinport_standard_fee', 0.08) * 100,
+                'high_value_fee_percent' => (float) config('opening.skinport_high_value_fee', 0.06) * 100,
+                'high_value_threshold_usd' => (float) config('opening.skinport_high_value_threshold_usd', 1000.00),
             ],
             'dataStatus' => [
                 'container_catalogue' => $data['catalogueReady'] ? 'complete' : 'not_connected',
