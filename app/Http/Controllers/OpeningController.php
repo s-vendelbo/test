@@ -1282,13 +1282,15 @@ class OpeningController extends Controller
             return null;
         }
 
-        // Raw float intervals and measured shares from CSFloat's 2020 analysis.
+        // Treat the measured shares as a piecewise density over actual raw-float
+        // intervals. Intersect those intervals with this skin's real float range
+        // and each wear band, then normalize within the skin's possible range.
         $rawBands = [
             [0.00, 0.07, 0.03],
-            [0.08, 0.15, 0.24],
-            [0.16, 0.38, 0.33],
-            [0.39, 0.45, 0.24],
-            [0.46, 1.00, 0.16],
+            [0.07, 0.15, 0.24],
+            [0.15, 0.38, 0.33],
+            [0.38, 0.45, 0.24],
+            [0.45, 1.00, 0.16],
         ];
         $wearBands = [
             'Factory New' => [0.00, 0.07],
@@ -1298,25 +1300,44 @@ class OpeningController extends Controller
             'Battle-Scarred' => [0.45, 1.00],
         ];
 
-        $result = [];
+        $masses = [];
 
         foreach ($wearBands as $wear => [$wearMin, $wearMax]) {
-            // Map the final wear interval back to the original 0–1 random draw.
-            // The measured raw-float distribution contains gaps between wear bands.
-            $uMin = max(0.0, ($wearMin - $minimum) / $range);
-            $uMax = min(1.0, ($wearMax - $minimum) / $range);
-            $probability = 0.0;
+            $intersectionMin = max($minimum, $wearMin);
+            $intersectionMax = min($maximum, $wearMax);
+            $mass = 0.0;
 
-            if ($uMax > $uMin) {
+            if ($intersectionMax > $intersectionMin) {
                 foreach ($rawBands as [$bandMin, $bandMax, $share]) {
-                    $overlap = max(0.0, min($uMax, $bandMax) - max($uMin, $bandMin));
+                    $overlap = max(
+                        0.0,
+                        min($intersectionMax, $bandMax) - max($intersectionMin, $bandMin)
+                    );
+
                     if ($overlap > 0) {
-                        $probability += ($overlap / ($bandMax - $bandMin)) * $share;
+                        $mass += ($overlap / ($bandMax - $bandMin)) * $share;
                     }
                 }
             }
 
-            $result[$wear] = round($probability * 100, 6);
+            $masses[$wear] = $mass;
+        }
+
+        $totalMass = array_sum($masses);
+        if ($totalMass <= 0) {
+            return null;
+        }
+
+        $result = [];
+        foreach ($masses as $wear => $mass) {
+            $result[$wear] = round(($mass / $totalMass) * 100, 6);
+        }
+
+        // Correct rounding drift so the wear probabilities total exactly 100%.
+        $difference = 100 - array_sum($result);
+        if (abs($difference) > 0) {
+            $largestWear = array_search(max($result), $result, true);
+            $result[$largestWear] = round($result[$largestWear] + $difference, 6);
         }
 
         return $result;
