@@ -285,7 +285,7 @@ export default function Dashboard({
                             <BreakdownPanel title="Inventory by game" description="Estimated value grouped by the associated game." rows={gameBreakdown} labelKey="game" formatMoney={formatMoney} />
                         </section>
 
-                        <section className="sb-dashboard-note">
+                        <section className="sb-deferred-section sb-dashboard-note">
                             <div className="sb-dashboard-note-icon"><Activity size={17} /></div>
                             <div>
                                 <p className="text-xs font-semibold sv-text">Keep value and cash-out expectations separate</p>
@@ -313,7 +313,7 @@ export default function Dashboard({
                             ) : <EmptyState>No listing data is available yet.</EmptyState>}
                         </section>
 
-                        <section className="grid gap-5 xl:grid-cols-2">
+                        <section className="sb-deferred-section grid gap-5 xl:grid-cols-2">
                             <div className="min-w-0">
                                 <SectionHeading eyebrow="24-hour movement" title="Top gainers" description="Largest positive price changes in the available history window." href={`/${game}/analytics`} icon={TrendingUp} />
                                 {gainers.length ? <div className="flex gap-3 overflow-x-auto pb-3">{gainers.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} mode="movement" />)}</div> : <EmptyState>No positive price movements are available right now.</EmptyState>}
