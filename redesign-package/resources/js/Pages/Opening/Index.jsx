@@ -18,6 +18,9 @@ export default function Index({ armoryCollections = [], stickerItems = [], costA
     const [stars, setStars] = useState('5');
     const [passCost, setPassCost] = useState('');
     const [keyCost, setKeyCost] = useState(String(costAssumptions.case_key_usd ?? 2.49));
+    const [casePrice, setCasePrice] = useState('0');
+    const [capsulePrice, setCapsulePrice] = useState('0');
+    const [souvenirPrice, setSouvenirPrice] = useState('0');
     const [capsuleKeyCost, setCapsuleKeyCost] = useState('0');
     const current = sections.find((section) => section.id === active);
     const armoryCost = Number(stars || 0) * Number(costAssumptions.armory_star_usd || 0);
@@ -30,10 +33,12 @@ export default function Index({ armoryCollections = [], stickerItems = [], costA
     const openingCost = active === 'armory'
         ? effectiveArmoryCost
         : active === 'cases'
-            ? Number(keyCost || 0)
+            ? Number(keyCost || 0) + Number(casePrice || 0)
             : active === 'stickers'
-                ? Number(capsuleKeyCost || 0)
-                : 0;
+                ? Number(capsuleKeyCost || 0) + Number(capsulePrice || 0)
+                : active === 'souvenir'
+                    ? Number(souvenirPrice || 0)
+                    : 0;
 
     return (
         <AppLayout title="Opening">
@@ -83,9 +88,9 @@ export default function Index({ armoryCollections = [], stickerItems = [], costA
                                 <Field label="Armory Pass price (USD)" value={passCost} onChange={setPassCost} />
                                 <p className="text-xs sv-muted">Assumption: one Star = {money(costAssumptions.armory_star_usd)}. Optional pass cost is spread over 40 Stars as a planning estimate. Enter the actual pass price if you want to include it.</p>
                             </div>}
-                            {active === 'cases' && <div className="mt-4"><Field label="Case key (USD)" value={keyCost} onChange={setKeyCost}/><p className="mt-2 text-xs sv-muted">Default assumption: {money(costAssumptions.case_key_usd)} per key. The case purchase price is additional and must be included separately.</p></div>}
-                            {active === 'stickers' && <div className="mt-4"><Field label="Capsule key (USD)" value={capsuleKeyCost} onChange={setCapsuleKeyCost}/><p className="mt-2 text-xs sv-muted">Some capsules are free to open; older capsules may require a key. Select zero for a free capsule.</p></div>}
-                            {active === 'souvenir' && <p className="mt-4 text-sm sv-muted">Opening fee: free. The package acquisition cost is separate and can vary by package.</p>}
+                            {active === 'cases' && <div className="mt-4"><Field label="Case purchase price (USD)" value={casePrice} onChange={setCasePrice}/><Field label="Case key (USD)" value={keyCost} onChange={setKeyCost}/><p className="mt-2 text-xs sv-muted">Default assumption: {money(costAssumptions.case_key_usd)} per key. The case purchase price is additional and must be included separately.</p></div>}
+                            {active === 'stickers' && <div className="mt-4"><Field label="Capsule purchase price (USD)" value={capsulePrice} onChange={setCapsulePrice}/><Field label="Capsule key (USD)" value={capsuleKeyCost} onChange={setCapsuleKeyCost}/><p className="mt-2 text-xs sv-muted">Some capsules are free to open; older capsules may require a key. Select zero for a free capsule.</p></div>}
+                            {active === 'souvenir' && <p className="mt-4 text-sm sv-muted"><Field label="Souvenir package purchase price (USD)" value={souvenirPrice} onChange={setSouvenirPrice}/><p className="mt-2 text-xs sv-muted">Opening fee: free. The package purchase price is included in the estimate.</p></p>}
                             <div className="mt-5 rounded-xl bg-[var(--sv-accent)]/10 p-4"><p className="text-xs sv-muted">Estimated cost per opening</p><p className="mt-1 text-3xl font-semibold sv-text">{money(openingCost)}</p><p className="mt-2 text-[11px] sv-muted">Cost model only — expected return is withheld until drop odds and prices are verified.</p></div>
                         </section>
                         <section className="rounded-2xl border sv-border sv-surface p-5">
