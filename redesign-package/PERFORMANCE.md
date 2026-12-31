@@ -6,6 +6,8 @@
 - Item artwork continues to use the existing marketplace/community image URLs with lazy loading and asynchronous decoding. The app does not download the full catalogue of skins into the deployment.
 - Route-level Inertia page resolution already uses Vite's dynamic page imports, so pages are split into separate chunks instead of being bundled into one giant initial page module.
 - Steam Community portfolio and dashboard controllers now select only the database columns their views use. The portfolio response omits unused Steam descriptions and tag arrays, while the dashboard sends a compact top-item projection instead of full Eloquent records. Steam icon hashes are normalized to their CDN image URL in the portfolio payload.
+- The Steam dashboard no longer sends a second copy of the same top-item list in a separate Inertia prop; the dashboard already reads the compact list from `marketOverview.mostListed`. Portfolio snapshot queries now select only the four columns used by the chart.
+- The shared Portfolio page now presents Steam-specific item-type filters and marketability/pricing columns. The Steam buy-price action links to the transaction ledger rather than implying purchase-cost data is already reflected in portfolio P/L.
 
 ## Should item images be stored locally?
 
