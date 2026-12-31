@@ -36,6 +36,7 @@ class InvestmentAiResearchService
                 ->post('https://api.openai.com/v1/chat/completions', [
                     'model' => config('investment.ai.model', 'gpt-4.1-mini'),
                     'temperature' => 0.2,
+                    'max_completion_tokens' => 1800,
                     'response_format' => ['type' => 'json_object'],
                     'messages' => [
                         [
