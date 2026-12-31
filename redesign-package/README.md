@@ -199,3 +199,5 @@ Souvenir valuation:
 - Souvenir wear probabilities reuse the CSFloat community-measured float model as an estimate. Valve has not published souvenir wear odds; the Souvenir sticker premium is not separately modelled.
 
 - DreamHack 2013 and EMS One 2014 souvenir packages remain visible but have no probability model because their drop pools span multiple collections and the selection rule is not verified.
+
+- Capsule key pricing is separate from weapon-case key pricing: $0.99 for the three legacy key capsules; $2.49 for weapon cases. All other sticker/autograph capsules open without a key.
