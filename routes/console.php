@@ -54,3 +54,8 @@ Schedule::command('portfolio:capture-snapshots')
     // ->dailyAt('23:55')
     ->hourly()
     ->withoutOverlapping();
+
+// Run admin-requested maintenance without a separate queue worker.
+Schedule::command('admin:run-maintenance')
+    ->everyMinute()
+    ->withoutOverlapping(180);
