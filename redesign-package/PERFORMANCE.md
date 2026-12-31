@@ -9,6 +9,7 @@
 - The Steam dashboard no longer sends a second copy of the same top-item list in a separate Inertia prop; the dashboard already reads the compact list from `marketOverview.mostListed`. Portfolio snapshot queries now select only the four columns used by the chart.
 - The shared Portfolio page now presents Steam-specific item-type filters and marketability/pricing columns. The Steam buy-price action links to the transaction ledger rather than implying purchase-cost data is already reflected in portfolio P/L.
 - Steam transaction summaries now match sale quantities to recorded purchase lots using FIFO by item and date. Purchase fees are included in unit cost and sale fees reduce net proceeds. Per-sale realised profit is shown only when the full sale quantity has known purchase cost and both currency conversions are available; unmatched sales are excluded and surfaced in cost-basis coverage.
+- The Steam transaction history query now selects only the fields used by the ledger, and no longer eager-loads the inventory-item relation that the page does not display. Full history is still loaded for client-side filtering, so server pagination remains a future improvement for very large ledgers.
 
 ## Should item images be stored locally?
 
