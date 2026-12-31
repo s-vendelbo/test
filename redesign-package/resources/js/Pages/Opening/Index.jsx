@@ -562,17 +562,18 @@ export default function Index({
                                     )}
                                     <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                                         {selected.drops.map((drop, index) => (
-                                            <div key={drop.id || `${drop.name}-${index}`} className="flex min-w-0 items-center gap-3 rounded-xl border sv-border sv-panel-soft p-2.5">
+                                            <div key={drop.id || `${drop.name}-${index}`} className="group/drop relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border p-2.5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg" style={{ borderColor: rarityColors[drop.rarity] || '#64748b', background: `linear-gradient(125deg, color-mix(in srgb, ${rarityColors[drop.rarity] || "#64748b"} 24%, var(--sv-surface)), color-mix(in srgb, ${rarityColors[drop.rarity] || "#64748b"} 8%, var(--sv-surface-secondary)) 62%, var(--sv-surface))` }}>
                                                 {drop.image_url ? (
-                                                    <img src={drop.image_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
+                                                    <img src={drop.image_url} alt="" loading="lazy" decoding="async" className="relative h-12 w-12 shrink-0 object-contain drop-shadow-md transition duration-200 group-hover/drop:scale-110" />
                                                 ) : (
                                                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg sv-surface">
                                                         <Package size={16} className="sv-muted" />
                                                     </div>
                                                 )}
-                                                <div className="min-w-0">
+                                                <div className="pointer-events-none absolute -right-7 -top-8 h-20 w-20 rounded-full opacity-20 blur-2xl" style={{ background: rarityColors[drop.rarity] || '#64748b' }} />
+                                                <div className="relative min-w-0">
                                                     <p className="truncate text-xs font-semibold sv-text">{drop.name}</p>
-                                                    <p className="mt-1 truncate text-[10px] sv-muted">
+                                                    <p className="mt-1 truncate text-[10px] font-semibold" style={{ color: rarityColors[drop.rarity] || 'var(--sv-muted)' }}>
                                                         {drop.rarity || (drop.is_rare ? 'Rare drop' : 'Rarity not listed')}
                                                         {drop.probability != null ? ` · ${percent(drop.probability)}` : ''}
                                                     </p>
@@ -667,7 +668,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
     return (
         <div className="space-y-4 sv-panel-soft p-4 sm:p-5">
             <div
-                className="flex h-14 w-full overflow-hidden rounded-xl border sv-border"
+                className="flex h-[76px] w-full overflow-hidden rounded-xl border sv-border"
                 role="img"
                 aria-label={rarities.map((rarity) => `${rarity.name}: ${percent(mode === 'value' ? rarity.value_share : rarity.probability)}`).join(', ')}
             >
@@ -682,7 +683,14 @@ function RarityChart({ rarities, mode = 'odds' }) {
                                 width: `${width}%`,
                                 backgroundColor: rarityColors[rarity.name] || '#64748b',
                             }}
-                        />
+                        >
+                            {width >= 12 && (
+                                <span className="flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden px-1 text-center text-[9px] font-bold leading-tight text-white drop-shadow">
+                                    <span className="truncate max-w-full">{rarity.name}</span>
+                                    <span className="tabular-nums">{percent(share)}</span>
+                                </span>
+                            )}
+                        </div>
                     );
                 })}
             </div>
@@ -703,7 +711,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
             </div>
             {mode === 'odds' && (
                 <p className="text-[10px] leading-5 sv-muted">
-                    Segment widths are proportional to the published tier probabilities. Small outcomes are listed below the bar rather than labelled inside narrow segments.
+                    Segment widths reflect each rarity's probability. Larger tiers are labelled inside the bar; smaller tiers are identified in the matching legend below.
                 </p>
             )}
         </div>
