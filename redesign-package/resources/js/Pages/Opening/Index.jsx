@@ -292,7 +292,13 @@ export default function Index({
                                             <CompareMetric label="Odds quality" value={oddsLabel} />
                                             <CompareMetric
                                                 label="Container quote"
-                                                value={item.container_price_fresh ? 'Fresh · under 24h' : item.container_price != null ? 'Stale quote' : 'No quote'}
+                                                value={item.type === 'armory'
+                                                    ? 'Not required · fixed Star cost'
+                                                    : item.container_price_fresh
+                                                        ? 'Fresh · under 24h'
+                                                        : item.container_price != null
+                                                            ? 'Stale quote'
+                                                            : 'No quote'}
                                             />
                                         </div>
                                         <div className="mt-3 rounded-lg border sv-border p-2.5">
@@ -763,9 +769,9 @@ function RarityChart({ rarities, mode = 'odds' }) {
 
 function CompareMetric({ label, value }) {
     return (
-        <div className="min-w-0 rounded-lg sv-surface p-2">
+        <div className="min-w-0 rounded-lg sv-surface p-2" title={String(value)}>
             <p className="text-[9px] sv-muted">{label}</p>
-            <p className="mt-1 truncate text-[11px] font-semibold sv-text">{value}</p>
+            <p className="mt-1 break-words text-[11px] font-semibold leading-4 sv-text">{value}</p>
         </div>
     );
 }
