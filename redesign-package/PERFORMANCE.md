@@ -8,6 +8,7 @@
 - Steam Community portfolio and dashboard controllers now select only the database columns their views use. The portfolio response omits unused Steam descriptions and tag arrays, while the dashboard sends a compact top-item projection instead of full Eloquent records. Steam icon hashes are normalized to their CDN image URL in the portfolio payload.
 - The Steam dashboard no longer sends a second copy of the same top-item list in a separate Inertia prop; the dashboard already reads the compact list from `marketOverview.mostListed`. Portfolio snapshot queries now select only the four columns used by the chart.
 - The shared Portfolio page now presents Steam-specific item-type filters and marketability/pricing columns. The Steam buy-price action links to the transaction ledger rather than implying purchase-cost data is already reflected in portfolio P/L.
+- Steam transaction summaries now match sale quantities to recorded purchase lots using FIFO by item and date. Purchase fees are included in unit cost and sale fees reduce net proceeds. Per-sale realised profit is shown only when the full sale quantity has known purchase cost and both currency conversions are available; unmatched sales are excluded and surfaced in cost-basis coverage.
 
 ## Should item images be stored locally?
 
