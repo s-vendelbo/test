@@ -191,6 +191,7 @@ Route::get('/collections', [CollectionController::class, 'index'])
 
         // Opening and ROI research
         Route::get('/opening', [OpeningController::class, 'index'])->name('opening.index');
+        Route::get('/opening/{container}', [OpeningController::class, 'index'])->name('opening.show');
 
         // Market and library
         Route::get('/market', [GlobalMarketController::class, 'index'])
