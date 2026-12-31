@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Inertia\\Inertia;
+use Inertia\Inertia;
 
 class OpeningController extends Controller
 {
