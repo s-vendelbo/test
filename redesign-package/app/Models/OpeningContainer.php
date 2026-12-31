@@ -11,6 +11,7 @@ class OpeningContainer extends Model
         'name',
         'market_hash_name',
         'type',
+        'stars_required',
         'image_url',
         'description',
         'contains',
@@ -25,6 +26,7 @@ class OpeningContainer extends Model
             'contains' => 'array',
             'contains_rare' => 'array',
             'synced_at' => 'datetime',
+            'stars_required' => 'integer',
         ];
     }
 }
