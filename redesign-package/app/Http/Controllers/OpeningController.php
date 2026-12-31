@@ -203,7 +203,7 @@ class OpeningController extends Controller
 
                     foreach ($selectedDropNames as $dropName) {
                         $prefix = $dropName . ' (';
-                        $query->orWhereRaw('LEFT(market_hash_name, ?) = ?', [strlen($prefix), $prefix]);
+                        $query->orWhere('market_hash_name', 'like', $prefix . '%');
                     }
                 })
                 ->get([
