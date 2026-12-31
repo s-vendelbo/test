@@ -128,7 +128,7 @@ class OpeningController extends Controller
                     'opening_cost' => $openingCost !== null ? round($openingCost, 2) : null,
                     'opening_cost_label' => $openingCostLabel,
                     'drop_count' => $drops->count(),
-                    'drops' => $drops->take(80)->all(),
+                    'drops' => $drops->all(),
                     'rarity_breakdown' => $probabilityModel['rarity_breakdown'],
                     'expected_value' => null,
                     'roi_percent' => null,
@@ -136,6 +136,7 @@ class OpeningController extends Controller
                     'roi_status' => 'incomplete',
                     'price_source' => $marketItem?->source,
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
+                    'container_price_fresh' => (bool) ($marketItem?->last_updated?->gte(now()->subDay()) ?? false),
                     'drop_table_source' => 'ByMykel CS2 API · listed contents',
                     'probability_source' => config('opening.probability_source.name', 'Published rarity-tier rules'),
                     'price_history_available' => false,
@@ -180,12 +181,14 @@ class OpeningController extends Controller
                 ->where('game', 'cs2')
                 ->whereNotNull('min_price')
                 ->where('min_price', '>', 0)
-                ->where(function ($query) use ($selectedDropNames) {
+                ->where(function ($query) use ($selectedDropNames, $selectedContainer) {
                     $query->whereIn('market_hash_name', $selectedDropNames);
 
-                    foreach ($selectedDropNames as $dropName) {
-                        $prefix = $dropName . ' (';
-                        $query->orWhere('market_hash_name', 'like', $prefix . '%');
+                    if (($selectedContainer['type'] ?? null) !== 'capsules') {
+                        foreach ($selectedDropNames as $dropName) {
+                            $prefix = $dropName . ' (';
+                            $query->orWhere('market_hash_name', 'like', $prefix . '%');
+                        }
                     }
                 })
                 ->get([
@@ -200,12 +203,16 @@ class OpeningController extends Controller
         if (isset($selectedContainer['drops'])) {
             $selectedContainer['drops'] = collect($selectedContainer['drops'])
                 ->map(function ($drop) use ($dropPriceMatches, $usdToDkk, &$selectedDropPriceCount) {
-                    $matches = $dropPriceMatches->filter(function ($item) use ($drop) {
-                        $name = (string) $item->market_hash_name;
-                        $dropName = (string) ($drop['name'] ?? '');
+                    $dropName = (string) ($drop['name'] ?? '');
+                    $exactMatches = $dropPriceMatches->filter(
+                        fn ($item) => (string) $item->market_hash_name === $dropName
+                    );
 
-                        return $name === $dropName || str_starts_with($name, $dropName . ' (');
-                    });
+                    $matches = $exactMatches->isNotEmpty()
+                        ? $exactMatches
+                        : $dropPriceMatches->filter(function ($item) use ($dropName) {
+                            return str_starts_with((string) $item->market_hash_name, $dropName . ' (');
+                        });
 
                     $pricesUsd = $matches->map(function ($item) use ($usdToDkk) {
                         $currency = strtoupper((string) $item->currency);
@@ -230,15 +237,86 @@ class OpeningController extends Controller
                         $selectedDropPriceCount++;
                     }
 
+                    $latestUpdated = $matches->max('last_updated');
+                    $priceFresh = $latestUpdated && $latestUpdated->gte(now()->subDay());
+
                     $drop['price'] = $averagePrice;
                     $drop['price_variants'] = $pricesUsd->count();
-                    $drop['price_label'] = $pricesUsd->count() > 1
-                        ? 'Average listed variant price'
-                        : ($pricesUsd->count() === 1 ? 'Current listing' : 'No matching listing');
+                    $drop['price_is_exact'] = $exactMatches->isNotEmpty();
+                    $drop['price_fresh'] = (bool) $priceFresh;
+                    $drop['price_label'] = $exactMatches->isNotEmpty()
+                        ? 'Exact sticker listing'
+                        : ($pricesUsd->count() > 1
+                            ? 'Average listed variant price'
+                            : ($pricesUsd->count() === 1 ? 'Current listing' : 'No matching listing'));
 
                     return $drop;
                 })
                 ->all();
+        }
+
+        if (
+            is_array($selectedContainer) &&
+            ($selectedContainer['type'] ?? null) === 'capsules' &&
+            !empty($selectedContainer['opening_cost']) &&
+            !empty($selectedContainer['rarity_breakdown']) &&
+            !empty($selectedContainer['drops'])
+        ) {
+            $allStickerPricesCovered = !empty($selectedContainer['container_price_fresh'])
+                && collect($selectedContainer['drops'])->every(
+                fn ($drop) => ($drop['price'] ?? null) !== null
+                    && !empty($drop['price_is_exact'])
+                    && !empty($drop['price_fresh'])
+            );
+
+            if ($allStickerPricesCovered) {
+                $dropsForValue = collect($selectedContainer['drops']);
+
+                $selectedContainer['rarity_breakdown'] = collect($selectedContainer['rarity_breakdown'])
+                    ->map(function ($tier) use ($dropsForValue) {
+                        $tierDrops = $dropsForValue->where('rarity', $tier['name']);
+                        $average = $tierDrops->isNotEmpty() ? (float) $tierDrops->avg('price') : null;
+                        $ev = $average !== null
+                            ? ((float) $tier['probability'] / 100) * $average
+                            : null;
+
+                        $tier['average_value'] = $average !== null ? round($average, 2) : null;
+                        $tier['ev_per_open'] = $ev !== null ? round($ev, 4) : null;
+
+                        return $tier;
+                    })
+                    ->values()
+                    ->all();
+
+                $expectedValue = collect($selectedContainer['rarity_breakdown'])
+                    ->sum(fn ($tier) => (float) ($tier['ev_per_open'] ?? 0));
+
+                $openingCost = (float) $selectedContainer['opening_cost'];
+                $profitChance = $dropsForValue
+                    ->filter(fn ($drop) => (float) $drop['price'] > $openingCost)
+                    ->sum(fn ($drop) => (float) ($drop['probability'] ?? 0));
+
+                if ($expectedValue > 0 && $openingCost > 0) {
+                    $selectedContainer['expected_value'] = round($expectedValue, 4);
+                    $selectedContainer['roi_percent'] = round((($expectedValue / $openingCost) - 1) * 100, 2);
+                    $selectedContainer['profit_chance'] = round($profitChance, 4);
+                    $selectedContainer['roi_status'] = 'complete';
+                    $selectedContainer['roi_basis'] = 'Gross exact sticker listing prices before selling fees';
+                    
+                    $totalEv = $expectedValue;
+                    $selectedContainer['rarity_breakdown'] = array_map(function ($tier) use ($totalEv) {
+                        $tier['value_share'] = $totalEv > 0
+                            ? round(((float) ($tier['ev_per_open'] ?? 0) / $totalEv) * 100, 4)
+                            : null;
+                        return $tier;
+                    }, $selectedContainer['rarity_breakdown']);
+                }
+            }
+        }
+
+        if (is_array($selectedContainer) && isset($selectedContainer['drops'])) {
+            $selectedContainer['drops_total'] = count($selectedContainer['drops']);
+            $selectedContainer['drops'] = array_slice($selectedContainer['drops'], 0, 100);
         }
 
         // Keep the catalogue payload light; only the selected container sends its drop pool.
@@ -399,8 +477,9 @@ class OpeningController extends Controller
 
             $perItemProbability = $probability / $count;
 
-            $items = $items->map(function ($drop) use ($perItemProbability) {
-                $drop['probability'] = round($perItemProbability, 8);
+            $items = $items->map(function ($drop) use ($perItemProbability, $type) {
+                // Case item-level odds need the separate StatTrak roll; show tier odds only for now.
+                $drop['probability'] = $type === 'cases' ? null : round($perItemProbability, 8);
                 return $drop;
             });
 
