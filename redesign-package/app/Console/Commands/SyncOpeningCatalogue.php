@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 use Throwable;
 
@@ -110,7 +111,7 @@ class SyncOpeningCatalogue extends Command
             $this->info('Sticker and autograph capsules: ' . $counts['capsules']);
             $this->info('Souvenir packages: ' . $counts['souvenir']);
             $this->info('Total imported: ' . count($rows));
-            $this->warn('The source supplies container contents, not verified per-item opening probabilities. ROI remains disabled until odds are connected.');
+            Cache::forget('opening:catalogue:v1');\n\n            $this->warn('The source supplies container contents, not verified per-item opening probabilities. ROI remains disabled until odds are connected.');
 
             return self::SUCCESS;
         } catch (Throwable $exception) {
