@@ -1421,3 +1421,14 @@ html, body, #app { overflow-x: clip; }
 .sb-game-selector button.is-active { border-color:color-mix(in srgb,var(--sv-accent) 42%,transparent); background:var(--sv-accent-soft); color:var(--sv-accent); box-shadow:0 4px 12px color-mix(in srgb,var(--sv-accent) 10%,transparent); }
 .sb-game-selector button.is-active span { background:currentColor; }
 :root[data-theme='light'] .sb-game-selector { box-shadow:0 5px 18px rgba(31,49,62,.08); }
+
+
+/* Defer paint and layout work for long below-the-fold workspaces. The browser
+   still keeps the content in the document and brings it in before it is read. */
+.sb-deferred-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .sb-deferred-section { scroll-behavior: auto; }
+}
