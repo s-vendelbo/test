@@ -74,10 +74,8 @@ function OpportunityCard({ item, index, featured = false }) {
                     </div>
                     <div className="mt-1">
                         {item.net_roi_percent != null
-                            ? <span className={`text-[10px] font-bold tabular-nums ${Number(item.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>Net ROI {Number(item.net_roi_percent) > 0 ? '+' : ''}{Number(item.net_roi_percent).toFixed(2)}%</span>
-                            : item.roi_percent != null
-                                ? <span className="text-[10px] font-semibold sv-muted">Gross ROI {Number(item.roi_percent) > 0 ? '+' : ''}{Number(item.roi_percent).toFixed(2)}% · net unavailable</span>
-                                : <span className="text-[10px] sv-muted">ROI not verified yet</span>}
+                            ? <span title={`Expected net value: ${money(item.expected_net_value)} per opening · Skinport public seller fee applied`} className={`text-[10px] font-bold tabular-nums ${Number(item.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>Net ROI {Number(item.net_roi_percent) > 0 ? '+' : ''}{Number(item.net_roi_percent).toFixed(2)}% · EV {money(item.expected_net_value)}</span>
+                            : <span title={item.roi_reason || 'Complete fresh market prices and supported odds are required.'} className="text-[10px] sv-muted">ROI not verified · hover for reason</span>}
                     </div>
                 </div>
             </div>
@@ -101,6 +99,8 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState('roi_high');
+
+    const verifiedRoiCount = useMemo(() => openingOpportunities.filter((item) => item.roi_status === 'complete' && item.net_roi_percent != null).length, [openingOpportunities]);
 
     const counts = useMemo(() => openingOpportunities.reduce((result, item) => {
         result[item.type] = (result[item.type] || 0) + 1;
@@ -161,9 +161,9 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                                 <div className="text-[10px] sv-muted">containers tracked</div>
                             </div>
                             <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--sv-border)', background: 'var(--sv-surface)' }}>
-                                <div className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Market quotes</div>
-                                <div className="mt-1 text-3xl font-bold tabular-nums sv-text">{openingMeta.priced_containers || 0}</div>
-                                <div className="text-[10px] sv-muted">container prices found</div>
+                                <div className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Verified net ROI</div>
+                                <div className="mt-1 text-3xl font-bold tabular-nums sv-text">{verifiedRoiCount.toLocaleString()}</div>
+                                <div className="text-[10px] sv-muted">of {openingOpportunities.length.toLocaleString()} containers</div>
                             </div>
                         </div>
                     </div>
@@ -206,7 +206,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                         <div>
                             <h2 className="text-lg font-semibold sv-text">{category === 'all' ? 'Opening catalogue' : filters.find((item) => item.id === category)?.label}</h2>
                             <p className="mt-1 text-xs sv-muted">{visible.length.toLocaleString()} results · opening costs include known keys and Armory Stars where applicable</p>
-                            {sort === 'roi_high' && !visible.some((item) => item.net_roi_percent != null || item.roi_percent != null) && <p className="mt-1 text-[10px] text-amber-500">No catalogue-wide net ROI is verified yet. Containers without a complete analysis are kept unranked by return.</p>}
+                            {sort === 'roi_high' && <p className="mt-1 text-[10px] sv-muted">{visible.filter((item) => item.roi_status === 'complete' && item.net_roi_percent != null).length} of {visible.length} shown have complete fresh-price coverage; all others remain unranked.</p>}
                         </div>
                         <span className="hidden rounded-full border px-3 py-1.5 text-[10px] sv-muted sm:inline-flex" style={{ borderColor: 'var(--sv-border)' }}>Skinport container quotes · 24h freshness check</span>
                     </div>
@@ -231,7 +231,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                 </section>
 
                 <footer className="rounded-2xl border p-4 text-xs leading-5 sv-muted" style={{ borderColor: 'var(--sv-border)', background: 'var(--sv-surface-secondary)' }}>
-                    <div className="flex items-start gap-2"><ShieldCheck size={15} className="mt-0.5 shrink-0 sv-accent" /><p>Cards rank by the selected catalogue sort, not by predicted profit. A container quote is not the same as the full cost of an opening. Expected value and net ROI are calculated on the analysis page only when the probability model and every required outcome price meet the coverage rules.</p></div>
+                    <div className="flex items-start gap-2"><ShieldCheck size={15} className="mt-0.5 shrink-0 sv-accent" /><p>Highest verified net ROI uses probability-weighted Skinport lowest asking prices after the configured public seller fee. A complete result requires supported odds, all possible outcomes to have exact quotes refreshed within 24 hours, a valid opening cost and full probability coverage. Containers missing any requirement stay unranked. Lowest asks are not guaranteed sale prices; liquidity, undercutting, market movement and time-to-sale are not modelled. Case and souvenir wear probabilities, and Armory/capsule rarity probabilities, include community estimates rather than official Valve odds.</p></div>
                 </footer>
             </div>
         </AppLayout>
