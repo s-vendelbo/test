@@ -25,8 +25,6 @@ return [
     |
     */
     'skinport_standard_fee' => 0.08,
-    'skinport_high_value_fee' => 0.06,
-    'skinport_high_value_threshold_usd' => 1000.00,
 
 
     /*
