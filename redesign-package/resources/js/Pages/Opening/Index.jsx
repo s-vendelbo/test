@@ -69,6 +69,7 @@ export default function Index({
     const [dropSearch, setDropSearch] = useState('');
     const [dropSort, setDropSort] = useState('probability');
     const [comparisonOpen, setComparisonOpen] = useState(false);
+    const [compareSort, setCompareSort] = useState('cost');
     const [compareIds, setCompareIds] = useState(() => (
         selectedContainer?.id ? [String(selectedContainer.id), '', ''] : ['', '', '']
     ));
@@ -162,6 +163,19 @@ export default function Index({
         .map((id) => openingOpportunities.find((item) => String(item.id) === String(id)))
         .filter(Boolean)
         .sort((a, b) => {
+            const aVerified = a.roi_status === 'complete' && Number.isFinite(Number(a.net_roi_percent));
+            const bVerified = b.roi_status === 'complete' && Number.isFinite(Number(b.net_roi_percent));
+            if (compareSort !== 'cost') {
+                if (aVerified !== bVerified) return aVerified ? -1 : 1;
+                if (aVerified && bVerified) {
+                    const aValue = compareSort === 'chance' ? Number(a.net_profit_chance) : Number(a.net_roi_percent);
+                    const bValue = compareSort === 'chance' ? Number(b.net_profit_chance) : Number(b.net_roi_percent);
+                    const aKnown = Number.isFinite(aValue);
+                    const bKnown = Number.isFinite(bValue);
+                    if (aKnown !== bKnown) return aKnown ? -1 : 1;
+                    if (aKnown && bKnown && aValue !== bValue) return bValue - aValue;
+                }
+            }
             if (a.opening_cost == null && b.opening_cost != null) return 1;
             if (b.opening_cost == null && a.opening_cost != null) return -1;
             return (Number(a.opening_cost) || 0) - (Number(b.opening_cost) || 0);
@@ -223,8 +237,17 @@ export default function Index({
                     </div>
                     {comparisonOpen && <div id="opening-container-comparison" className="mt-4 border-t sv-border pt-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[11px] sv-muted">Choose up to three containers. Entries are ordered by lowest known opening cost, not predicted profit.</p>
-                        <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <label className="flex items-center gap-2 text-[10px] font-semibold sv-muted">
+                                Rank by
+                                <select value={compareSort} onChange={(event) => setCompareSort(event.target.value)} aria-label="Rank compared containers" className="rounded-lg border sv-border sv-panel-soft px-2.5 py-2 text-[10px] sv-text outline-none focus:border-[var(--sv-accent)]">
+                                    <option value="cost">Lowest opening cost</option>
+                                    <option value="roi">Highest verified net ROI</option>
+                                    <option value="chance">Highest chance to beat cost</option>
+                                </select>
+                            </label>
+                            <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected</span>
+                        </div>
                     </div>
                     <div className="grid gap-2 md:grid-cols-3">
                         {[0, 1, 2].map((slot) => (
@@ -282,7 +305,7 @@ export default function Index({
                                                 : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sv-surface"><Package size={17} className="sv-muted" /></div>}
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-xs font-semibold sv-text">{item.name}</p>
-                                                <p className="mt-0.5 text-[10px] sv-muted">{categoryLabel(item.type)} · cost rank #{index + 1}</p>
+                                                <p className="mt-0.5 text-[10px] sv-muted">{categoryLabel(item.type)} · {compareSort === 'cost' ? 'cost' : compareSort === 'roi' ? 'verified ROI' : 'net break-even'} rank #{index + 1}</p>
                                             </div>
                                             {isSelected && <span className="rounded-full bg-[var(--sv-accent)]/10 px-2 py-1 text-[9px] font-bold sv-accent">Analysed</span>}
                                         </div>
