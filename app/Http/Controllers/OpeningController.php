@@ -475,8 +475,9 @@ class OpeningController extends Controller
 
             $perItemProbability = $probability / $count;
 
-            $items = $items->map(function ($drop) use ($perItemProbability) {
-                $drop['probability'] = round($perItemProbability, 8);
+            $items = $items->map(function ($drop) use ($perItemProbability, $type) {
+                // Case item-level odds need the separate StatTrak roll; show tier odds only for now.
+                $drop['probability'] = $type === 'cases' ? null : round($perItemProbability, 8);
                 return $drop;
             });
 
