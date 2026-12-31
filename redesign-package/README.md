@@ -300,3 +300,8 @@ Existing price-validation protections remain active. Failed steps are recorded i
 **One-time server requirement:** Laravel's scheduler must be running (the same scheduler that runs the existing hourly market syncs). The maintenance request is picked up on its next minute tick. Configure the normal Laravel scheduler once in the hosting control panel/cron service; you do not need to run an Artisan command for each refresh. If the status remains queued, the scheduler is not running or is not reaching this application.
 
 The Watchlist menu now links to the current game's route. The legacy `/watchlist` URL redirects to the CS2 Watchlist.
+
+
+### Maintenance recovery safeguard
+
+- The Admin Centre now detects a refresh request that remains queued for more than 15 minutes or running for more than 3 hours 15 minutes. It marks the run as failed, records a watchdog result, clears the stale request/runner locks and allows a new attempt. This prevents a crashed scheduler or interrupted command from leaving the button permanently disabled.
