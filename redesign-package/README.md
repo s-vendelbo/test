@@ -276,3 +276,27 @@ Souvenir valuation:
 - Settings now uses the same wider page container as the rest of the workspace. Toggle thumbs are vertically centred and move between consistent left/right positions.
 - Watchlist has moved from the main sidebar to the account dropdown. The sidebar's Market pricing explainer has been removed.
 - Admin pricing checks are diagnostics, not automatic proof of a correct market quote. Stale price threshold is 24 hours; future timestamps are flagged when more than five minutes ahead of server time.
+
+
+## Admin maintenance controls
+
+The Admin Centre includes an **Update everything** action. It requests a scheduled maintenance run; it does not execute long-running market imports inside the browser request.
+
+The runner refreshes, in order:
+
+1. CS2 Skinport market catalogue and prices.
+2. Rust market catalogue and prices.
+3. TF2 market catalogue and prices.
+4. Steam market catalogue prices (the command's configured per-run limit).
+5. Prices for tracked CS2 items.
+6. Prices for tracked Steam items (the command's configured per-run limit).
+7. Steam Community catalogue pages.
+8. CS2 cases, sticker capsules, Armory offers and souvenir packages.
+9. Market intelligence cache.
+10. Watchlist price alerts.
+
+Existing price-validation protections remain active. Failed steps are recorded in the Admin Centre and do not silently stop later steps. Admin diagnostics and opening ROI caches are cleared after the run. AI predictions are deliberately excluded to avoid unexpected GPT/API usage.
+
+**One-time server requirement:** Laravel's scheduler must be running (the same scheduler that runs the existing hourly market syncs). The maintenance request is picked up on its next minute tick. Configure the normal Laravel scheduler once in the hosting control panel/cron service; you do not need to run an Artisan command for each refresh. If the status remains queued, the scheduler is not running or is not reaching this application.
+
+The Watchlist menu now links to the current game's route. The legacy `/watchlist` URL redirects to the CS2 Watchlist.
