@@ -1389,7 +1389,7 @@ const safeCollectionPage = Math.min(
                         </Panel>
                     )}
 
-                    <div id="portfolio-breakdown" className="grid gap-5 xl:grid-cols-2">
+                    <div id="portfolio-breakdown" className="sb-deferred-section grid gap-5 xl:grid-cols-2">
                         <Panel
                             title="Portfolio allocation"
                             subtitle={`Distribution of your collection. Monetary values are displayed in ${currency}.`}
