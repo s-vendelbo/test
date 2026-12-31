@@ -694,16 +694,19 @@ class OpeningController extends Controller
             }
 
             $candidateNames = $candidateNames->filter()->unique()->values();
-            $quotes = $candidateNames->isEmpty()
-                ? collect()
-                : MarketItem::query()
+            $quotes = collect();
+            foreach ($candidateNames->chunk(500) as $nameBatch) {
+                $batchQuotes = MarketItem::query()
                     ->where('game', 'cs2')
                     ->where('source', 'Skinport')
-                    ->whereIn('market_hash_name', $candidateNames)
+                    ->whereIn('market_hash_name', $nameBatch->all())
                     ->whereNotNull('min_price')
                     ->where('min_price', '>', 0)
                     ->get(['market_hash_name', 'min_price', 'currency', 'last_updated'])
                     ->keyBy('market_hash_name');
+
+                $quotes = $quotes->union($batchQuotes);
+            }
 
             $usdToDkk = null;
             try {
