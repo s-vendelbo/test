@@ -174,7 +174,7 @@ export default function Index({
                             <input
                                 value={search}
                                 onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Search cases, capsules, packages..."
+                                placeholder="Search cases, capsules, packages..."\n                                aria-label="Search opening containers"
                                 className="w-full rounded-xl border sv-border sv-panel-soft py-2.5 pl-9 pr-3 text-xs sv-text outline-none focus:border-[var(--sv-accent)]"
                             />
                         </div>
@@ -422,8 +422,8 @@ export default function Index({
                                 ) : (
                                     <div className="flex min-h-[360px] flex-col items-center justify-center sv-panel-soft p-8 text-center">
                                         <LockKeyhole size={30} className="sv-muted" />
-                                        <h3 className="mt-4 text-lg font-semibold text-white">Drop odds not verified</h3>
-                                        <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
+                                        <h3 className="mt-4 text-lg font-semibold sv-text">Drop odds not verified</h3>
+                                        <p className="mt-2 max-w-md text-xs leading-6 sv-muted">
                                             We have imported the possible contents for this container. The next step is to attach a verified probability model for each rarity and drop.
                                         </p>
                                     </div>
@@ -590,7 +590,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
 
     if (mode === 'value' && !hasValueData) {
         return (
-            <div className="flex min-h-[300px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
+            <div className="flex min-h-[300px] flex-col items-center justify-center sv-panel-soft p-8 text-center">
                 <LockKeyhole size={28} className="text-slate-400" />
                 <h3 className="mt-4 text-lg font-semibold sv-text">Expected value is not ready</h3>
                 <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
@@ -608,7 +608,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
     return (
         <div className="space-y-4 sv-panel-soft p-4 sm:p-5">
             <div
-                className="flex h-14 w-full overflow-hidden rounded-xl border border-white/10"
+                className="flex h-14 w-full overflow-hidden rounded-xl border sv-border"
                 role="img"
                 aria-label={rarities.map((rarity) => `${rarity.name}: ${percent(mode === 'value' ? rarity.value_share : rarity.probability)}`).join(', ')}
             >
@@ -643,7 +643,7 @@ function RarityChart({ rarities, mode = 'odds' }) {
                 })}
             </div>
             {mode === 'odds' && (
-                <p className="text-[10px] leading-5 text-slate-400">
+                <p className="text-[10px] leading-5 sv-muted">
                     Segment widths are proportional to the published tier probabilities. Small outcomes are listed below the bar rather than labelled inside narrow segments.
                 </p>
             )}
