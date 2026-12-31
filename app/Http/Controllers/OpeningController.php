@@ -637,7 +637,7 @@ class OpeningController extends Controller
      */
     private function attachCatalogueWideRoi($catalogue, CurrencyConverter $converter)
     {
-        return Cache::remember('opening:catalogue:roi:v1', now()->addMinutes(10), function () use ($catalogue, $converter) {
+        return Cache::remember('opening:catalogue:roi:v2', now()->addMinutes(10), function () use ($catalogue, $converter) {
             if (!Schema::hasTable('market_items') || !Schema::hasTable('opening_containers')) {
                 return $catalogue;
             }
