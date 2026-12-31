@@ -93,11 +93,12 @@ export default function Index({ game = 'cs2', reports = [], selectedReport, oppo
                 <div className="flex flex-wrap gap-2"><span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted">Model <strong className="sv-text">{selectedReport?.model_version || 'Awaiting first report'}</strong></span><span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted">Weekly snapshots</span></div>
             </header>
 
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 <Metric label="Archived reports" value={summary.reports_available || 0} detail="Published weekly snapshots" icon={History} />
                 <Metric label="Report opportunities" value={selectedReport?.opportunities_count || 0} detail={(selectedReport?.items_scanned || 0) + ' fresh listings scanned'} icon={Sparkles} />
                 <Metric label="Evaluated horizons" value={summary.evaluated_horizons || 0} detail="Forecasts with target-date observations" icon={Target} />
                 <Metric label="Average forecast error" value={summary.average_forecast_error == null ? '—' : summary.average_forecast_error.toFixed(2) + '%'} detail="Absolute error on evaluated prices" icon={Gauge} />
+                <Metric label="Directional accuracy" value={summary.directional_accuracy_percent == null ? "—" : summary.directional_accuracy_percent.toFixed(1) + "%"} detail="Correct up / down calls on evaluated forecasts" icon={Target} />
             </section>
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
