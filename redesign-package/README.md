@@ -154,14 +154,14 @@ The new `/admin` area is protected by authentication and a server-side hardcoded
 - Sticker categories contain sticker and autograph capsules only. Individual stickers are possible drops, never opening opportunities themselves.
 - Added a local catalogue importer for ByMykel/CSGO-API. It imports weapon cases, sticker/autograph capsules and souvenir packages, plus their listed normal and rare contents.
 - Container listings are matched against SkinBuddy's existing CS2 `market_items` catalogue. Case cost includes the configured $2.49 key; souvenir packages have no separate key. Capsule opening costs remain withheld until each capsule's key requirement is explicitly configured.
-- The public catalogue does not provide verified opening probabilities. The page therefore shows the imported drop pool but withholds rarity odds, expected value, ROI and profit chance until a complete probability model and matching market prices are available.
+- The ByMykel catalogue supplies possible contents, while rarity-tier probabilities come from Perfect World's published probability disclosure. The importer applies the published case, capsule and souvenir tier rules, then divides each tier's probability equally across the items in that tier. The page shows the Odds view now; expected value and ROI remain withheld until every drop has a suitable current price and the correct variant pricing model.
 - Armory Star offers are a separate source and are not incorrectly substituted with ordinary collections. The initial Star planning assumption remains $0.40, but no Armory ROI is shown until offer-specific costs and odds are verified.
 
 
 
 ## Opening catalogue setup
 
-The Opening workspace now imports the CS2 container catalogue from [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) (MIT licence). It imports weapon cases, sticker/autograph capsules and souvenir packages, including the dataset's listed contents and rare drops. The source does **not** provide verified per-item opening probabilities, so expected value and ROI remain disabled until a verified odds source and matching market prices are available.
+The Opening workspace now imports the CS2 container catalogue from [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) (MIT licence). It imports weapon cases, sticker/autograph capsules and souvenir packages, including the dataset's listed contents and rare drops. The source does **not** provide probabilities; SkinBuddy applies the separate official [Perfect World probability disclosure](https://www.csgo.com.cn/news/gamebroad/20170911/206155.shtml) to the imported rarity pools. This enables rarity-tier Odds, but not item EV until prices and variant handling are complete.
 
 For a local installation:
 
@@ -172,6 +172,6 @@ For a local installation:
 5. Run `php artisan opening:sync-catalogue`.
 6. Run `php artisan optimize:clear` and refresh the Opening page.
 
-The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings and the selected container's possible drops against the existing CS2 `market_items` catalogue. Where a skin has multiple wear listings, the displayed price is an unweighted average of the available variants for context only; it is not used as expected value. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. The three legacy key capsules (Sticker Capsule, Sticker Capsule 2 and Community Sticker Capsule 1) include the configured $2.49 key; other sticker and autograph capsules do not require a separate key. Armory offers are not part of this crate feed and remain separate.
+The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings and the selected container's possible drops against the existing CS2 `market_items` catalogue. Where a skin has multiple wear listings, the displayed price is an unweighted average of the available variants for context only; it is not used as expected value. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. The three legacy key capsules (Sticker Capsule, Sticker Capsule 2 and Community Sticker Capsule 1) include the configured $2.49 key; other sticker and autograph capsules do not require a separate key, based on the [CSGO Database capsule guide](https://www.csgodatabase.com/sticker-capsules/). Armory offers are not part of this crate feed and remain separate.
 
 The sync command can be run again at any time; it updates known source records without deleting existing rows. The market catalogue must already be populated for container prices to appear.
