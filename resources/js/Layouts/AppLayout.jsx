@@ -20,6 +20,7 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     ShoppingBag,
+    Sparkles,
     Wallet,
     X,
     ShieldCheck,
@@ -42,6 +43,7 @@ const navigation = [
         label: 'MARKET',
         items: [
             { label: 'Collections', href: '/collections', icon: Package },
+            { label: 'Opening', href: '/opening', icon: Sparkles },
             { label: 'Market Explorer', href: '/market', icon: ShoppingBag },
             { label: 'Market Insights', href: '/analytics', icon: ChartNoAxesCombined },
             { label: 'Watchlist', href: '/watchlist', icon: Bookmark },
