@@ -142,8 +142,10 @@ export default function Index({
                 return (Number(b.probability) || 0) - (Number(a.probability) || 0);
             }
             if (dropSort === 'price_high' || dropSort === 'price_low') {
-                const aPrice = Number(a.price_min ?? a.price);
-                const bPrice = Number(b.price_min ?? b.price);
+                const aRawPrice = a.price_min ?? a.price;
+                const bRawPrice = b.price_min ?? b.price;
+                const aPrice = aRawPrice == null ? Number.NaN : Number(aRawPrice);
+                const bPrice = bRawPrice == null ? Number.NaN : Number(bRawPrice);
                 const aKnown = Number.isFinite(aPrice);
                 const bKnown = Number.isFinite(bPrice);
                 if (!aKnown && bKnown) return 1;
