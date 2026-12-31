@@ -208,11 +208,15 @@ export default function SettingsIndex() {
                                         {selected && <Check size={15} className="sv-accent" />}
                                     </span>
                                     <span className="mt-1 block text-[10px] sv-muted">{option.mood}</span>
-                                    <span className="mt-3 flex h-7 overflow-hidden rounded-lg border sv-border">
-                                        <span className="flex-1" style={{ backgroundColor: option.soft }} />
+                                    <span className="mt-3 flex h-9 overflow-hidden rounded-lg border sv-border" aria-label={`${option.label} palette preview`}>
+                                        <span className="flex-1" style={{ backgroundColor: theme.theme === 'dark' ? option.darkSurface : option.lightSurface }} />
+                                        <span className="flex-1" style={{ backgroundColor: theme.theme === 'dark' ? '#0b1115' : '#ffffff' }} />
                                         <span className="flex-1" style={{ backgroundColor: option.color }} />
-                                        <span className="flex-1" style={{ backgroundColor: option.color, opacity: .58 }} />
-                                        <span className="flex-1" style={{ backgroundColor: option.soft, filter: 'brightness(.92)' }} />
+                                        <span className="flex-1" style={{ backgroundColor: option.chart }} />
+                                    </span>
+                                    <span className="mt-2 flex items-center justify-between text-[9px] sv-muted">
+                                        <span>{theme.theme === 'dark' ? 'Deep surfaces' : 'Soft surfaces'}</span>
+                                        <span>Accent + chart</span>
                                     </span>
                                 </button>;
                             })}
