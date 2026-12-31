@@ -169,7 +169,7 @@ const visibleNavigation = selectedGame === 'steam'
                                     } rounded-xl border py-3 text-[12px] transition-all duration-200 ${
                                         active
                                             ? 'border-[var(--sv-accent)]/30 bg-[var(--sv-accent-soft)] font-semibold sv-text shadow-sm'
-                                            : 'border-transparent sv-muted hover:border-[var(--sv-border)] hover:bg-[var(--sv-surface-hover)] hover:sv-text'
+                                            : 'border-transparent sv-muted hover:border-[var(--sv-border)] hover:bg-[var(--sv-surface-hover)] hover:text-[var(--sv-text)]'
                                     }`}
                                 >
                                     <span className={`flex items-center ${collapsed ? '' : 'gap-3'}`}>
@@ -178,7 +178,7 @@ const visibleNavigation = selectedGame === 'steam'
                                             className={`shrink-0 ${
                                                 active
                                                     ? 'sv-accent'
-                                                    : 'sv-subtle group-hover:sv-text'
+                                                    : 'sv-subtle group-hover:text-[var(--sv-text)]'
                                             }`}
                                         />
                                         {!collapsed && item.label}
@@ -195,12 +195,12 @@ const visibleNavigation = selectedGame === 'steam'
             ))}
             {isAdmin && (
                 <div className="pt-4">
-                    {!collapsed && <p className="mb-3 px-3 text-[9px] font-extrabold tracking-[0.2em] text-zinc-500/80">OPERATIONS</p>}
+                    {!collapsed && <p className="mb-3 px-3 text-[9px] font-extrabold tracking-[0.2em] sv-muted">OPERATIONS</p>}
                     <Link
                         href="/admin"
                         onClick={closeMenu}
                         title={collapsed ? 'Admin centre' : undefined}
-                        className={`flex items-center rounded-xl border py-3 text-[12px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3'} ${isActive(url, '/admin') ? 'border-[var(--sv-accent)]/30 bg-[var(--sv-accent-soft)] font-semibold sv-text' : 'border-transparent sv-muted hover:bg-[var(--sv-surface-hover)] hover:sv-text'}`}
+                        className={`flex items-center rounded-xl border py-3 text-[12px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3'} ${isActive(url, '/admin') ? 'border-[var(--sv-accent)]/30 bg-[var(--sv-accent-soft)] font-semibold sv-text' : 'border-transparent sv-muted hover:bg-[var(--sv-surface-hover)] hover:text-[var(--sv-text)]'}`}
                     >
                         <ShieldCheck size={17} className={collapsed ? '' : 'mr-3'} />
                         {!collapsed && 'Admin centre'}
@@ -636,7 +636,7 @@ function GameSelector({ selectedGame, onChange }) {
                         className={`flex items-center gap-1.5 rounded-lg border px-2 py-2 text-[9px] font-black tracking-wide transition-all duration-200 sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-[11px] ${
                             active
                                 ? 'is-active'
-                                : 'border-transparent sv-muted hover:bg-[var(--sv-surface-hover)] hover:sv-text'
+                                : 'border-transparent sv-muted hover:bg-[var(--sv-surface-hover)] hover:text-[var(--sv-text)]'
                         }`}
                     >
                         <span className={`h-1.5 w-1.5 rounded-full ${
