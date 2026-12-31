@@ -1348,3 +1348,19 @@ html, body, #app { overflow-x: clip; }
 .sb-portfolio-freshness-stat strong { display:block; color:var(--sv-text); font-size:13px; font-variant-numeric:tabular-nums; }
 .sb-portfolio-freshness-stat small { display:block; color:var(--sv-muted); font-size:10px; }
 @media(max-width:640px) { .sb-portfolio-exposure-block { padding:14px; } .sb-portfolio-freshness-stat { gap:6px; } }
+
+/* Market comparison tray: compare real catalogue records without a new backend dependency. */
+.sb-market-compare { border-color:var(--sv-border-strong); background:linear-gradient(145deg,var(--sv-surface),var(--sv-page-secondary)); }
+.sb-market-compare-clear,.sb-market-compare-remove { display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--sv-border); border-radius:9px; color:var(--sv-muted); background:var(--sv-surface-secondary); transition:all .18s ease; }
+.sb-market-compare-clear { padding:8px 11px; font-size:11px; font-weight:600; }
+.sb-market-compare-clear:hover,.sb-market-compare-remove:hover { border-color:var(--sv-accent); color:var(--sv-text); background:var(--sv-accent-soft); }
+.sb-market-compare-card { min-width:0; border:1px solid var(--sv-border); border-radius:14px; padding:14px; background:var(--sv-surface-secondary); }
+.sb-market-compare-art { display:flex; width:58px; height:58px; flex:none; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--sv-border); border-radius:11px; background:var(--sv-page); color:var(--sv-muted); }
+.sb-market-compare-art img { width:100%; height:100%; padding:5px; object-fit:contain; }
+.sb-market-compare-remove { width:29px; height:29px; flex:none; }
+.sb-market-compare-link { color:var(--sv-accent); }
+.sb-market-compare-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.sb-market-compare-trigger { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--sv-border); border-radius:9px; padding:8px 10px; background:var(--sv-surface-secondary); color:var(--sv-muted); font-size:11px; font-weight:650; transition:all .18s ease; }
+.sb-market-compare-trigger:hover { border-color:var(--sv-accent); color:var(--sv-text); }
+.sb-market-compare-trigger.is-selected { border-color:color-mix(in srgb,var(--sv-accent) 48%,transparent); background:var(--sv-accent-soft); color:var(--sv-accent); }
+@media(max-width:640px) { .sb-market-compare { padding:15px; } .sb-market-compare-card { padding:12px; } }
