@@ -144,7 +144,7 @@ const visibleNavigation = selectedGame === 'steam'
             {visibleNavigation.map((group) => (
                 <div key={group.label}>
                     {!collapsed && (
-                        <p className="mb-3 px-3 text-[9px] font-extrabold tracking-[0.2em] text-zinc-500/80">
+                        <p className="mb-3 px-3 text-[9px] font-extrabold tracking-[0.2em] sv-muted">
                             {group.label}
                         </p>
                     )}
@@ -168,8 +168,8 @@ const visibleNavigation = selectedGame === 'steam'
                                             : 'justify-between px-3'
                                     } rounded-xl border py-3 text-[12px] transition-all duration-200 ${
                                         active
-                                            ? 'border-violet-400/20 bg-gradient-to-r from-violet-500/[0.16] to-indigo-500/[0.07] font-semibold text-white shadow-sm shadow-violet-950/20'
-                                            : 'border-transparent text-zinc-400 hover:border-white/[0.06] hover:bg-white/[0.045] hover:text-zinc-100'
+                                            ? 'border-[var(--sv-accent)]/30 bg-[var(--sv-accent-soft)] font-semibold sv-text shadow-sm'
+                                            : 'border-transparent sv-muted hover:border-[var(--sv-border)] hover:bg-[var(--sv-surface-hover)] hover:sv-text'
                                     }`}
                                 >
                                     <span className={`flex items-center ${collapsed ? '' : 'gap-3'}`}>
@@ -177,15 +177,15 @@ const visibleNavigation = selectedGame === 'steam'
                                             size={17}
                                             className={`shrink-0 ${
                                                 active
-                                                    ? 'text-violet-300'
-                                                    : 'text-zinc-500 group-hover:text-zinc-200'
+                                                    ? 'sv-accent'
+                                                    : 'sv-subtle group-hover:sv-text'
                                             }`}
                                         />
                                         {!collapsed && item.label}
                                     </span>
 
                                     {!collapsed && active && (
-                                        <ChevronRight size={14} className="text-violet-300" />
+                                        <ChevronRight size={14} className="sv-accent" />
                                     )}
                                 </Link>
                             );
@@ -200,7 +200,7 @@ const visibleNavigation = selectedGame === 'steam'
                         href="/admin"
                         onClick={closeMenu}
                         title={collapsed ? 'Admin centre' : undefined}
-                        className={`flex items-center rounded-xl border py-3 text-[12px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3'} ${isActive(url, '/admin') ? 'border-emerald-400/20 bg-emerald-400/[0.09] font-semibold text-emerald-300' : 'border-transparent text-zinc-400 hover:bg-white/[0.045] hover:text-zinc-100'}`}
+                        className={`flex items-center rounded-xl border py-3 text-[12px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3'} ${isActive(url, '/admin') ? 'border-[var(--sv-accent)]/30 bg-[var(--sv-accent-soft)] font-semibold sv-text' : 'border-transparent sv-muted hover:bg-[var(--sv-surface-hover)] hover:sv-text'}`}
                     >
                         <ShieldCheck size={17} className={collapsed ? '' : 'mr-3'} />
                         {!collapsed && 'Admin centre'}
@@ -636,7 +636,7 @@ function GameSelector({ selectedGame, onChange }) {
                         className={`flex items-center gap-1.5 rounded-lg border px-2 py-2 text-[9px] font-black tracking-wide transition-all duration-200 sm:gap-2 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-[11px] ${
                             active
                                 ? 'is-active'
-                                : 'border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-white'
+                                : 'border-transparent sv-muted hover:bg-[var(--sv-surface-hover)] hover:sv-text'
                         }`}
                     >
                         <span className={`h-1.5 w-1.5 rounded-full ${
@@ -778,7 +778,7 @@ const switchGame = (game) => {
             )}
 
             <aside
-               className={`fixed inset-y-0 left-0 z-30 hidden border-r border-white/[0.07] bg-[var(--sv-page-secondary)]/95 shadow-[12px_0_50px_rgba(0,0,0,0.12)] backdrop-blur-2xl transition-[width] duration-300 ease-in-out lg:block ${
+               className={`fixed inset-y-0 left-0 z-30 hidden border-r sv-border bg-[var(--sv-page-secondary)]/95 shadow-[12px_0_50px_rgba(0,0,0,0.12)] backdrop-blur-2xl transition-[width] duration-300 ease-in-out lg:block ${
     collapsed ? 'w-[82px]' : 'w-[264px]'
 }`}
             >
@@ -813,11 +813,11 @@ const switchGame = (game) => {
                     collapsed ? 'lg:ml-[82px]' : 'lg:ml-[264px]'
                 }`}
             >
-                <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-2 border-b border-white/[0.07] bg-[var(--sv-page)]/90 px-3 py-3 shadow-lg shadow-black/[0.08] backdrop-blur-2xl sm:h-[82px] sm:px-7 lg:px-8">
+                <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-2 border-b sv-border bg-[var(--sv-page)]/95 px-3 py-3 shadow-lg shadow-black/[0.08] backdrop-blur-2xl sm:h-[82px] sm:px-7 lg:px-8">
                     <div className="flex min-w-0 items-center gap-3">
                         <button
                             type="button"
-                            className="rounded-xl border border-white/[0.07] bg-white/[0.035] p-2 text-zinc-300 transition hover:border-violet-400/25 hover:bg-violet-400/[0.08] lg:hidden"
+                            className="rounded-xl border sv-border sv-surface-secondary p-2 sv-muted transition hover:border-[var(--sv-accent)]/40 hover:bg-[var(--sv-accent-soft)] lg:hidden"
                             onClick={() => setMobileMenu(true)}
                             aria-label="Open navigation"
                         >
@@ -827,7 +827,7 @@ const switchGame = (game) => {
                         <button
                             type="button"
                             onClick={() => setCollapsed(value => !value)}
-                            className="hidden rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5 text-zinc-400 transition hover:border-violet-400/20 hover:bg-violet-400/[0.07] hover:text-violet-300 lg:block"
+                            className="hidden rounded-xl border sv-border sv-surface-secondary p-2.5 sv-muted transition hover:border-[var(--sv-accent)]/40 hover:bg-[var(--sv-accent-soft)] hover:sv-accent lg:block"
                             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                         >
