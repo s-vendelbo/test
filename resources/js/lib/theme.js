@@ -7,12 +7,12 @@ export const themeOptions = [
 ];
 
 export const accentOptions = [
-    { value: 'emerald', label: 'Emerald', mood: 'Balanced · classic SkinBuddy', color: '#10b981', soft: '#d1fae5' },
-    { value: 'violet', label: 'Violet', mood: 'Editorial · distinctive', color: '#8b5cf6', soft: '#ede9fe' },
-    { value: 'blue', label: 'Blue', mood: 'Analytical · calm', color: '#3b82f6', soft: '#dbeafe' },
-    { value: 'amber', label: 'Amber', mood: 'Warm · market focused', color: '#d97706', soft: '#fef3c7' },
-    { value: 'rose', label: 'Rose', mood: 'Expressive · refined', color: '#e11d48', soft: '#ffe4e6' },
-    { value: 'cyan', label: 'Cyan', mood: 'Cool · technical', color: '#0891b2', soft: '#cffafe' },
+    { value: 'emerald', label: 'Emerald', mood: 'Balanced · classic SkinBuddy', color: '#10b981', soft: '#d1fae5', darkSurface: '#15231f', lightSurface: '#f1f6f3', chart: '#60a5fa' },
+    { value: 'violet', label: 'Violet', mood: 'Editorial · distinctive', color: '#9675f5', soft: '#ede9fe', darkSurface: '#211d30', lightSurface: '#f4f2f8', chart: '#67d6c1' },
+    { value: 'blue', label: 'Blue', mood: 'Analytical · calm', color: '#4d8df0', soft: '#dbeafe', darkSurface: '#172437', lightSurface: '#f0f4f9', chart: '#07866f' },
+    { value: 'amber', label: 'Amber', mood: 'Warm · market focused', color: '#d97706', soft: '#fef3c7', darkSurface: '#292419', lightSurface: '#f7f4ed', chart: '#60a5fa' },
+    { value: 'rose', label: 'Rose', mood: 'Expressive · refined', color: '#e11d48', soft: '#ffe4e6', darkSurface: '#2a1c24', lightSurface: '#f8f1f3', chart: '#60a5fa' },
+    { value: 'cyan', label: 'Cyan', mood: 'Cool · technical', color: '#0891b2', soft: '#cffafe', darkSurface: '#17272d', lightSurface: '#eef5f7', chart: '#a78bfa' },
 ];
 
 export function getThemePreferences() {
