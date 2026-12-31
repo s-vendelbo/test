@@ -305,3 +305,11 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 ### Maintenance recovery safeguard
 
 - The Admin Centre now detects a refresh request that remains queued for more than 15 minutes or running for more than 3 hours 15 minutes. It marks the run as failed, records a watchdog result, clears the stale request/runner locks and allows a new attempt. This prevents a crashed scheduler or interrupted command from leaving the button permanently disabled.
+
+
+## Latest market-data integrity update
+
+- Market Insights now reports how many priced catalogue entries were updated within the last 24 hours, the percentage of priced entries with fresh quotes, and the number of aging/stale quotes.
+- Biggest price movements now require a current catalogue quote updated within 24 hours and a historical comparison snapshot within a bounded 36-hour window around the selected comparison date. Old historical rows and stale current listings are excluded instead of being presented as current market movements.
+- Dashboard portfolio pricing-health counts now use the last trusted price and verified timestamp. An unverified current-price field is no longer counted as a valid priced holding.
+- These are data-quality safeguards, not guarantees that a listing can be sold at its displayed price. The 24-hour and 36-hour windows are explicit filters; missing coverage remains unavailable rather than being inferred.
