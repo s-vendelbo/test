@@ -87,7 +87,7 @@ function ToggleSetting({ title, description, checked, onChange }) {
                 onClick={() => onChange(!checked)}
                 className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sv-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sv-page)] ${checked ? 'border-transparent bg-[var(--sv-accent-strong)]' : 'border-[var(--sv-border-strong)] bg-[var(--sv-surface-hover)]'}`}
             >
-                <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-1'}`} />
+                <span className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-md transition-[left] duration-200 ${checked ? 'left-6' : 'left-1'}`} />
             </button>
         </div>
     );
@@ -146,7 +146,7 @@ export default function SettingsIndex() {
     return (
         <AppLayout title="Settings">
             <Head title="Settings" />
-            <div className="mx-auto max-w-5xl space-y-6 pb-10">
+            <div className="mx-auto w-full max-w-7xl space-y-6 pb-10">
                 <header className="border-b sv-border pb-6">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.2em] sv-accent">Your workspace</p>
                     <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
