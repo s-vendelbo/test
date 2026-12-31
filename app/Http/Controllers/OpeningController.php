@@ -171,8 +171,19 @@ class OpeningController extends Controller
             ];
         });
 
+        $selectedId = (string) request()->query('container', '');
+        $selectedContainer = $data['opportunities']->firstWhere('id', $selectedId)
+            ?? $data['opportunities']->first();
+
+        // Keep the catalogue payload light; only the selected container sends its drop pool.
+        $catalogue = $data['opportunities']->map(function ($item) {
+            unset($item['drops']);
+            return $item;
+        })->values();
+
         return Inertia::render('Opening/Index', [
-            'openingOpportunities' => $data['opportunities'],
+            'openingOpportunities' => $catalogue,
+            'selectedContainer' => $selectedContainer,
             'costAssumptions' => [
                 'armory_star_usd' => (float) config('opening.armory_star_usd', 0.40),
                 'case_key_usd' => (float) config('opening.case_key_usd', 2.49),
