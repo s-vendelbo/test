@@ -41,7 +41,13 @@ class AdminMaintenanceController extends Controller
         ];
 
         Cache::put('admin.maintenance.status', $status, now()->addHours(6));
-        Cache::put('admin.maintenance.requested', true, now()->addHours(6));
+
+        if (!Cache::add('admin.maintenance.requested', true, now()->addHours(6))) {
+            return response()->json([
+                'message' => 'A maintenance request is already waiting to start.',
+                'status' => Cache::get('admin.maintenance.status', $status),
+            ], 409);
+        }
 
         return response()->json(['status' => $status], 202);
     }
