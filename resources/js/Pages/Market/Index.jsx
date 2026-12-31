@@ -901,8 +901,8 @@ predictionHistory = [],
                                         </h3>
 
                                         <p className="mt-3 text-2xl font-bold tabular-nums text-violet-300">
-                                            {hasData
-                                                ? `${stats.directionalAccuracy.toFixed(2)}%`
+                                            {hasData && Number.isFinite(Number(stats.directionalAccuracy))
+                                                ? `${Number(stats.directionalAccuracy).toFixed(2)}%`
                                                 : '—'}
                                         </p>
                                         <p className="mt-1 text-xs text-zinc-500">
