@@ -174,9 +174,24 @@ class SyncOpeningCatalogue extends Command
                 continue;
             }
 
+            $sourceId = isset($drop['id']) ? (string) $drop['id'] : null;
+            $name = $drop['name'];
+            $marketName = $drop['market_hash_name'] ?? null;
+
+            if (!is_string($marketName) || $marketName === '') {
+                if (str_starts_with($sourceId ?? '', 'sticker-')) {
+                    $marketName = str_starts_with($name, 'Sticker |') ? $name : 'Sticker | ' . $name;
+                } elseif (str_starts_with($sourceId ?? '', 'keychain-')) {
+                    $marketName = str_starts_with($name, 'Charm |') ? $name : 'Charm | ' . $name;
+                } else {
+                    $marketName = $name;
+                }
+            }
+
             $normalized[] = [
-                'id' => isset($drop['id']) ? (string) $drop['id'] : null,
-                'name' => $drop['name'],
+                'id' => $sourceId,
+                'name' => $name,
+                'market_name' => $marketName,
                 'rarity' => $drop['rarity']['name'] ?? null,
                 'image_url' => $drop['image'] ?? null,
                 'paint_index' => $drop['paint_index'] ?? null,
