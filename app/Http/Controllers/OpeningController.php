@@ -137,7 +137,7 @@ class OpeningController extends Controller
                     'price_source' => $marketItem?->source,
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
                     'drop_table_source' => 'ByMykel CS2 API · listed contents',
-                    'probability_source' => 'Perfect World published rarity-tier rules',
+                    'probability_source' => config('opening.probability_source.name', 'Published rarity-tier rules'),
                     'price_history_available' => false,
                     'steam_url' => $container->market_hash_name
                         ? 'https://steamcommunity.com/market/listings/730/' . rawurlencode($container->market_hash_name)
@@ -264,6 +264,7 @@ class OpeningController extends Controller
                 'priced_containers' => $data['pricedCount'],
                 'last_catalogue_sync' => $data['lastSyncedAt'],
                 'roi_enabled' => false,
+                'selected_odds_available' => !empty($selectedContainer['rarity_breakdown']),
                 'selected_drop_prices' => $selectedDropPriceCount,
             ],
         ]);
