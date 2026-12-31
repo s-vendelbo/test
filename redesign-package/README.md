@@ -213,3 +213,11 @@ Souvenir valuation:
 - DreamHack 2013 and EMS One 2014 souvenir packages remain visible but have no probability model because their drop pools span multiple collections and the selection rule is not verified.
 
 - Capsule key pricing is separate from weapon-case key pricing: $0.99 for the three legacy key capsules; $2.49 for weapon cases. All other sticker/autograph capsules open without a key.
+
+
+## Latest workspace polish
+
+- Updated primary and admin navigation states to use the selected palette tokens instead of fixed violet/emerald colours. Active links, icons, hover states, sidebar chrome and the sticky header now follow the chosen accent and light/dark surface system.
+- Expanded the colour-theme previews in Settings to show the selected palette's page/surface tint, base surface, accent and chart colour. Preview swatches adapt to the current light or dark mode.
+- Extended compact mode to common medium-density cards and layouts without hiding information or reducing text readability.
+- Kept reduced-motion behaviour global and accessibility-oriented; it disables nonessential animation and transition timing without changing application behaviour.
