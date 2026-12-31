@@ -268,6 +268,45 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 .sb-analytics [class*='bg-white/[0.03]'] { background-color: var(--sv-surface-secondary) !important; }
 .sb-analytics input,.sb-analytics select { color:var(--sv-text); background:var(--sv-page); border-color:var(--sv-border-strong); }
 
+
+/* Portfolio legacy panels and form controls share the selected palette. */
+.sb-portfolio [class*='bg-gradient-to-br'],
+.sb-portfolio [class*='bg-gradient-to-r'],
+.sb-portfolio [class*='bg-gradient-to-b'] {
+    background-image: none !important;
+    background-color: var(--sv-surface-secondary) !important;
+}
+.sb-portfolio [class*='bg-[#111525]'],
+.sb-portfolio [class*='bg-[#151827]'],
+.sb-portfolio [class*='bg-[#202238]'],
+.sb-portfolio [class*='bg-[#111321]'],
+.sb-portfolio [class*='bg-[#1a1c2d]'],
+.sb-portfolio [class*='bg-[#292044]'],
+.sb-portfolio [class*='bg-[#1b1933]'] {
+    background-color: var(--sv-surface-secondary) !important;
+}
+.sb-portfolio [class*='text-white'],
+.sb-portfolio [class*='text-zinc-100'],
+.sb-portfolio [class*='text-zinc-200'],
+.sb-portfolio [class*='text-gray-100'],
+.sb-portfolio [class*='text-gray-200'] { color: var(--sv-text) !important; }
+.sb-portfolio [class*='text-zinc-400'],
+.sb-portfolio [class*='text-zinc-500'],
+.sb-portfolio [class*='text-zinc-600'],
+.sb-portfolio [class*='text-gray-400'],
+.sb-portfolio [class*='text-gray-500'] { color: var(--sv-muted) !important; }
+.sb-portfolio [class*='border-white/'] { border-color: var(--sv-border) !important; }
+.sb-portfolio [class*='bg-white/[0.02]'],
+.sb-portfolio [class*='bg-white/[0.025]'],
+.sb-portfolio [class*='bg-white/[0.03]'],
+.sb-portfolio [class*='bg-white/[0.04]'] { background-color: var(--sv-surface-secondary) !important; }
+.sb-portfolio input,.sb-portfolio select,.sb-portfolio textarea {
+    color: var(--sv-text);
+    background-color: var(--sv-page);
+    border-color: var(--sv-border-strong);
+}
+.sb-portfolio input::placeholder,.sb-portfolio textarea::placeholder { color: var(--sv-subtle); }
+
 /* Shared SkinBuddy workspace components. New and refreshed pages use these
    tokens so the selected theme and accent remain consistent across sections. */
 .sb-page { background: var(--sv-page); color: var(--sv-text); }
