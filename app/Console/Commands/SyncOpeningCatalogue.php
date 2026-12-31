@@ -13,39 +13,47 @@ class SyncOpeningCatalogue extends Command
 {
     protected $signature = 'opening:sync-catalogue';
 
-    protected $description = 'Synchronize CS2 cases, sticker capsules and souvenir packages from the ByMykel dataset';
+    protected $description = 'Synchronize CS2 cases, capsules, souvenir packages and configured Armory offers';
 
     public function handle(): int
     {
-        $url = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/crates.json';
+        $cratesUrl = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/crates.json';
+        $collectionsUrl = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/collections.json';
 
         try {
-            $this->info('Downloading the CS2 container catalogue...');
+            $this->info('Downloading the CS2 container and collection catalogues...');
 
-            $response = Http::timeout(120)
-                ->retry(2, 1000)
-                ->acceptJson()
-                ->get($url);
-
-            if (!$response->successful()) {
-                throw new RuntimeException('Container source returned HTTP ' . $response->status());
+            $cratesResponse = Http::timeout(120)->retry(2, 1000)->acceptJson()->get($cratesUrl);
+            if (!$cratesResponse->successful()) {
+                throw new RuntimeException('Container source returned HTTP ' . $cratesResponse->status());
             }
 
-            $records = $response->json();
+            $collectionsResponse = Http::timeout(120)->retry(2, 1000)->acceptJson()->get($collectionsUrl);
+            if (!$collectionsResponse->successful()) {
+                throw new RuntimeException('Collection source returned HTTP ' . $collectionsResponse->status());
+            }
 
-            if (!is_array($records) || count($records) < 100) {
-                throw new RuntimeException('The source returned an invalid or unexpectedly small container catalogue. Existing data was left untouched.');
+            $crates = $cratesResponse->json();
+            $collections = $collectionsResponse->json();
+
+            if (!is_array($crates) || count($crates) < 100) {
+                throw new RuntimeException('The source returned an invalid or unexpectedly small crate catalogue. Existing data was left untouched.');
+            }
+
+            if (!is_array($collections) || count($collections) < 50) {
+                throw new RuntimeException('The source returned an invalid or unexpectedly small collection catalogue. Existing data was left untouched.');
             }
 
             $now = now();
             $rows = [];
             $counts = [
+                'armory' => 0,
                 'cases' => 0,
                 'capsules' => 0,
                 'souvenir' => 0,
             ];
 
-            foreach ($records as $record) {
+            foreach ($crates as $record) {
                 $sourceType = $record['type'] ?? null;
 
                 $type = match ($sourceType) {
@@ -59,9 +67,6 @@ class SyncOpeningCatalogue extends Command
                     continue;
                 }
 
-                $contains = $this->normalizeDrops($record['contains'] ?? []);
-                $rare = $this->normalizeDrops($record['contains_rare'] ?? []);
-
                 $rows[] = [
                     'source_id' => (string) $record['id'],
                     'name' => (string) $record['name'],
@@ -69,17 +74,48 @@ class SyncOpeningCatalogue extends Command
                         ? $record['market_hash_name']
                         : null,
                     'type' => $type,
+                    'stars_required' => null,
                     'image_url' => is_string($record['image'] ?? null) ? $record['image'] : null,
                     'description' => is_string($record['description'] ?? null) ? $record['description'] : null,
-                    'contains' => json_encode($contains, JSON_THROW_ON_ERROR),
-                    'contains_rare' => json_encode($rare, JSON_THROW_ON_ERROR),
-                    'source_url' => $url,
+                    'contains' => json_encode($this->normalizeDrops($record['contains'] ?? []), JSON_THROW_ON_ERROR),
+                    'contains_rare' => json_encode($this->normalizeDrops($record['contains_rare'] ?? []), JSON_THROW_ON_ERROR),
+                    'source_url' => $cratesUrl,
                     'synced_at' => $now,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
 
                 $counts[$type]++;
+            }
+
+            $configuredOffers = config('opening.armory_offers', []);
+            $collectionsByName = collect($collections)->keyBy('name');
+
+            foreach ($configuredOffers as $offerName => $starsRequired) {
+                $record = $collectionsByName->get($offerName);
+
+                if (!$record || empty($record['id'])) {
+                    $this->warn('Configured Armory collection was not found in the source: ' . $offerName);
+                    continue;
+                }
+
+                $rows[] = [
+                    'source_id' => (string) $record['id'],
+                    'name' => (string) $record['name'],
+                    'market_hash_name' => null,
+                    'type' => 'armory',
+                    'stars_required' => max(1, (int) $starsRequired),
+                    'image_url' => is_string($record['image'] ?? null) ? $record['image'] : null,
+                    'description' => is_string($record['description'] ?? null) ? $record['description'] : null,
+                    'contains' => json_encode($this->normalizeDrops($record['contains'] ?? []), JSON_THROW_ON_ERROR),
+                    'contains_rare' => json_encode([], JSON_THROW_ON_ERROR),
+                    'source_url' => $collectionsUrl,
+                    'synced_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+
+                $counts['armory']++;
             }
 
             if (count($rows) < 100) {
@@ -94,6 +130,7 @@ class SyncOpeningCatalogue extends Command
                         'name',
                         'market_hash_name',
                         'type',
+                        'stars_required',
                         'image_url',
                         'description',
                         'contains',
@@ -105,19 +142,20 @@ class SyncOpeningCatalogue extends Command
                 );
             }
 
+            Cache::forget('opening:catalogue:v2');
+
             $this->newLine();
-            $this->info('CS2 container catalogue synchronized.');
-            $this->info('Cases: ' . $counts['cases']);
+            $this->info('CS2 Opening catalogue synchronized.');
+            $this->info('Configured Armory offers: ' . $counts['armory']);
+            $this->info('Weapon cases: ' . $counts['cases']);
             $this->info('Sticker and autograph capsules: ' . $counts['capsules']);
             $this->info('Souvenir packages: ' . $counts['souvenir']);
             $this->info('Total imported: ' . count($rows));
-            Cache::forget('opening:catalogue:v2');
-
-            $this->warn('The source supplies container contents, not verified per-item opening probabilities. ROI remains disabled until odds are connected.');
+            $this->warn('The catalogue supplies possible contents. Official rarity odds are applied separately; ROI remains withheld where exact, fresh item prices or variant probabilities are missing.');
 
             return self::SUCCESS;
         } catch (Throwable $exception) {
-            $this->error('Container catalogue synchronization failed: ' . $exception->getMessage());
+            $this->error('Opening catalogue synchronization failed: ' . $exception->getMessage());
 
             return self::FAILURE;
         }
