@@ -31,7 +31,7 @@ class EvaluateInvestmentReports extends Command
 
             foreach ([7, 30, 90] as $days) {
                 $key = (string) $days;
-                if (($tracking[$key]['status'] ?? 'tracking') === 'evaluated') continue;
+                if (in_array(($tracking[$key]['status'] ?? 'tracking'), ['evaluated', 'unavailable'], true)) continue;
 
                 $snapshot = $row->forecast_snapshot ?? [];
                 $horizon = $snapshot['horizons'][$key] ?? [];
