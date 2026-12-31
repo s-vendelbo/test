@@ -175,6 +175,90 @@ class OpeningController extends Controller
         $selectedContainer = $data['opportunities']->firstWhere('id', $selectedId)
             ?? $data['opportunities']->first();
 
+        // Match only the selected container's drop names against current CS2 listings.
+        // Variant averages are displayed as context, never used as drop EV without
+        // verified wear-condition probabilities.
+        $selectedDropNames = collect($selectedContainer['drops'] ?? [])
+            ->pluck('name')
+            ->filter()
+            ->unique()
+            ->values();
+
+        $dropPriceMatches = collect();
+        $usdToDkk = null;
+
+        try {
+            $usdToDkk = (float) $converter->rateToDkk('USD')['rate'];
+        } catch (Throwable) {
+            // Leave item prices unavailable if conversion cannot be verified.
+        }
+
+        if ($selectedDropNames->isNotEmpty() && Schema::hasTable('market_items')) {
+            $dropPriceMatches = MarketItem::query()
+                ->where('game', 'cs2')
+                ->whereNotNull('min_price')
+                ->where('min_price', '>', 0)
+                ->where(function ($query) use ($selectedDropNames) {
+                    $query->whereIn('market_hash_name', $selectedDropNames);
+
+                    foreach ($selectedDropNames as $dropName) {
+                        $prefix = $dropName . ' (';
+                        $query->orWhereRaw('LEFT(market_hash_name, ?) = ?', [strlen($prefix), $prefix]);
+                    }
+                })
+                ->get([
+                    'market_hash_name',
+                    'min_price',
+                    'currency',
+                    'last_updated',
+                ]);
+        }
+
+        $selectedDropPriceCount = 0;
+        if (isset($selectedContainer['drops'])) {
+            $selectedContainer['drops'] = collect($selectedContainer['drops'])
+                ->map(function ($drop) use ($dropPriceMatches, $usdToDkk, &$selectedDropPriceCount) {
+                    $matches = $dropPriceMatches->filter(function ($item) use ($drop) {
+                        $name = (string) $item->market_hash_name;
+                        $dropName = (string) ($drop['name'] ?? '');
+
+                        return $name === $dropName || str_starts_with($name, $dropName . ' (');
+                    });
+
+                    $pricesUsd = $matches->map(function ($item) use ($usdToDkk) {
+                        $currency = strtoupper((string) $item->currency);
+                        $price = (float) $item->min_price;
+
+                        if ($currency === 'USD') {
+                            return $price;
+                        }
+
+                        if ($currency === 'DKK' && $usdToDkk && $usdToDkk > 0) {
+                            return $price / $usdToDkk;
+                        }
+
+                        return null;
+                    })->filter(fn ($price) => $price !== null && $price > 0)->values();
+
+                    $averagePrice = $pricesUsd->isNotEmpty()
+                        ? round($pricesUsd->avg(), 2)
+                        : null;
+
+                    if ($averagePrice !== null) {
+                        $selectedDropPriceCount++;
+                    }
+
+                    $drop['price'] = $averagePrice;
+                    $drop['price_variants'] = $pricesUsd->count();
+                    $drop['price_label'] = $pricesUsd->count() > 1
+                        ? 'Average listed variant price'
+                        : ($pricesUsd->count() === 1 ? 'Current listing' : 'No matching listing');
+
+                    return $drop;
+                })
+                ->all();
+        }
+
         // Keep the catalogue payload light; only the selected container sends its drop pool.
         $catalogue = $data['opportunities']->map(function ($item) {
             unset($item['drops']);
@@ -191,13 +275,14 @@ class OpeningController extends Controller
             'dataStatus' => [
                 'container_catalogue' => $data['catalogueReady'] ? 'complete' : 'not_connected',
                 'drop_tables' => $data['catalogueReady'] ? 'contents_only' : 'not_connected',
-                'market_prices' => $data['pricedCount'] > 0 ? 'partial' : 'not_connected',
+                'market_prices' => ($data['pricedCount'] > 0 || $selectedDropPriceCount > 0) ? 'partial' : 'not_connected',
                 'price_history' => 'not_connected',
             ],
             'openingMeta' => [
                 'priced_containers' => $data['pricedCount'],
                 'last_catalogue_sync' => $data['lastSyncedAt'],
                 'roi_enabled' => false,
+                'selected_drop_prices' => $selectedDropPriceCount,
             ],
         ]);
     }
