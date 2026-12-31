@@ -1412,3 +1412,12 @@ html, body, #app { overflow-x: clip; }
 :root[data-theme='light'] .sb-landing,
 :root[data-theme='light'] .sb-dashboard,
 :root[data-theme='light'] .sb-market-detail { color:var(--sv-text); }
+
+
+/* Shared game switcher follows the active palette in both appearance modes. */
+.sb-game-selector { border-color:var(--sv-border-strong); background:var(--sv-surface); box-shadow:0 5px 18px rgba(2,8,12,.08); }
+.sb-game-selector button { color:var(--sv-muted); }
+.sb-game-selector button:hover { color:var(--sv-text); background:var(--sv-surface-hover); }
+.sb-game-selector button.is-active { border-color:color-mix(in srgb,var(--sv-accent) 42%,transparent); background:var(--sv-accent-soft); color:var(--sv-accent); box-shadow:0 4px 12px color-mix(in srgb,var(--sv-accent) 10%,transparent); }
+.sb-game-selector button.is-active span { background:currentColor; }
+:root[data-theme='light'] .sb-game-selector { box-shadow:0 5px 18px rgba(31,49,62,.08); }
