@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\QueryException;
 use RuntimeException;
 use Throwable;
 
@@ -129,7 +130,7 @@ class SyncOpeningCatalogue extends Command
                 throw new RuntimeException('Too few supported containers were found. Existing data was left untouched.');
             }
 
-            foreach (array_chunk($rows, 100) as $batch) {
+            foreach (array_chunk($rows, 5) as $batch) {
                 DB::table('opening_containers')->upsert(
                     $batch,
                     ['source_id'],
@@ -161,6 +162,14 @@ class SyncOpeningCatalogue extends Command
             $this->warn('The catalogue supplies possible contents. Official rarity odds are applied separately; ROI remains withheld where exact, fresh item prices or variant probabilities are missing.');
 
             return self::SUCCESS;
+        } catch (QueryException $exception) {
+            $sqlState = $exception->errorInfo[0] ?? 'unknown';
+            $driverCode = $exception->errorInfo[1] ?? 'unknown';
+            $databaseMessage = $exception->errorInfo[2] ?? $exception->getMessage();
+
+            $this->error("Opening catalogue synchronization failed [{$sqlState}/{$driverCode}]: {$databaseMessage}");
+
+            return self::FAILURE;
         } catch (Throwable $exception) {
             $this->error('Opening catalogue synchronization failed: ' . $exception->getMessage());
 
