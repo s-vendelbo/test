@@ -144,7 +144,7 @@ export default function Index({
                         </p>
                     </div>
                     <div className="flex items-center gap-2 self-start rounded-full border sv-border sv-panel-soft px-3 py-2 text-xs sv-muted sm:self-auto">
-                        <span className="h-2 w-2 rounded-full bg-amber-400" />
+                        <span className={`h-2 w-2 rounded-full ${selected?.roi_status === 'complete' ? 'bg-emerald-400' : selected?.rarity_breakdown?.length ? 'bg-amber-400' : 'bg-slate-400'}`} />
                         {selected?.roi_status === 'complete' ? 'ROI model active' : selected?.rarity_breakdown?.length ? (selected.probability_status === 'estimated' ? 'Estimated rarity model' : 'Published rarity odds loaded') : 'Rarity odds unavailable'}
                     </div>
                 </header>
