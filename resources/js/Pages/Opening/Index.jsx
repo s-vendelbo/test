@@ -144,8 +144,8 @@ export default function Index({
                         </h1>
                         <p className="mt-2 max-w-3xl text-sm leading-6 sv-muted">
                             Select a container to inspect its opening cost, possible drops,
-                            rarity probabilities and market value. ROI only appears when
-                            the underlying data is verified.
+                            rarity probabilities and market value. Return estimates only appear
+                            when the model and every required price have sufficient coverage.
                         </p>
                     </div>
                     <div className="flex items-center gap-2 self-start rounded-full border sv-border sv-panel-soft px-3 py-2 text-xs sv-muted sm:self-auto">
