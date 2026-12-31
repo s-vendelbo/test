@@ -3,8 +3,8 @@ import { Head } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import {
     Boxes, Package, Sticker, Trophy, Search, SlidersHorizontal,
-    TrendingUp, ShieldAlert, LockKeyhole, ArrowUpRight, Calculator,
-    Sparkles, ChevronRight, RefreshCw,
+    TrendingUp, ShieldAlert, LockKeyhole, Calculator,
+    Sparkles, ChevronRight,
 } from 'lucide-react';
 
 const categories = [
@@ -189,7 +189,7 @@ function OpportunityCard({ item, rank, selected, onClick }) {
 }
 
 function RarityRow({ tier, mode }) {
-    const value = mode === 'odds' ? tier.probability : tier.expected_value;
+    const value = tier.probability;
     const label = mode === 'odds' ? percent(tier.probability) : money(tier.average_value);
     return <div><div className="mb-1.5 flex items-center justify-between gap-3 text-xs"><span className="font-medium sv-text">{tier.name}</span><span className="sv-muted">{label}</span></div><div className="h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full bg-[var(--sv-accent)]" style={{ width: `${Math.max(0, Math.min(100, Number(value || 0)))}%` }}/></div></div>;
 }
