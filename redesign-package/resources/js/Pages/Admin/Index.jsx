@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Activity, AlertTriangle, Boxes, BrainCircuit, CheckCircle2, Clock3, Database, Gauge, HardDrive, Server, ShieldCheck, Users, Wallet, Wrench, CircleDollarSign, RefreshCw } from 'lucide-react';
 
 const defaults = { currency: 'DKK', domain: '0', hosting: '0', database: '0', marketApi: '0', ai: '0', email: '0', other: '0' };
@@ -27,11 +27,65 @@ function CheckRow({ label, value, detail }) {
     const warning = known && Number(value) > 0;
     return <div className="flex flex-col gap-2 border-b sv-border py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium sv-text">{label}</p><p className="mt-1 text-xs sv-muted">{detail}</p></div><span className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${!known ? 'sv-border sv-muted' : warning ? 'border-amber-500/20 bg-amber-500/10 text-amber-500' : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500'}`}>{!known ? 'Unknown' : warning ? <><AlertTriangle size={12}/>{Number(value).toLocaleString('en-GB')}</> : <><CheckCircle2 size={12}/>0</>}</span></div>;
 }
-export default function AdminIndex({ stats = {}, system = {} }) {
+export default function AdminIndex({ stats = {}, system = {}, maintenance: initialMaintenance = { state: 'idle' } }) {
     const [costs, setCosts] = useState(defaults);
     const [ready, setReady] = useState(false);
+    const [maintenance, setMaintenance] = useState(initialMaintenance || { state: 'idle' });
+    const [maintenanceBusy, setMaintenanceBusy] = useState(false);
+    const [maintenanceError, setMaintenanceError] = useState('');
     useEffect(() => { try { const saved = localStorage.getItem('skinbuddy-admin-operating-costs'); if (saved) setCosts({ ...defaults, ...JSON.parse(saved) }); } catch {} setReady(true); }, []);
     useEffect(() => { if (ready) { try { localStorage.setItem('skinbuddy-admin-operating-costs', JSON.stringify(costs)); } catch {} } }, [costs, ready]);
+    useEffect(() => {
+        if (!['queued', 'running'].includes(maintenance.state)) return undefined;
+
+        const timer = window.setInterval(async () => {
+            try {
+                const response = await fetch('/admin/maintenance/status', {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) return;
+                const next = await response.json();
+                setMaintenance(next);
+                if (!['queued', 'running'].includes(next.state)) {
+                    router.reload({ only: ['stats', 'system'] });
+                }
+            } catch {
+                // Retry on the next poll.
+            }
+        }, 4000);
+
+        return () => window.clearInterval(timer);
+    }, [maintenance.state]);
+
+    const startMaintenance = async () => {
+        setMaintenanceBusy(true);
+        setMaintenanceError('');
+        try {
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const response = await fetch('/admin/maintenance', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+                },
+                body: JSON.stringify({}),
+            });
+            const payload = await response.json();
+            if (!response.ok) {
+                setMaintenanceError(payload.message || 'Could not start the refresh.');
+                if (payload.status) setMaintenance(payload.status);
+                return;
+            }
+            setMaintenance(payload.status || { state: 'queued' });
+        } catch {
+            setMaintenanceError('The refresh request could not reach the server.');
+        } finally {
+            setMaintenanceBusy(false);
+        }
+    };
     const monthly = useMemo(() => fields.reduce((sum, [key]) => sum + Math.max(0, Number(costs[key]) || 0), 0), [costs]);
     const currency = costs.currency || 'DKK';
     const pricing = stats.pricing || {};
@@ -46,6 +100,35 @@ export default function AdminIndex({ stats = {}, system = {} }) {
     return <AppLayout title="Admin centre"><Head title="Admin centre · SkinBuddy"/><div className="mx-auto w-full max-w-7xl space-y-7 pb-10">
         <section className="relative overflow-hidden rounded-3xl border sv-border bg-[var(--sv-surface)] p-6 sm:p-8"><div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[var(--sv-accent)]/[0.08] blur-3xl"/><div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sv-accent"><ShieldCheck size={14}/>Private operations</p><h1 className="text-3xl font-semibold tracking-tight sv-text sm:text-4xl">Admin centre</h1><p className="mt-3 max-w-2xl text-sm leading-6 sv-muted">Platform activity, pricing quality, data freshness and a practical view of running costs.</p></div><p className="flex items-center gap-2 text-xs sv-muted"><Clock3 size={14}/>Snapshot · {dateLabel(stats.generated_at)}</p></div></section>
         <section><div className="mb-4"><h2 className="text-sm font-semibold sv-text">Platform overview</h2><p className="mt-1 text-xs sv-muted">Database totals. Missing tables are shown as unknown rather than zero.</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{metrics.map(([label,value,detail,icon])=><Metric key={label} label={label} value={value} detail={detail} icon={icon}/>)}</div></section>
+        <section className="rounded-2xl border sv-border bg-[var(--sv-surface)] p-5 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                    <span className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-3 sv-accent"><RefreshCw size={19}/></span>
+                    <div>
+                        <h2 className="text-sm font-semibold sv-text">Data maintenance</h2>
+                        <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">Refresh market prices, game catalogues, Steam market data, opening data and price alerts in one run. Existing price validation safeguards stay enabled.</p>
+                    </div>
+                </div>
+                <button type="button" onClick={startMaintenance} disabled={maintenanceBusy || ['queued','running'].includes(maintenance.state)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--sv-accent)]/30 bg-[var(--sv-accent-soft)] px-4 py-3 text-xs font-semibold sv-text transition hover:bg-[var(--sv-accent)]/15 disabled:cursor-not-allowed disabled:opacity-50">
+                    <RefreshCw size={14} className={maintenance.state === 'running' ? 'animate-spin' : ''}/>
+                    {maintenanceBusy ? 'Starting…' : ['queued','running'].includes(maintenance.state) ? 'Refresh in progress' : 'Update everything'}
+                </button>
+            </div>
+            <div className="mt-4 rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold sv-text">{maintenance.state === 'idle' ? 'Ready when you are' : maintenance.state === 'queued' ? 'Waiting for scheduler' : maintenance.state === 'running' ? 'Refresh running' : maintenance.state === 'completed' ? 'Refresh complete' : 'Refresh finished with errors'}</p>
+                    <span className="text-[10px] sv-muted">{maintenance.completed_steps || 0} / {maintenance.total_steps || 10} steps</span>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--sv-border)]">
+                    <div className="h-full rounded-full bg-[var(--sv-accent)] transition-all duration-500" style={{ width: String(Math.min(100, ((maintenance.completed_steps || 0) / Math.max(1, maintenance.total_steps || 10)) * 100)) + '%' }}/>
+                </div>
+                <p className="mt-3 text-xs leading-5 sv-muted">{maintenance.message || 'The refresh runs in the background through Laravel’s scheduler. It can take several minutes.'}</p>
+                {maintenance.current_step && <p className="mt-2 text-xs font-medium sv-text">Current step: {maintenance.current_step}</p>}
+                {maintenanceError && <p className="mt-2 text-xs text-rose-400">{maintenanceError}</p>}
+                {maintenance.results?.length > 0 && <div className="mt-4 space-y-2 border-t sv-border pt-3">{maintenance.results.map((result,index)=><div key={result.label + index} className="rounded-lg border sv-border bg-[var(--sv-surface)] p-3"><div className="flex items-center justify-between gap-3"><span className="text-xs font-medium sv-text">{result.label}</span><span className={result.state === 'success' ? 'text-[10px] font-semibold text-emerald-500' : 'text-[10px] font-semibold text-rose-400'}>{result.state === 'success' ? 'Complete' : 'Failed'}</span></div>{result.output && <p className="mt-2 whitespace-pre-wrap break-words text-[10px] leading-5 sv-muted">{result.output}</p>}</div>)}</div>}
+            </div>
+            <p className="mt-3 text-[10px] leading-5 sv-muted">The request is picked up by Laravel’s scheduler (normally within one minute). The scheduler must already be running on the server; it only needs to be configured once, not for every refresh. AI predictions are not regenerated automatically, so this action does not create surprise GPT usage.</p>
+        </section>
         <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
             <div className="rounded-2xl border sv-border bg-[var(--sv-surface)] p-5"><div className="mb-3 flex items-center gap-2"><Activity size={17} className="sv-accent"/><div><h2 className="text-sm font-semibold sv-text">Pricing & data quality</h2><p className="mt-1 text-xs sv-muted">Automated checks against stored market catalogue data.</p></div></div>
                 <CheckRow label="Missing, zero or negative prices" value={pricing.missing_or_zero} detail="Rows without a usable positive lowest price."/>
