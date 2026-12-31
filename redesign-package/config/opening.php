@@ -11,6 +11,7 @@ return [
     |
     */
     'case_key_usd' => 2.49,
+    'capsule_key_usd' => 0.99,
     'armory_star_usd' => 0.40,
 
     /*
@@ -67,6 +68,16 @@ return [
         'Sticker Capsule',
         'Sticker Capsule 2',
         'Community Sticker Capsule 1',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Souvenir packages without a verified collection selection rule
+    |--------------------------------------------------------------------------
+    */
+    'souvenir_odds_excluded' => [
+        'DreamHack 2013 Souvenir Package',
+        'EMS One 2014 Souvenir Package',
     ],
 
     'source' => [
