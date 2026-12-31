@@ -594,9 +594,9 @@ class OpeningController extends Controller
                 'probability_status' => 'published',
             ],
             'capsules' => [
-                'probability_label' => 'Published capsule odds',
-                'probability_source' => 'Perfect World probability disclosure · normalized to this capsule rarity pool',
-                'probability_status' => 'published',
+                'probability_label' => 'Estimated capsule odds',
+                'probability_source' => 'Community 1:5 rarity progression · equal item chance within rarity assumed',
+                'probability_status' => 'estimated',
             ],
             'souvenir' => [
                 'probability_label' => 'Published souvenir odds',
@@ -604,9 +604,9 @@ class OpeningController extends Controller
                 'probability_status' => 'published',
             ],
             'armory' => [
-                'probability_label' => 'Published Armory odds',
-                'probability_source' => 'Perfect World probability disclosure · Armory weapon, sticker and charm pools',
-                'probability_status' => 'published',
+                'probability_label' => 'Estimated Armory odds',
+                'probability_source' => 'Community 1:5 rarity progression · equal item chance within rarity assumed',
+                'probability_status' => 'estimated',
             ],
             default => [
                 'probability_label' => 'Odds unavailable',
@@ -734,20 +734,53 @@ class OpeningController extends Controller
                 $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
             }
         } elseif ($type === 'souvenir') {
-            // Perfect World's published 5:24 Industrial/Mil-Spec ratio and 5x
-            // progression for the remaining souvenir rarity tiers.
-            $weights = [
-                'Consumer Grade' => 120,
-                'Industrial Grade' => 24,
-                'Mil-Spec Grade' => 5,
-                'Restricted' => 1,
-                'Classified' => 0.2,
-                'Covert' => 0.04,
+            // Perfect World's disclosure publishes separate tables for five exact
+            // souvenir rarity sets. Do not normalize arbitrary or unsupported sets.
+            $tierOrder = [
+                'Consumer Grade',
+                'Industrial Grade',
+                'Mil-Spec Grade',
+                'Restricted',
+                'Classified',
+                'Covert',
+            ];
+            $present = collect($tierOrder)->filter(fn ($name) => $groups->has($name))->values();
+            $setKey = $present->implode('|');
+            $publishedTables = [
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade' => [
+                    'Consumer Grade' => 80.537,
+                    'Industrial Grade' => 16.107,
+                    'Mil-Spec Grade' => 3.356,
+                ],
+                'Industrial Grade|Mil-Spec Grade|Restricted' => [
+                    'Industrial Grade' => 80.000,
+                    'Mil-Spec Grade' => 16.667,
+                    'Restricted' => 3.333,
+                ],
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade|Restricted' => [
+                    'Consumer Grade' => 80.000,
+                    'Industrial Grade' => 16.000,
+                    'Mil-Spec Grade' => 3.333,
+                    'Restricted' => 0.667,
+                ],
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade|Restricted|Classified' => [
+                    'Consumer Grade' => 79.893,
+                    'Industrial Grade' => 15.979,
+                    'Mil-Spec Grade' => 3.329,
+                    'Restricted' => 0.666,
+                    'Classified' => 0.133,
+                ],
+                'Consumer Grade|Industrial Grade|Mil-Spec Grade|Restricted|Classified|Covert' => [
+                    'Consumer Grade' => 79.872,
+                    'Industrial Grade' => 15.974,
+                    'Mil-Spec Grade' => 3.328,
+                    'Restricted' => 0.666,
+                    'Classified' => 0.133,
+                    'Covert' => 0.027,
+                ],
             ];
 
-            $present = $groups->keys()->filter(fn ($name) => isset($weights[$name]));
-
-            if ($present->count() !== $groups->count() || $present->isEmpty()) {
+            if ($present->count() !== $groups->count() || !isset($publishedTables[$setKey])) {
                 return [
                     'drops' => $normal->concat($rare)->values()->all(),
                     'rarity_breakdown' => [],
@@ -755,11 +788,7 @@ class OpeningController extends Controller
                 ];
             }
 
-            $totalWeight = $present->sum(fn ($name) => $weights[$name]);
-
-            foreach ($present as $tier) {
-                $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
-            }
+            $tierProbabilities = $publishedTables[$setKey];
         } else {
             return [
                 'drops' => $normal->concat($rare)->values()->all(),
