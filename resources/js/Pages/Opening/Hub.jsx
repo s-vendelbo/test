@@ -68,9 +68,16 @@ function OpportunityCard({ item, index, featured = false }) {
                 <div className="min-w-0">
                     <h2 className={`line-clamp-3 font-semibold leading-snug sv-text ${featured ? 'text-lg sm:text-xl' : 'text-sm'}`}>{item.name}</h2>
                     <p className="mt-1 text-[10px] sv-muted">{item.drop_count || 0} possible drop entries</p>
-                    <div className="mt-3 flex items-baseline gap-2">
+                    <div className="mt-3 flex flex-wrap items-baseline gap-2">
                         <span className={`font-bold tracking-tight tabular-nums sv-text ${featured ? 'text-2xl sm:text-3xl' : 'text-xl'}`}>{money(item.opening_cost)}</span>
                         <span className="text-[10px] sv-muted">per opening</span>
+                    </div>
+                    <div className="mt-1">
+                        {item.net_roi_percent != null
+                            ? <span className={`text-[10px] font-bold tabular-nums ${Number(item.net_roi_percent) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>Net ROI {Number(item.net_roi_percent) > 0 ? '+' : ''}{Number(item.net_roi_percent).toFixed(2)}%</span>
+                            : item.roi_percent != null
+                                ? <span className="text-[10px] font-semibold sv-muted">Gross ROI {Number(item.roi_percent) > 0 ? '+' : ''}{Number(item.roi_percent).toFixed(2)}% · net unavailable</span>
+                                : <span className="text-[10px] sv-muted">ROI not verified yet</span>}
                     </div>
                 </div>
             </div>
