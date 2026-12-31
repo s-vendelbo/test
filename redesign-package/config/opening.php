@@ -15,6 +15,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Verified Armory reward offers
+    |--------------------------------------------------------------------------
+    |
+    | Only collections whose Armory Star cost has been checked are imported.
+    | Four-star skin collections, one-star sticker collections and three-star
+    | charm collections use the current Armory offer costs.
+    |
+    */
+    'armory_offers' => [
+        'The Arabesque Collection' => 4,
+        'The Overpass 2024 Collection' => 4,
+        'The Graphic Design Collection' => 4,
+        'The Sport & Field Collection' => 4,
+        'The Spy Tech Collection' => 4,
+        'Auto Racing Sticker Collection' => 1,
+        '2025 Community Sticker Collection' => 1,
+        'Fruits And Veggies Sticker Collection' => 1,
+        'Sugarface 2 Sticker Collection' => 1,
+        'Dr Boom Charm Collection' => 3,
+        'Missing Link Charm Collection' => 3,
+        'Missing Link Community Charm Collection' => 3,
+        'Small Arms Charm Collection' => 3,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sticker capsule key rules
     |--------------------------------------------------------------------------
     |
