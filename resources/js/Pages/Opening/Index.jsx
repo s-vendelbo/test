@@ -373,6 +373,11 @@ export default function Index({
                                                 <div className="min-w-0">
                                                     <p className="truncate text-xs font-semibold sv-text">{drop.name}</p>
                                                     <p className="mt-1 truncate text-[10px] sv-muted">{drop.rarity || (drop.is_rare ? 'Rare drop' : 'Rarity not listed')}</p>
+                                                    <p className="mt-1 truncate text-[10px] font-semibold sv-text">
+                                                        {drop.price !== null && drop.price !== undefined
+                                                            ? `${money(drop.price)} · ${drop.price_label}`
+                                                            : 'Market price unavailable'}
+                                                    </p>
                                                 </div>
                                             </div>
                                         ))}
