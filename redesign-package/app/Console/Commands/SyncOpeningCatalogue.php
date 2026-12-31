@@ -20,6 +20,7 @@ class SyncOpeningCatalogue extends Command
     {
         $cratesUrl = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/crates.json';
         $collectionsUrl = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/collections.json';
+        $skinsUrl = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins_not_grouped.json';
 
         try {
             $this->info('Downloading the CS2 container and collection catalogues...');
@@ -34,8 +35,14 @@ class SyncOpeningCatalogue extends Command
                 throw new RuntimeException('Collection source returned HTTP ' . $collectionsResponse->status());
             }
 
+            $skinsResponse = Http::timeout(120)->retry(2, 1000)->acceptJson()->get($skinsUrl);
+            if (!$skinsResponse->successful()) {
+                throw new RuntimeException('Skin variant source returned HTTP ' . $skinsResponse->status());
+            }
+
             $crates = $cratesResponse->json();
             $collections = $collectionsResponse->json();
+            $skins = $skinsResponse->json();
 
             if (!is_array($crates) || count($crates) < 100) {
                 throw new RuntimeException('The source returned an invalid or unexpectedly small crate catalogue. Existing data was left untouched.');
@@ -45,6 +52,11 @@ class SyncOpeningCatalogue extends Command
                 throw new RuntimeException('The source returned an invalid or unexpectedly small collection catalogue. Existing data was left untouched.');
             }
 
+            if (!is_array($skins) || count($skins) < 10000) {
+                throw new RuntimeException('The source returned an invalid or unexpectedly small skin-variant catalogue. Existing data was left untouched.');
+            }
+
+            $skinMetadata = $this->buildSkinMetadata($skins);
             $now = now();
             $rows = [];
             $counts = [
@@ -68,8 +80,8 @@ class SyncOpeningCatalogue extends Command
                     continue;
                 }
 
-                $contains = $this->normalizeDrops($record['contains'] ?? []);
-                $rare = $this->normalizeDrops($record['contains_rare'] ?? []);
+                $contains = $this->normalizeDrops($record['contains'] ?? [], $skinMetadata);
+                $rare = $this->normalizeDrops($record['contains_rare'] ?? [], $skinMetadata);
 
                 if (count($contains) + count($rare) === 0) {
                     continue;
@@ -115,7 +127,7 @@ class SyncOpeningCatalogue extends Command
                     'stars_required' => max(1, (int) $starsRequired),
                     'image_url' => is_string($record['image'] ?? null) ? $record['image'] : null,
                     'description' => is_string($record['description'] ?? null) ? $record['description'] : null,
-                    'contains' => json_encode($this->normalizeDrops($record['contains'] ?? []), JSON_THROW_ON_ERROR),
+                    'contains' => json_encode($this->normalizeDrops($record['contains'] ?? [], $skinMetadata), JSON_THROW_ON_ERROR),
                     'contains_rare' => json_encode([], JSON_THROW_ON_ERROR),
                     'source_url' => $collectionsUrl,
                     'synced_at' => $now,
@@ -159,7 +171,8 @@ class SyncOpeningCatalogue extends Command
             $this->info('Sticker and autograph capsules: ' . $counts['capsules']);
             $this->info('Souvenir packages: ' . $counts['souvenir']);
             $this->info('Total imported: ' . count($rows));
-            $this->warn('The catalogue supplies possible contents. Official rarity odds are applied separately; ROI remains withheld where exact, fresh item prices or variant probabilities are missing.');
+            $this->info('Skin variants indexed: ' . count($skinMetadata));
+            $this->warn('The catalogue now includes skin float ranges and StatTrak eligibility. Souvenir wear remains an estimated community model; ROI is withheld when exact fresh variant prices or supported package odds are missing.');
 
             return self::SUCCESS;
         } catch (QueryException $exception) {
@@ -177,7 +190,35 @@ class SyncOpeningCatalogue extends Command
         }
     }
 
-    private function normalizeDrops(mixed $drops): array
+    private function buildSkinMetadata(array $skins): array
+    {
+        $metadata = [];
+
+        foreach (collect($skins)->filter(fn ($skin) => is_array($skin) && !empty($skin['skin_id']))->groupBy('skin_id') as $skinId => $variants) {
+            $normalVariant = $variants->first(
+                fn ($variant) => empty($variant['stattrak']) && empty($variant['souvenir'])
+            );
+
+            if (!$normalVariant) {
+                continue;
+            }
+
+            $metadata[(string) $skinId] = [
+                'float_min' => isset($normalVariant['min_float']) && is_numeric($normalVariant['min_float'])
+                    ? (float) $normalVariant['min_float']
+                    : null,
+                'float_max' => isset($normalVariant['max_float']) && is_numeric($normalVariant['max_float'])
+                    ? (float) $normalVariant['max_float']
+                    : null,
+                'stattrak' => $variants->contains(fn ($variant) => !empty($variant['stattrak'])),
+                'souvenir' => $variants->contains(fn ($variant) => !empty($variant['souvenir'])),
+            ];
+        }
+
+        return $metadata;
+    }
+
+    private function normalizeDrops(mixed $drops, array $skinMetadata = []): array
     {
         if (!is_array($drops)) {
             return [];
@@ -192,6 +233,7 @@ class SyncOpeningCatalogue extends Command
 
             $sourceId = isset($drop['id']) ? (string) $drop['id'] : null;
             $name = $drop['name'];
+            $variantMetadata = $sourceId ? ($skinMetadata[$sourceId] ?? []) : [];
             $marketName = $drop['market_hash_name'] ?? null;
 
             if (!is_string($marketName) || $marketName === '') {
@@ -212,9 +254,10 @@ class SyncOpeningCatalogue extends Command
                 'image_url' => $drop['image'] ?? null,
                 'paint_index' => $drop['paint_index'] ?? null,
                 'phase' => $drop['phase'] ?? null,
-                'float_min' => isset($drop['min_float']) && is_numeric($drop['min_float']) ? (float) $drop['min_float'] : null,
-                'float_max' => isset($drop['max_float']) && is_numeric($drop['max_float']) ? (float) $drop['max_float'] : null,
-                'stattrak' => (bool) ($drop['stattrak'] ?? false),
+                'float_min' => $variantMetadata['float_min'] ?? (isset($drop['min_float']) && is_numeric($drop['min_float']) ? (float) $drop['min_float'] : null),
+                'float_max' => $variantMetadata['float_max'] ?? (isset($drop['max_float']) && is_numeric($drop['max_float']) ? (float) $drop['max_float'] : null),
+                'stattrak' => (bool) ($variantMetadata['stattrak'] ?? ($drop['stattrak'] ?? false)),
+                'souvenir' => (bool) ($variantMetadata['souvenir'] ?? ($drop['souvenir'] ?? false)),
             ];
         }
 
