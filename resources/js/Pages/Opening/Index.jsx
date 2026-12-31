@@ -72,9 +72,21 @@ export default function Index({
         });
     }, [openingOpportunities, category, search]);
 
-    const selected = filtered.find((item) => String(item.id) === String(selectedId))
+    const selected = filtered.some((item) => String(item.id) === String(selectedContainer?.id))
         ? selectedContainer
-        : selectedContainer;
+        : null;
+
+    useEffect(() => {
+        if (filtered.length > 0 && !filtered.some((item) => String(item.id) === String(selectedContainer?.id))) {
+            const first = filtered[0];
+            setSelectedId(first.id);
+            router.get(
+                window.location.pathname,
+                { container: first.id },
+                { preserveState: true, preserveScroll: true, replace: true, only: ['selectedContainer'] }
+            );
+        }
+    }, [filtered, selectedContainer?.id]);
 
     const chooseContainer = (item) => {
         setSelectedId(item.id);
@@ -196,7 +208,7 @@ export default function Index({
                     </div>
                 </section>
 
-                {!selectedContainer ? (
+                {!selected ? (
                     <section className="rounded-2xl border sv-border sv-surface p-8 text-center">
                         <Package size={28} className="mx-auto sv-accent" />
                         <h2 className="mt-4 text-lg font-semibold sv-text">
@@ -220,7 +232,7 @@ export default function Index({
                                 <div className="bg-gradient-to-br from-[var(--sv-accent)]/15 via-transparent to-transparent p-4">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="rounded-full border sv-border sv-panel-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider sv-text">
-                                            {categoryLabel(selectedContainer.type)}
+                                            {categoryLabel(selected.type)}
                                         </span>
                                         <span className="rounded-full bg-amber-400/10 px-2 py-1 text-[10px] font-semibold text-amber-400">
                                             Odds pending
@@ -228,17 +240,17 @@ export default function Index({
                                     </div>
 
                                     <div className="mt-5 flex items-center gap-3">
-                                        {selectedContainer.image_url ? (
-                                            <img src={selectedContainer.image_url} alt="" className="h-20 w-20 shrink-0 object-contain" />
+                                        {selected.image_url ? (
+                                            <img src={selected.image_url} alt="" className="h-20 w-20 shrink-0 object-contain" />
                                         ) : (
                                             <div className="flex h-20 w-20 items-center justify-center rounded-2xl border sv-border sv-panel-soft">
                                                 <Package size={30} className="sv-accent" />
                                             </div>
                                         )}
                                         <div className="min-w-0">
-                                            <h2 className="text-lg font-bold leading-tight sv-text">{selectedContainer.name}</h2>
+                                            <h2 className="text-lg font-bold leading-tight sv-text">{selected.name}</h2>
                                             <p className="mt-1 text-[11px] sv-muted">
-                                                {selectedContainer.drop_count ?? 0} possible catalogue drops
+                                                {selected.drop_count ?? 0} possible catalogue drops
                                             </p>
                                         </div>
                                     </div>
@@ -246,10 +258,10 @@ export default function Index({
                                     <div className="mt-5 rounded-xl border sv-border sv-panel-soft p-3">
                                         <p className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Opening cost</p>
                                         <p className="mt-1 text-3xl font-bold tracking-tight sv-text">
-                                            {money(selectedContainer.opening_cost)}
+                                            {money(selected.opening_cost)}
                                         </p>
                                         <p className="mt-1 text-[10px] sv-muted">
-                                            {selectedContainer.opening_cost_label}
+                                            {selected.opening_cost_label}
                                         </p>
                                     </div>
 
@@ -260,9 +272,9 @@ export default function Index({
                                 </div>
 
                                 <div className="space-y-3 border-t sv-border p-4">
-                                    {selectedContainer.steam_url ? (
+                                    {selected.steam_url ? (
                                         <a
-                                            href={selectedContainer.steam_url}
+                                            href={selected.steam_url}
                                             target="_blank"
                                             rel="noreferrer"
                                             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--sv-accent)] px-4 py-3 text-xs font-bold text-white transition hover:brightness-110"
@@ -278,10 +290,10 @@ export default function Index({
                                     <div>
                                         <h3 className="text-xs font-bold uppercase tracking-wider sv-muted">Data coverage</h3>
                                         <div className="mt-3 space-y-2.5">
-                                            <InfoLine label="Container price" value={selectedContainer.container_price !== null ? money(selectedContainer.container_price) : 'Unavailable'} />
-                                            <InfoLine label="Price source" value={selectedContainer.price_source || 'Not matched'} />
-                                            <InfoLine label="Price updated" value={selectedContainer.price_updated_at || 'Unknown'} />
-                                            <InfoLine label="Drop contents" value={selectedContainer.drop_table_source || 'Not connected'} />
+                                            <InfoLine label="Container price" value={selected.container_price !== null ? money(selected.container_price) : 'Unavailable'} />
+                                            <InfoLine label="Price source" value={selected.price_source || 'Not matched'} />
+                                            <InfoLine label="Price updated" value={selected.price_updated_at || 'Unknown'} />
+                                            <InfoLine label="Drop contents" value={selected.drop_table_source || 'Not connected'} />
                                         </div>
                                     </div>
                                 </div>
@@ -327,7 +339,7 @@ export default function Index({
                                 <div className="flex flex-wrap gap-2 border-t sv-border p-3">
                                     {[
                                         ['Container catalogue', 'Imported'],
-                                        ['Possible drops', selectedContainer.drop_count ?? 0],
+                                        ['Possible drops', selected.drop_count ?? 0],
                                         ['Exact probabilities', 'Pending verification'],
                                         ['Expected value', 'Withheld'],
                                     ].map(([label, value]) => (
@@ -344,12 +356,12 @@ export default function Index({
                                         <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
                                         <p className="mt-1 text-[11px] sv-muted">Items listed by the catalogue source. No probability is implied by this list.</p>
                                     </div>
-                                    <span className="text-[10px] sv-muted">{selectedContainer.drop_count ?? 0} items</span>
+                                    <span className="text-[10px] sv-muted">{selected.drop_count ?? 0} items</span>
                                 </div>
 
-                                {Array.isArray(selectedContainer.drops) && selectedContainer.drops.length > 0 ? (
+                                {Array.isArray(selected.drops) && selected.drops.length > 0 ? (
                                     <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                                        {selectedContainer.drops.map((drop, index) => (
+                                        {selected.drops.map((drop, index) => (
                                             <div key={drop.id || `${drop.name}-${index}`} className="flex min-w-0 items-center gap-3 rounded-xl border sv-border sv-panel-soft p-2.5">
                                                 {drop.image_url ? (
                                                     <img src={drop.image_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
