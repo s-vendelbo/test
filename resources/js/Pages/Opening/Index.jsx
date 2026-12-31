@@ -255,6 +255,20 @@ export default function Index({
                         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                             {comparisonRows.map((item, index) => {
                                 const isSelected = String(item.id) === String(selected?.id);
+                                const hasVerifiedRoi = item.roi_status === 'complete'
+                                    && item.net_roi_percent != null
+                                    && Number.isFinite(Number(item.net_roi_percent))
+                                    && item.expected_net_value != null
+                                    && Number.isFinite(Number(item.expected_net_value));
+                                const comparisonNetValue = isSelected && selected?.expected_net_value != null
+                                    ? selected.expected_net_value
+                                    : item.expected_net_value;
+                                const comparisonNetRoi = isSelected && selected?.net_roi_percent != null
+                                    ? selected.net_roi_percent
+                                    : item.net_roi_percent;
+                                const comparisonNetChance = isSelected && selected?.net_profit_chance != null
+                                    ? selected.net_profit_chance
+                                    : item.net_profit_chance;
                                 const oddsLabel = item.probability_status === 'published'
                                     ? 'Published table'
                                     : item.probability_status === 'estimated'
@@ -283,24 +297,26 @@ export default function Index({
                                         </div>
                                         <div className="mt-3 rounded-lg border sv-border p-2.5">
                                             <p className="text-[9px] font-bold uppercase tracking-wider sv-muted">Expected net return</p>
-                                            {isSelected && selected?.expected_net_value != null ? (
+                                            {hasVerifiedRoi && comparisonNetValue != null ? (
                                                 <div className="mt-1 flex items-baseline justify-between gap-2">
-                                                    <strong className="text-sm sv-text">{money(selected.expected_net_value)}</strong>
-                                                    <span className="text-right text-[10px] font-semibold sv-muted">Net ROI {percent(selected.net_roi_percent)}<br />Chance net beats cost {percent(selected.net_profit_chance)}</span>
+                                                    <strong className="text-sm sv-text">{money(comparisonNetValue)}</strong>
+                                                    <span className="text-right text-[10px] font-semibold sv-muted">Net ROI {percent(comparisonNetRoi)}<br />Chance net beats cost {comparisonNetChance != null ? percent(comparisonNetChance) : '—'}</span>
                                                 </div>
                                             ) : (
                                                 <p className="mt-1 text-[10px] leading-4 sv-muted">
-                                                    {isSelected ? 'Not enough verified prices to calculate.' : 'Select this container to load its drop prices and calculate.'}
+                                                    {item.roi_reason || (isSelected ? 'Not enough verified prices to calculate.' : 'Select this container to load its drop prices and calculate.')}
                                                 </p>
                                             )}
                                             <div className="mt-2 border-t sv-border pt-2">
-                                                <p className="text-[9px] sv-muted">Exact drop-price coverage</p>
+                                                <p className="text-[9px] sv-muted">Exact outcome quotes</p>
                                                 <p className="mt-0.5 text-[10px] font-semibold sv-text">
-                                                    {isSelected
-                                                        ? (selected.type === 'cases' || selected.type === 'souvenir'
-                                                            ? `${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.fresh ?? 0}/${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.total ?? 0} fresh outcomes`
-                                                            : `${selected.drop_price_count ?? 0}/${selected.drops_total ?? 0} drops priced`)
-                                                        : 'Load by analysing this container'}
+                                                    {item.roi_coverage
+                                                        ? `${item.roi_coverage.priced ?? 0} priced outcomes · ${percent(item.roi_coverage.probability_percent)} probability covered`
+                                                        : isSelected
+                                                            ? (selected.type === 'cases' || selected.type === 'souvenir'
+                                                                ? `${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.fresh ?? 0}/${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.total ?? 0} fresh outcomes`
+                                                                : `${selected.drop_price_count ?? 0}/${selected.drops_total ?? 0} drops priced`)
+                                                            : 'Not fully verified'}
                                                 </p>
                                             </div>
                                         </div>
