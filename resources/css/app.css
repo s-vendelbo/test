@@ -1364,3 +1364,9 @@ html, body, #app { overflow-x: clip; }
 .sb-market-compare-trigger:hover { border-color:var(--sv-accent); color:var(--sv-text); }
 .sb-market-compare-trigger.is-selected { border-color:color-mix(in srgb,var(--sv-accent) 48%,transparent); background:var(--sv-accent-soft); color:var(--sv-accent); }
 @media(max-width:640px) { .sb-market-compare { padding:15px; } .sb-market-compare-card { padding:12px; } }
+
+/* Analytics charts share the same chart tokens as portfolio and market detail. */
+.sb-analytics-chart { min-width:0; }
+.sb-analytics-chart .recharts-cartesian-axis-tick text { fill:var(--sv-muted); }
+.sb-analytics-chart .recharts-tooltip-wrapper { outline:none; }
+.sb-analytics-chart .recharts-active-dot { filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--sv-accent) 35%,transparent)); }
