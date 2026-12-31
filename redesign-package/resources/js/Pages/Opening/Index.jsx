@@ -272,9 +272,9 @@ export default function Index({
 
                                     <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                                         <Metric label="Expected value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
-                                        <Metric label="Expected P/L" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
+                                        <Metric label="Gross expected P/L" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
                                         <Metric label="Gross ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
-                                        <Metric label="Profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
+                                        <Metric label="Gross profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
                                     </div>
                                     {selected.roi_basis && (
                                         <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
