@@ -2290,7 +2290,9 @@ const safeCollectionPage = Math.min(
                                             ) && (
                                                 <div className="border-t border-amber-300/15 bg-gradient-to-r from-amber-300/[0.075] via-amber-300/[0.025] to-transparent px-4 py-4">
                                                     <p className="mb-3 text-[11px] text-amber-200">
-                                                        Manage purchase details for each asset individually.
+                                                        {game === 'steam'
+                                                            ? 'Record Steam purchases in the transaction ledger. Purchase costs are not yet included in this portfolio’s profit calculations.'
+                                                            : 'Manage purchase details for each asset individually.'}
                                                     </p>
 
                                                     <div className="space-y-3">
@@ -2343,16 +2345,25 @@ const safeCollectionPage = Math.min(
                                                                                             </button>
                                                                                         )}
 
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            onClick={() => promptForSkinPrice(
-                                                                                                asset.id,
-                                                                                                'purchase'
-                                                                                            )}
-                                                                                            className="rounded-lg border border-sky-400/20 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-400/20"
-                                                                                        >
-                                                                                            Set buy price
-                                                                                        </button>
+                                                                                        {game === 'steam' ? (
+                                                                                            <Link
+                                                                                                href="/steam-community/transactions"
+                                                                                                className="rounded-lg border border-sky-400/20 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-400/20"
+                                                                                            >
+                                                                                                Open transaction ledger
+                                                                                            </Link>
+                                                                                        ) : (
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                onClick={() => promptForSkinPrice(
+                                                                                                    asset.id,
+                                                                                                    'purchase'
+                                                                                                )}
+                                                                                                className="rounded-lg border border-sky-400/20 bg-sky-400/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-400/20"
+                                                                                            >
+                                                                                                Set buy price
+                                                                                            </button>
+                                                                                        )}
                                                                                     </>
                                                                                 )}
 
