@@ -19,6 +19,8 @@ No database migration or route replacement is included. The Steam authentication
 - Refined light mode with clearer page/surface separation, more deliberate card depth, stronger border contrast and a theme-aware game switcher.
 - Corrected the global game context so visiting `/steam` also selects Steam in the game switcher. Steam mode labels its main destinations as Steam Overview and Steam Inventory, keeping account connection separate from inventory browsing.
 - Moved Steam Community inventory browsing out of the connection screen and into the dedicated Steam Inventory destination. The connection screen now focuses on account status and sync controls, with a direct inventory shortcut; community sync and price-refresh actions remain available.
+- Tailored the shared Portfolio workspace for Steam: Steam-specific copy, item-type filtering, inventory-oriented table columns and marketability/tradability status replace irrelevant skin exterior and profit filters.
+- Removed the misleading Steam "Set buy price" action from the inventory card. It now links to the Steam transaction ledger, and the screen clearly explains that Steam purchase costs are not yet included in portfolio profit calculations.
 - Added `PRODUCT_ROADMAP.md` documenting the intended Steam Community, multi-market pricing, trustworthy market history/candles, AI prediction research and optional Pro tier. These are future product plans, not active features in this frontend update.
 
 - Rebuilt the landing page around a stronger first impression, a clearer product explanation, supported-game artwork and one primary **Sign in with Steam** action.
