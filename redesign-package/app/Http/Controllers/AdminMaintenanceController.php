@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Support\\Facades\\Cache;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class AdminMaintenanceController extends Controller
@@ -28,7 +28,7 @@ class AdminMaintenanceController extends Controller
         }
 
         try {
-            $ageInMinutes = now()->diffInMinutes(\\Illuminate\\Support\\Carbon::parse($timestamp));
+            $ageInMinutes = now()->diffInMinutes(\Illuminate\Support\Carbon::parse($timestamp));
         } catch (Throwable) {
             $ageInMinutes = 0;
         }
