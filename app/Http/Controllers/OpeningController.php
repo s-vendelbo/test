@@ -186,7 +186,7 @@ class OpeningController extends Controller
         // Variant averages are displayed as context, never used as drop EV without
         // verified wear-condition probabilities.
         $selectedDropNames = collect($selectedContainer['drops'] ?? [])
-            ->pluck('name')
+            ->map(fn ($drop) => $drop['market_name'] ?? $drop['name'] ?? null)
             ->filter()
             ->unique()
             ->values();
@@ -228,7 +228,7 @@ class OpeningController extends Controller
         if (isset($selectedContainer['drops'])) {
             $selectedContainer['drops'] = collect($selectedContainer['drops'])
                 ->map(function ($drop) use ($dropPriceMatches, $usdToDkk, &$selectedDropPriceCount) {
-                    $dropName = (string) ($drop['name'] ?? '');
+                    $dropName = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
                     $exactMatches = $dropPriceMatches->filter(
                         fn ($item) => (string) $item->market_hash_name === $dropName
                     );
@@ -398,6 +398,7 @@ class OpeningController extends Controller
             return [
                 'id' => $drop['id'] ?? null,
                 'name' => $drop['name'] ?? 'Unknown item',
+                'market_name' => $drop['market_name'] ?? $drop['name'] ?? null,
                 'rarity' => $drop['rarity'] ?? null,
                 'image_url' => $drop['image_url'] ?? null,
                 'is_rare' => false,
@@ -410,6 +411,7 @@ class OpeningController extends Controller
             return [
                 'id' => $drop['id'] ?? null,
                 'name' => $drop['name'] ?? 'Unknown item',
+                'market_name' => $drop['market_name'] ?? $drop['name'] ?? null,
                 'rarity' => 'Rare special',
                 'image_url' => $drop['image_url'] ?? null,
                 'is_rare' => true,
