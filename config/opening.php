@@ -64,9 +64,19 @@ return [
     |
     */
     'capsules_requiring_key' => [
-        'Sticker Capsule',
-        'Sticker Capsule 2',
-        'Community Sticker Capsule 1',
+        'Autograph Capsule | Fnatic | Cluj-Napoca 2015',
+        'Autograph Capsule | Luminosity Gaming | Cluj-Napoca 2015',
+        'Sticker Capsule | Cluj-Napoca 2015',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Souvenir packages without a verified collection selection rule
+    |--------------------------------------------------------------------------
+    */
+    'souvenir_odds_excluded' => [
+        'DreamHack 2013 Souvenir Package',
+        'EMS One 2014 Souvenir Package',
     ],
 
     'source' => [
