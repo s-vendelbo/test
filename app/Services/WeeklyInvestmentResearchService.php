@@ -155,7 +155,11 @@ class WeeklyInvestmentResearchService
         $mom90 = $avg90 > 0 ? ($latest / $avg90) - 1 : 0;
 
         $returns = [];
-        for ($i = 1; $i < $count; $i++) $returns[] = log(max(0.000001, $prices[$i]) / max(0.000001, $prices[$i - 1]));
+        $observationDays = $daily->keys()->values();
+        for ($i = 1; $i < $count; $i++) {
+            $daysBetween = max(1, Carbon::parse($observationDays[$i - 1])->diffInDays(Carbon::parse($observationDays[$i])));
+            $returns[] = log(max(0.000001, $prices[$i]) / max(0.000001, $prices[$i - 1])) / $daysBetween;
+        }
         $volatility = $this->standardDeviation($returns);
 
         // Extrema use all retained observations for this item/provider/currency.
