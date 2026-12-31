@@ -427,7 +427,7 @@ export default function Index({
                             <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
                                 <div className="flex flex-col justify-between gap-3 border-b sv-border p-3 sm:flex-row sm:items-center">
                                     <div>
-                                        <h3 className="text-sm font-semibold sv-text">Rarity value distribution</h3>
+                                        <h3 className="text-sm font-semibold sv-text">{detailMode === 'odds' ? 'Rarity odds' : 'Expected value by rarity'}</h3>
                                         <p className="mt-1 text-xs sv-muted">
                                             {detailMode === 'odds'
                                                 ? `Chance of receiving each rarity per opening. ${selected.probability_label || 'Probability model unavailable'}.`
@@ -459,14 +459,18 @@ export default function Index({
 
                                 {rarities.length > 0 && (
                                     <div className="overflow-x-auto border-t sv-border">
-                                        <table className="w-full min-w-[620px] text-left text-xs">
+                                        <table className={`w-full text-left text-xs ${detailMode === 'value' ? 'min-w-[620px]' : 'min-w-[320px]'}`}>
                                             <thead className="sv-panel-soft">
                                                 <tr className="sv-muted">
                                                     <th className="px-4 py-3 font-medium">Rarity</th>
                                                     <th className="px-4 py-3 text-right font-medium">Drop odds</th>
-                                                    <th className="px-4 py-3 text-right font-medium">Avg. value</th>
-                                                    <th className="px-4 py-3 text-right font-medium">EV / open</th>
-                                                    <th className="px-4 py-3 text-right font-medium">Value share</th>
+                                                    {detailMode === 'value' && (
+                                                        <>
+                                                            <th className="px-4 py-3 text-right font-medium">Avg. value</th>
+                                                            <th className="px-4 py-3 text-right font-medium">EV / open</th>
+                                                            <th className="px-4 py-3 text-right font-medium">Value share</th>
+                                                        </>
+                                                    )}
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -474,9 +478,13 @@ export default function Index({
                                                     <tr key={tier.name} className="border-t sv-border">
                                                         <td className="px-4 py-3 font-semibold sv-text">{tier.name}</td>
                                                         <td className="px-4 py-3 text-right sv-text">{percent(tier.probability)}</td>
-                                                        <td className="px-4 py-3 text-right sv-text">{money(tier.average_value)}</td>
-                                                        <td className="px-4 py-3 text-right sv-text">{money(tier.ev_per_open)}</td>
-                                                        <td className="px-4 py-3 text-right font-semibold sv-text">{percent(tier.value_share)}</td>
+                                                        {detailMode === 'value' && (
+                                                            <>
+                                                                <td className="px-4 py-3 text-right sv-text">{money(tier.average_value)}</td>
+                                                                <td className="px-4 py-3 text-right sv-text">{money(tier.ev_per_open)}</td>
+                                                                <td className="px-4 py-3 text-right font-semibold sv-text">{percent(tier.value_share)}</td>
+                                                            </>
+                                                        )}
                                                     </tr>
                                                 ))}
                                             </tbody>
