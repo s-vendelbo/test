@@ -47,6 +47,9 @@ Route::get('/auth/steam/callback', [SteamAuthController::class, 'callback'])
 
 Route::middleware(['auth'])->group(function () {
 
+    // Backwards-compatible default Watchlist URL; game-specific routes remain canonical.
+    Route::redirect('/watchlist', '/cs2/watchlist');
+
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
 
     // Account settings
