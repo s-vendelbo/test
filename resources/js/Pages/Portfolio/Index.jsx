@@ -213,6 +213,7 @@ useEffect(() => {
     const [showInvestedCapital, setShowInvestedCapital] = useState(true);
     const [selectedActivity, setSelectedActivity] = useState(null);
     const [profitFilter, setProfitFilter] = useState('all');
+    const [priceFreshnessFilter, setPriceFreshnessFilter] = useState('all');
     const [weaponFilter, setWeaponFilter] = useState('all');
     const [rarityFilter, setRarityFilter] = useState('all');
     const [stattrakFilter, setStattrakFilter] = useState('all');
@@ -223,7 +224,7 @@ useEffect(() => {
 
     useEffect(() => {
         setCollectionPage(1);
-    }, [skins, search, exterior, profitFilter, weaponFilter, rarityFilter, stattrakFilter, souvenirFilter]);
+    }, [skins, search, exterior, profitFilter, priceFreshnessFilter, weaponFilter, rarityFilter, stattrakFilter, souvenirFilter]);
 
     const collectionPageSize = 48;
 
@@ -674,6 +675,12 @@ useEffect(() => {
                 || (profitFilter === 'loss' && returnPercent < 0)
                 || (profitFilter === 'unknown' && returnPercent === null);
 
+            const matchesPriceFreshness = priceFreshnessFilter === 'all'
+                || (priceFreshnessFilter === 'fresh' && skin.freshCount === skin.quantity)
+                || (priceFreshnessFilter === 'aging' && skin.agingCount > 0)
+                || (priceFreshnessFilter === 'stale' && skin.staleCount > 0)
+                || (priceFreshnessFilter === 'missing' && skin.missingCount > 0);
+
             return (
                 matchesSearch &&
                 matchesExterior &&
@@ -681,7 +688,8 @@ useEffect(() => {
                 matchesRarity &&
                 matchesStatTrak &&
                 matchesSouvenir &&
-                matchesProfit
+                matchesProfit &&
+                matchesPriceFreshness
             );
         });
 
@@ -718,6 +726,7 @@ useEffect(() => {
         sort,
         exterior,
         profitFilter,
+        priceFreshnessFilter,
         weaponFilter,
         rarityFilter,
         stattrakFilter,
@@ -1850,6 +1859,19 @@ const safeCollectionPage = Math.min(
                                 )}
                             </select>
 
+                            <select
+                                value={priceFreshnessFilter}
+                                onChange={event => setPriceFreshnessFilter(event.target.value)}
+                                aria-label="Filter by price freshness"
+                                className="w-full rounded-2xl border border-white/[0.11] bg-gradient-to-br from-[#202238] to-[#151827] px-3.5 py-3.5 text-sm text-zinc-200 shadow-[inset_0_2px_8px_rgba(0,0,0,0.20)] outline-none transition focus:border-[var(--sv-accent)]"
+                            >
+                                <option value="all">All price statuses</option>
+                                <option value="fresh">Fully fresh</option>
+                                <option value="aging">Contains aging prices</option>
+                                <option value="stale">Contains stale prices</option>
+                                <option value="missing">Contains unpriced items</option>
+                            </select>
+
                             {game === 'steam' ? (
                                 <select
                                     value={weaponFilter}
@@ -1965,7 +1987,12 @@ const safeCollectionPage = Math.min(
                         )}
 
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                                <p className="text-xs sv-muted">Showing {visibleGroupedSkins.length} of {groupedSkins.length} holdings <span className="mx-1">·</span> Page {safeCollectionPage} of {totalCollectionPages}</p>
+                                <div className="flex flex-wrap items-center gap-2 text-xs sv-muted">
+                                    <span>Showing {visibleGroupedSkins.length} of {groupedSkins.length} holdings</span>
+                                    <span>·</span><span>{number(groupedSkins.reduce((sum, item) => sum + item.freshCount, 0))} fresh units</span>
+                                    <span>·</span><span>{number(groupedSkins.reduce((sum, item) => sum + item.missingCount, 0))} unpriced units</span>
+                                    <span>·</span><span>Page {safeCollectionPage} of {totalCollectionPages}</span>
+                                </div>
                                 <div className="inline-flex rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-1">
                                     <button type="button" onClick={() => setHoldingsView('table')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${holdingsView === 'table' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted'}`}>Table</button>
                                     <button type="button" onClick={() => setHoldingsView('cards')} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${holdingsView === 'cards' ? 'bg-[var(--sv-accent-soft)] sv-accent' : 'sv-muted'}`}>Detailed cards</button>
