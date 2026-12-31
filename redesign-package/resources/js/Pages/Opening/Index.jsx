@@ -475,53 +475,7 @@ export default function Index({
                                     </div>
                                 )}
 
-                                {rarities.length > 0 && (
-                                    <div className="overflow-x-auto border-t sv-border">
-                                        <table className={`w-full text-left text-xs ${detailMode === 'value' ? 'min-w-[620px]' : 'min-w-[320px]'}`}>
-                                            <thead className="sv-panel-soft">
-                                                <tr className="sv-muted">
-                                                    <th className="px-4 py-3 font-medium">Rarity</th>
-                                                    <th className="px-4 py-3 text-right font-medium">Drop odds</th>
-                                                    {detailMode === 'value' && (
-                                                        <>
-                                                            <th className="px-4 py-3 text-right font-medium">Avg. listing</th>
-                                                            <th className="px-4 py-3 text-right font-medium">Listing EV / open</th>
-                                                            <th className="px-4 py-3 text-right font-medium">Listing share</th>
-                                                        </>
-                                                    )}
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {rarities.map((tier) => (
-                                                    <tr key={tier.name} className="border-t sv-border">
-                                                        <td className="px-4 py-3 font-semibold sv-text">{tier.name}</td>
-                                                        <td className="px-4 py-3 text-right sv-text">{percent(tier.probability)}</td>
-                                                        {detailMode === 'value' && (
-                                                            <>
-                                                                <td className="px-4 py-3 text-right sv-text">{money(tier.average_value)}</td>
-                                                                <td className="px-4 py-3 text-right sv-text">{money(tier.ev_per_open)}</td>
-                                                                <td className="px-4 py-3 text-right font-semibold sv-text">{percent(tier.value_share)}</td>
-                                                            </>
-                                                        )}
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
 
-                                <div className="flex flex-wrap gap-2 border-t sv-border p-3">
-                                    {[
-                                        ['Container catalogue', 'Imported'],
-                                        ['Possible drops', selected.drop_count ?? 0],
-                                        ['Rarity-tier odds', rarities.length ? (selected.probability_status === 'estimated' ? 'Estimated model' : 'Published rules') : 'Pending'],
-                                        ['Expected listing value', selected.expected_value != null ? money(selected.expected_value) : 'Withheld'],
-                                    ].map(([label, value]) => (
-                                        <span key={label} className="rounded-full border sv-border sv-panel-soft px-3 py-2 text-[10px] sv-muted">
-                                            {label}: <strong className="sv-text">{value}</strong>
-                                        </span>
-                                    ))}
-                                </div>
                             </section>
 
                             <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
