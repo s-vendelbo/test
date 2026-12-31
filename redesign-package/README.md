@@ -91,6 +91,7 @@ See [PRODUCT_ROADMAP.md](./PRODUCT_ROADMAP.md) for the planned multi-market pric
 Backend replacements:
 - `app/Http/Controllers/SteamCommunityPortfolioController.php`
 - `app/Http/Controllers/SteamCommunityDashboardController.php`
+- `app/Http/Controllers/SteamCommunityTransactionController.php`
 
 Frontend replacements:
 - `resources/css/app.css`
