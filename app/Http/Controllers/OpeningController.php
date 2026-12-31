@@ -132,6 +132,8 @@ class OpeningController extends Controller
                 return [
                     'id' => $container->source_id,
                     'name' => $container->name,
+                    'description' => $container->description,
+                    'is_discontinued' => $this->descriptionConfirmsDiscontinued($container->description),
                     'type' => $container->type,
                     'image_url' => $container->image_url,
                     'market_hash_name' => $container->market_hash_name,
@@ -624,6 +626,18 @@ class OpeningController extends Controller
                 'selected_drop_prices' => $selectedDropPriceCount,
             ],
         ]);
+    }
+
+    private function descriptionConfirmsDiscontinued(?string $description): bool
+    {
+        if (!$description) {
+            return false;
+        }
+
+        return (bool) preg_match(
+            '/\\b(discontinued|no longer available|no longer obtainable|retired from the game)\\b/i',
+            strip_tags($description)
+        );
     }
 
     /**
