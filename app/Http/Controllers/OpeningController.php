@@ -163,7 +163,7 @@ class OpeningController extends Controller
         if (is_array($selectedContainer)) {
             $selectedRecord = OpeningContainer::query()
                 ->where('source_id', $selectedContainer['id'])
-                ->first(['source_id', 'contains', 'contains_rare']);
+                ->first(['source_id', 'type', 'contains', 'contains_rare']);
 
             if ($selectedRecord) {
                 $selectedContainer['drops'] = $this->buildProbabilityModel(
