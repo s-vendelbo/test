@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Support\\Facades\\Cache;
+use Illuminate\Support\Facades\Cache;
 
 class AdminMaintenanceController extends Controller
 {
