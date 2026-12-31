@@ -266,9 +266,10 @@ export default function Index({
                                         </p>
                                     </div>
 
-                                    <div className="mt-2 grid grid-cols-2 gap-2">
+                                    <div className="mt-2 grid grid-cols-3 gap-2">
                                         <Metric label="Expected value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
                                         <Metric label="Gross ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
+                                        <Metric label="Profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
                                     </div>
                                 </div>
 
@@ -346,6 +347,33 @@ export default function Index({
                                     </div>
                                 )}
 
+                                {rarities.length > 0 && (
+                                    <div className="overflow-x-auto border-t sv-border">
+                                        <table className="w-full min-w-[620px] text-left text-xs">
+                                            <thead className="sv-panel-soft">
+                                                <tr className="sv-muted">
+                                                    <th className="px-4 py-3 font-medium">Rarity</th>
+                                                    <th className="px-4 py-3 text-right font-medium">Drop odds</th>
+                                                    <th className="px-4 py-3 text-right font-medium">Avg. value</th>
+                                                    <th className="px-4 py-3 text-right font-medium">EV / open</th>
+                                                    <th className="px-4 py-3 text-right font-medium">Value share</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {rarities.map((tier) => (
+                                                    <tr key={tier.name} className="border-t sv-border">
+                                                        <td className="px-4 py-3 font-semibold sv-text">{tier.name}</td>
+                                                        <td className="px-4 py-3 text-right sv-text">{percent(tier.probability)}</td>
+                                                        <td className="px-4 py-3 text-right sv-text">{money(tier.average_value)}</td>
+                                                        <td className="px-4 py-3 text-right sv-text">{money(tier.ev_per_open)}</td>
+                                                        <td className="px-4 py-3 text-right font-semibold sv-text">{percent(tier.value_share)}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+
                                 <div className="flex flex-wrap gap-2 border-t sv-border p-3">
                                     {[
                                         ['Container catalogue', 'Imported'],
@@ -364,7 +392,10 @@ export default function Index({
                                 <div className="flex items-center justify-between gap-3 border-b sv-border p-4">
                                     <div>
                                         <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
-                                        <p className="mt-1 text-[11px] sv-muted">Items listed by the catalogue source. No probability is implied by this list.</p>
+                                        <p className="mt-1 text-[11px] sv-muted">
+                                            Items listed by the catalogue source. Individual probabilities are derived from the published rarity-tier odds.
+                                            {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
+                                        </p>
                                     </div>
                                     <span className="text-[10px] sv-muted">{selected.drop_count ?? 0} items</span>
                                 </div>
