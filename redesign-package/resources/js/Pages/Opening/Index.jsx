@@ -66,12 +66,16 @@ export default function Index({
     const [detailMode, setDetailMode] = useState('odds');
     const [visibleCount, setVisibleCount] = useState(36);
     const [sortBy, setSortBy] = useState('name');
+    const [dropSearch, setDropSearch] = useState('');
+    const [dropSort, setDropSort] = useState('probability');
     const [comparisonOpen, setComparisonOpen] = useState(false);
     const [compareIds, setCompareIds] = useState(() => (
         selectedContainer?.id ? [String(selectedContainer.id), '', ''] : ['', '', '']
     ));
 
     useEffect(() => {
+        setDropSearch('');
+        setDropSort('probability');
         if (selectedContainer?.id) {
             const id = String(selectedContainer.id);
             setCompareIds((current) => [id, ...current.filter((value) => value && value !== id)].slice(0, 3).concat(['', '', '']).slice(0, 3));
@@ -124,6 +128,33 @@ export default function Index({
     const rarities = Array.isArray(selected?.rarity_breakdown)
         ? selected.rarity_breakdown
         : [];
+
+    const visibleDrops = useMemo(() => {
+        const query = dropSearch.trim().toLowerCase();
+        const drops = (Array.isArray(selected?.drops) ? selected.drops : []).filter((drop) => {
+            if (!query) return true;
+            return [drop.name, drop.rarity, drop.market_name]
+                .some((value) => String(value || '').toLowerCase().includes(query));
+        });
+
+        return drops.sort((a, b) => {
+            if (dropSort === 'probability') {
+                return (Number(b.probability) || 0) - (Number(a.probability) || 0);
+            }
+            if (dropSort === 'price_high' || dropSort === 'price_low') {
+                const aPrice = Number(a.price_min ?? a.price);
+                const bPrice = Number(b.price_min ?? b.price);
+                const aKnown = Number.isFinite(aPrice);
+                const bKnown = Number.isFinite(bPrice);
+                if (!aKnown && bKnown) return 1;
+                if (!bKnown && aKnown) return -1;
+                if (aKnown && bKnown && aPrice !== bPrice) {
+                    return dropSort === 'price_high' ? bPrice - aPrice : aPrice - bPrice;
+                }
+            }
+            return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+    }, [selected?.drops, dropSearch, dropSort]);
 
     const comparisonRows = compareIds
         .map((id) => openingOpportunities.find((item) => String(item.id) === String(id)))
@@ -490,15 +521,29 @@ export default function Index({
                             </section>
 
                             <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
-                                <div className="flex items-center justify-between gap-3 border-b sv-border p-4">
-                                    <div>
-                                        <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
-                                        <p className="mt-1 text-[11px] sv-muted">
-                                            Items listed by the catalogue source. Cases include eligible StatTrak outcomes; souvenir packages use their own rarity-set table and Souvenir wear variants. Wear bands are community estimates, not official odds.
-                                            {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
-                                        </p>
+                                <div className="space-y-3 border-b sv-border p-4">
+                                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                                        <div>
+                                            <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
+                                            <p className="mt-1 text-[11px] sv-muted">
+                                                Items listed by the catalogue source. Cases include eligible StatTrak outcomes; souvenir packages use their own rarity-set table and Souvenir wear variants. Wear bands are community estimates, not official odds.
+                                                {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
+                                            </p>
+                                        </div>
+                                        <span className="text-[10px] sv-muted">{visibleDrops.length} shown · {selected.drop_count ?? 0} total</span>
                                     </div>
-                                    <span className="text-[10px] sv-muted">{selected.drop_count ?? 0} items</span>
+                                    <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_190px]">
+                                        <label className="flex min-w-0 items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3">
+                                            <Search size={14} className="shrink-0 sv-muted" />
+                                            <input value={dropSearch} onChange={(event) => setDropSearch(event.target.value)} placeholder="Search possible rewards…" aria-label="Search possible drops" className="min-w-0 flex-1 bg-transparent py-2.5 text-xs sv-text outline-none placeholder:sv-muted" />
+                                        </label>
+                                        <select value={dropSort} onChange={(event) => setDropSort(event.target.value)} aria-label="Sort possible drops" className="rounded-xl border sv-border sv-panel-soft px-3 py-2.5 text-xs sv-text outline-none">
+                                            <option value="probability">Highest drop chance</option>
+                                            <option value="price_high">Highest observed price</option>
+                                            <option value="price_low">Lowest observed price</option>
+                                            <option value="name">Name A–Z</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 {Array.isArray(selected.drops) && selected.drops.length > 0 ? (
@@ -526,7 +571,7 @@ export default function Index({
                                         </div>
                                     )}
                                     <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                                        {selected.drops.map((drop, index) => (
+                                        {visibleDrops.map((drop, index) => (
                                             <div key={drop.id || `${drop.name}-${index}`} className="group/drop relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border p-2.5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg" style={{ borderColor: rarityColors[drop.rarity] || '#64748b', background: `linear-gradient(125deg, color-mix(in srgb, ${rarityColors[drop.rarity] || "#64748b"} 24%, var(--sv-surface)), color-mix(in srgb, ${rarityColors[drop.rarity] || "#64748b"} 8%, var(--sv-surface-secondary)) 62%, var(--sv-surface))` }}>
                                                 {drop.image_url ? (
                                                     <img src={drop.image_url} alt="" loading="lazy" decoding="async" className="relative h-12 w-12 shrink-0 object-contain drop-shadow-md transition duration-200 group-hover/drop:scale-110" />
@@ -596,6 +641,13 @@ export default function Index({
                                                 </div>
                                             </div>
                                         ))}
+                                        {visibleDrops.length === 0 && (
+                                            <div className="col-span-full rounded-xl border sv-border sv-panel-soft p-8 text-center">
+                                                <Search size={20} className="mx-auto sv-muted" />
+                                                <p className="mt-2 text-xs font-semibold sv-text">No matching drops</p>
+                                                <p className="mt-1 text-[10px] sv-muted">Try another item name or rarity.</p>
+                                            </div>
+                                        )}
                                     </div>
                                     </>
                                 ) : (
