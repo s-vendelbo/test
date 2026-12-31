@@ -11,11 +11,10 @@ class AdminController extends Controller
 {
     public function index()
     {
-        $allowedEmails = config('admin.emails', []);
         $user = request()->user();
 
         abort_unless(
-            $user && $user->email && in_array(strtolower($user->email), $allowedEmails, true),
+            $user && in_array((int) $user->id, config('admin.user_ids', []), true),
             403
         );
 
