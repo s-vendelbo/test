@@ -357,10 +357,10 @@ export default function Index({
                                     </div>
 
                                     <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                        <Metric label="Expected value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
-                                        <Metric label="Gross expected P/L" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
-                                        <Metric label="Gross ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
-                                        <Metric label="Gross profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
+                                        <Metric label="Expected listing value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
+                                        <Metric label="Listing value vs cost" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
+                                        <Metric label="Listing-value ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
+                                        <Metric label="Chance lowest ask > cost" value={selected.ask_above_cost_chance != null ? percent(selected.ask_above_cost_chance) : '—'} />
                                     </div>
                                     {selected.roi_basis && (
                                         <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
@@ -413,12 +413,12 @@ export default function Index({
                                     {selected.expected_value != null
                                         ? selected.roi_basis
                                         : selected.type === 'cases'
-                                            ? 'Case EV needs a fresh exact price for every possible wear and eligible StatTrak outcome, plus a fresh case price. Wear probabilities are community estimates, not official Valve probabilities.'
+                                            ? 'Case listing-value estimates need fresh exact Skinport listings for every possible wear and eligible StatTrak outcome, plus a fresh case listing. These are lowest asking prices, not guaranteed sale proceeds, and exclude selling fees. Wear probabilities are community estimates, not official Valve probabilities.'
                                             : selected.type === 'souvenir'
-                                                ? 'Souvenir EV is not available yet. Each package needs its own verified rarity model, item wear probabilities and exact market prices before expected returns can be trusted.'
+                                                ? 'Souvenir listing-value estimates are not available yet. Each package needs its own verified rarity model, item wear probabilities and exact market listings. Lowest asks are not guaranteed sale proceeds.'
                                                 : selected.type === 'armory'
-                                                    ? 'Armory EV depends on the selected reward pool. Sticker and charm pools can be valued when every exact item price is fresh; skin pools also need wear and StatTrak modelling.'
-                                                    : 'Capsule EV needs verified rarity odds and a fresh exact market price for every possible sticker or autograph drop.'}
+                                                    ? 'Armory listing-value estimates depend on the reward pool. Sticker and charm pools can be estimated when every exact Skinport listing is fresh; skin pools also need wear and StatTrak modelling. Lowest asks are not sale proceeds.'
+                                                    : 'Capsule listing-value estimates need verified rarity odds and a fresh exact Skinport listing for every possible sticker or autograph drop. They exclude selling fees and are not guaranteed sale proceeds.'}
                                 </p>
                             </section>
                         </aside>
@@ -427,11 +427,11 @@ export default function Index({
                             <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
                                 <div className="flex flex-col justify-between gap-3 border-b sv-border p-3 sm:flex-row sm:items-center">
                                     <div>
-                                        <h3 className="text-sm font-semibold sv-text">{detailMode === 'odds' ? 'Rarity odds' : 'Expected value by rarity'}</h3>
+                                        <h3 className="text-sm font-semibold sv-text">{detailMode === 'odds' ? 'Rarity odds' : 'Listing value by rarity'}</h3>
                                         <p className="mt-1 text-xs sv-muted">
                                             {detailMode === 'odds'
                                                 ? `Chance of receiving each rarity per opening. ${selected.probability_label || 'Probability model unavailable'}.`
-                                                : 'Share of expected return contributed by each rarity. Value view requires complete item pricing.'}
+                                                : 'Share of estimated listing value contributed by each rarity. This view requires complete item pricing.'}
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -466,9 +466,9 @@ export default function Index({
                                                     <th className="px-4 py-3 text-right font-medium">Drop odds</th>
                                                     {detailMode === 'value' && (
                                                         <>
-                                                            <th className="px-4 py-3 text-right font-medium">Avg. value</th>
-                                                            <th className="px-4 py-3 text-right font-medium">EV / open</th>
-                                                            <th className="px-4 py-3 text-right font-medium">Value share</th>
+                                                            <th className="px-4 py-3 text-right font-medium">Avg. listing</th>
+                                                            <th className="px-4 py-3 text-right font-medium">Listing EV / open</th>
+                                                            <th className="px-4 py-3 text-right font-medium">Listing share</th>
                                                         </>
                                                     )}
                                                 </tr>
@@ -628,9 +628,9 @@ function RarityChart({ rarities, mode = 'odds' }) {
         return (
             <div className="flex min-h-[300px] flex-col items-center justify-center sv-panel-soft p-8 text-center">
                 <LockKeyhole size={28} className="text-slate-400" />
-                <h3 className="mt-4 text-lg font-semibold sv-text">Expected value is not ready</h3>
+                <h3 className="mt-4 text-lg font-semibold sv-text">Listing value is not ready</h3>
                 <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
-                    The value view unlocks when every possible outcome has a suitable current price and a verified variant probability model.
+                    The listing-value view requires a fresh exact Skinport listing for every possible outcome and a suitable probability model.
                 </p>
             </div>
         );
