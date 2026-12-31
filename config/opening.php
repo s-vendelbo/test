@@ -24,7 +24,10 @@ return [
     | opening cost is intentionally withheld.
     |
     */
-    'capsule_key_required' => [
+    'capsules_requiring_key' => [
+        'Sticker Capsule',
+        'Sticker Capsule 2',
+        'Community Sticker Capsule 1',
     ],
 
     'source' => [
