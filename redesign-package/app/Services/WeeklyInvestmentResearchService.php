@@ -145,14 +145,21 @@ class WeeklyInvestmentResearchService
         $count = count($prices);
         $latest = $prices[$count - 1];
         $mean = fn ($values) => count($values) ? array_sum($values) / count($values) : null;
-        $avg7 = $mean(array_slice($prices, -7));
-        $prev7 = $mean(array_slice($prices, -14, 7));
-        $avg30 = $mean(array_slice($prices, -30));
-        $prev30 = $mean(array_slice($prices, -60, 30));
-        $avg90 = $mean(array_slice($prices, -90));
-        $mom7 = $prev7 > 0 ? ($avg7 / $prev7) - 1 : 0;
-        $mom30 = $prev30 > 0 ? ($avg30 / $prev30) - 1 : 0;
-        $mom90 = $avg90 > 0 ? ($latest / $avg90) - 1 : 0;
+        $today = now()->toDateString();
+        $windowMean = function (int $daysBack, int $windowDays) use ($daily, $mean) {
+            $start = now()->subDays($daysBack + $windowDays)->toDateString();
+            $end = now()->subDays($daysBack)->toDateString();
+            return $mean($daily->filter(fn ($row, $day) => $day >= $start && $day < $end)->pluck('price')->map(fn ($v) => (float) $v)->all());
+        };
+        $avg7 = $windowMean(0, 7);
+        $prev7 = $windowMean(7, 7);
+        $avg30 = $windowMean(0, 30);
+        $prev30 = $windowMean(30, 30);
+        $avg90 = $windowMean(0, 90);
+        $prev90 = $windowMean(90, 90);
+        $mom7 = $prev7 > 0 && $avg7 !== null ? ($avg7 / $prev7) - 1 : 0;
+        $mom30 = $prev30 > 0 && $avg30 !== null ? ($avg30 / $prev30) - 1 : 0;
+        $mom90 = $prev90 > 0 && $avg90 !== null ? ($avg90 / $prev90) - 1 : 0;
 
         $returns = [];
         $observationDays = $daily->keys()->values();
@@ -232,7 +239,10 @@ class WeeklyInvestmentResearchService
             'confidence_score' => $confidence, 'confidence_type' => 'data_quality_score_not_probability',
             'risk_score' => $risk, 'opportunity_score' => $score,
             'features' => [
-                'history_days' => $count, 'first_observation' => $daily->keys()->first(),
+                'history_days' => $count, 'observations_7d' => $daily->filter(fn ($row, $day) => $day >= now()->subDays(7)->toDateString())->count(),
+                'observations_30d' => $daily->filter(fn ($row, $day) => $day >= now()->subDays(30)->toDateString())->count(),
+                'observations_90d' => $daily->filter(fn ($row, $day) => $day >= now()->subDays(90)->toDateString())->count(),
+                'first_observation' => $daily->keys()->first(),
                 'last_observation' => $latestDay, 'available_history_high' => $high ?: null,
                 'available_history_low' => $low ?: null,
                 'drawdown_from_available_high_percent' => round($drawdown * 100, 2),
