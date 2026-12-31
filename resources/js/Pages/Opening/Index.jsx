@@ -57,6 +57,7 @@ export default function Index({
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
     const [selectedId, setSelectedId] = useState(selectedContainer?.id ?? null);
+    const [detailMode, setDetailMode] = useState('odds');
 
     useEffect(() => {
         setSelectedId(selectedContainer?.id ?? null);
@@ -312,20 +313,28 @@ export default function Index({
 
                         <main className="min-w-0 space-y-4">
                             <section className="overflow-hidden rounded-2xl border sv-border sv-surface">
-                                <div className="flex flex-col justify-between gap-2 border-b sv-border p-3 sm:flex-row sm:items-center">
+                                <div className="flex flex-col justify-between gap-3 border-b sv-border p-3 sm:flex-row sm:items-center">
                                     <div>
                                         <h3 className="text-sm font-semibold sv-text">Rarity value distribution</h3>
                                         <p className="mt-1 text-xs sv-muted">
-                                            The visual odds/value breakdown will populate after verified probability data is connected.
+                                            {detailMode === 'odds'
+                                                ? 'Chance of receiving each rarity per opening, using published tier odds.'
+                                                : 'Share of expected return contributed by each rarity. Value view requires complete item pricing.'}
                                         </p>
                                     </div>
-                                    <span className="rounded-full bg-amber-400/10 px-3 py-1.5 text-[10px] font-semibold text-amber-400">
-                                        Probability data not connected
-                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex rounded-xl border sv-border sv-panel-soft p-1">
+                                            <button type="button" onClick={() => setDetailMode('value')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'value' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Value</button>
+                                            <button type="button" onClick={() => setDetailMode('odds')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'odds' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Odds</button>
+                                        </div>
+                                        <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold ${rarities.length ? 'bg-emerald-400/10 text-emerald-400' : 'bg-amber-400/10 text-amber-400'}`}>
+                                            {rarities.length ? 'Official tier odds' : 'Odds unavailable'}
+                                        </span>
+                                    </div>
                                 </div>
 
                                 {rarities.length ? (
-                                    <RarityChart rarities={rarities} />
+                                    <RarityChart rarities={rarities} mode={detailMode} />
                                 ) : (
                                     <div className="flex min-h-[360px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
                                         <LockKeyhole size={30} className="text-slate-400" />
@@ -340,8 +349,8 @@ export default function Index({
                                     {[
                                         ['Container catalogue', 'Imported'],
                                         ['Possible drops', selected.drop_count ?? 0],
-                                        ['Exact probabilities', 'Pending verification'],
-                                        ['Expected value', 'Withheld'],
+                                        ['Rarity-tier odds', rarities.length ? 'Published rules' : 'Pending'],
+                                        ['Expected value', selected.expected_value != null ? money(selected.expected_value) : 'Withheld'],
                                     ].map(([label, value]) => (
                                         <span key={label} className="rounded-full border sv-border sv-panel-soft px-3 py-2 text-[10px] sv-muted">
                                             {label}: <strong className="sv-text">{value}</strong>
@@ -372,7 +381,10 @@ export default function Index({
                                                 )}
                                                 <div className="min-w-0">
                                                     <p className="truncate text-xs font-semibold sv-text">{drop.name}</p>
-                                                    <p className="mt-1 truncate text-[10px] sv-muted">{drop.rarity || (drop.is_rare ? 'Rare drop' : 'Rarity not listed')}</p>
+                                                    <p className="mt-1 truncate text-[10px] sv-muted">
+                                                        {drop.rarity || (drop.is_rare ? 'Rare drop' : 'Rarity not listed')}
+                                                        {drop.probability != null ? ` · ${percent(drop.probability)}` : ''}
+                                                    </p>
                                                     <p className="mt-1 truncate text-[10px] font-semibold sv-text">
                                                         {drop.price !== null && drop.price !== undefined
                                                             ? `${money(drop.price)} · ${drop.price_label}`
@@ -394,11 +406,26 @@ export default function Index({
     );
 }
 
-function RarityChart({ rarities }) {
+function RarityChart({ rarities, mode = 'odds' }) {
+    const hasValueData = rarities.some((rarity) => rarity.value_share !== null && rarity.value_share !== undefined);
+
+    if (mode === 'value' && !hasValueData) {
+        return (
+            <div className="flex min-h-[360px] flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 text-center">
+                <LockKeyhole size={28} className="text-slate-400" />
+                <h3 className="mt-4 text-lg font-semibold text-white">Expected value is not ready</h3>
+                <p className="mt-2 max-w-md text-xs leading-6 text-slate-400">
+                    We have verified rarity-tier odds. The value view will unlock when every possible drop has a suitable current price and the correct variant pricing model.
+                </p>
+            </div>
+        );
+    }
+
     return (
         <div className="flex min-h-[360px] gap-1 bg-[#090a0d] p-1">
             {rarities.map((rarity) => {
-                const weight = Math.max(1, Number(rarity.value_share ?? rarity.probability ?? 1));
+                const displayedShare = mode === 'value' ? rarity.value_share : rarity.probability;
+                const weight = Math.max(1, Number(displayedShare ?? 1));
                 const color = rarityColors[rarity.name] || '#64748b';
 
                 return (
@@ -411,8 +438,12 @@ function RarityChart({ rarities }) {
                         }}
                     >
                         <span className="text-[10px] font-semibold text-white">{rarity.name}</span>
-                        <strong className="mt-3 text-2xl font-black text-white">{percent(rarity.probability)}</strong>
-                        <span className="mt-1 text-[10px] text-white/80">Avg {money(rarity.average_value)}</span>
+                        <strong className="mt-3 text-2xl font-black text-white">
+                            {percent(displayedShare)}
+                        </strong>
+                        <span className="mt-1 text-[10px] text-white/80">
+                            Avg {money(rarity.average_value)}
+                        </span>
                     </div>
                 );
             })}
