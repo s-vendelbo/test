@@ -66,6 +66,7 @@ class OpeningController extends Controller
 
             $capsulesRequiringKey = config('opening.capsules_requiring_key', []);
             $caseKeyUsd = (float) config('opening.case_key_usd', 2.49);
+            $capsuleKeyUsd = (float) config('opening.capsule_key_usd', 0.99);
             $armoryStarUsd = (float) config('opening.armory_star_usd', 0.40);
 
             $opportunities = $containers->map(function (OpeningContainer $container) use (
@@ -73,6 +74,7 @@ class OpeningController extends Controller
                 $usdToDkk,
                 $capsulesRequiringKey,
                 $caseKeyUsd,
+                $capsuleKeyUsd,
                 $armoryStarUsd
             ) {
                 $marketItem = $container->market_hash_name
@@ -111,9 +113,9 @@ class OpeningController extends Controller
                     $keyRequired = in_array($ruleName, $capsulesRequiringKey, true);
 
                     if ($containerPriceUsd !== null) {
-                        $openingCost = $containerPriceUsd + ($keyRequired ? $caseKeyUsd : 0);
+                        $openingCost = $containerPriceUsd + ($keyRequired ? $capsuleKeyUsd : 0);
                         $openingCostLabel = $keyRequired
-                            ? 'Capsule market price + $2.49 key'
+                            ? 'Capsule market price + $0.99 capsule key'
                             : 'Capsule market price · no key';
                     } else {
                         $openingCostLabel = 'Capsule market price unavailable';
