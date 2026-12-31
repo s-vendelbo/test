@@ -40,10 +40,13 @@ class WeeklyInvestmentResearchService
 
         usort($candidates, fn ($a, $b) => $b['opportunity_score'] <=> $a['opportunity_score']);
         $candidates = array_slice($candidates, 0, 40);
+        $candidates = app(InvestmentAiResearchService::class)->enrich($candidates);
 
         $summary = [
             'model_description' => 'Quantitative market model using price history, momentum, volatility and listing-supply features. Forecasts are estimates, not calibrated probabilities.',
             'provider' => 'Skinport',
+            'ai_commentary_enabled' => (bool) config('investment.ai.enabled') && (bool) config('investment.ai.api_key'),
+            'ai_commentary_model' => config('investment.ai.model'),
             'fresh_quote_hours' => 24,
             'scanned' => $items->count(),
             'eligible' => $eligible,
