@@ -219,6 +219,7 @@ class OpeningController extends Controller
                     'min_price',
                     'currency',
                     'last_updated',
+                    'source',
                 ]);
         }
 
@@ -340,6 +341,17 @@ class OpeningController extends Controller
                     }, $selectedContainer['rarity_breakdown']);
                 }
             }
+        }
+
+        if (is_array($selectedContainer)) {
+            $selectedContainer['drop_price_count'] = $selectedDropPriceCount;
+            $selectedContainer['drop_price_source'] = $dropPriceMatches
+                ->pluck('source')
+                ->filter()
+                ->unique()
+                ->implode(', ');
+            $latestDropPriceUpdate = $dropPriceMatches->max('last_updated');
+            $selectedContainer['drop_prices_updated_at'] = $latestDropPriceUpdate?->toDateTimeString();
         }
 
         if (is_array($selectedContainer) && isset($selectedContainer['drops'])) {
