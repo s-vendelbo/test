@@ -183,3 +183,10 @@ Skinport fee reference for Opening net proceeds:
 - Fee schedule: https://skinport.com/blog/lower-fees-for-everybody
 - FAQ fee details and fee rounding: https://skinport.com/faq
 The private-sale 2% fee is not used. Fees are estimated per outcome and rounded up to one USD cent. Because input prices are lowest asking prices, net proceeds remain indicative rather than guaranteed.
+
+
+Probability-model scope:
+- Weapon-case rarity odds use the published Perfect World China disclosure. Valve has not published odds for other regions.
+- Souvenir packages use only the five exact rarity-set tables in that disclosure. Unsupported or non-matching rarity sets deliberately show no odds.
+- Sticker capsule and Armory rarity progression is labelled estimated (community 1:5 tier progression); it is not presented as an official Valve probability.
+- Source: https://cs2cases.io/odds and https://cs2cases.io/methodology
