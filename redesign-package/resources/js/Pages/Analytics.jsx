@@ -254,13 +254,13 @@ export default function Analytics({
                     <section className="flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] sv-accent">
-                                Global CS2 market
+                                Global {game.toUpperCase()} market
                             </p>
                             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
                                 Market Insights
                             </h1>
                             <p className="mt-2 max-w-2xl text-sm text-gray-500">
-                                Explore global skin prices, market movements and available listing supply.
+                                Explore global {game.toUpperCase()} prices, recorded market movements and reported listing supply.
                             </p>
                         </div>
 
@@ -275,7 +275,7 @@ export default function Analytics({
                     <section>
                         <SectionHeading
                             title="Market overview"
-                            description="Current figures from the global Skinport catalogue"
+                            description="Current figures from the available market catalogue"
                         />
 
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -283,7 +283,7 @@ export default function Analytics({
                                 icon={Boxes}
                                 label="Catalogue items"
                                 value={number(overview.total_items)}
-                                description="Tracked CS2 market listings"
+                                description="Tracked market catalogue entries"
                             />
                             <MetricCard
                                 icon={PackageSearch}
