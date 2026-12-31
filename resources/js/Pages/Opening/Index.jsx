@@ -271,6 +271,9 @@ export default function Index({
                                         <Metric label="Gross ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
                                         <Metric label="Profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
                                     </div>
+                                    {selected.roi_basis && (
+                                        <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
+                                    )}
                                 </div>
 
                                 <div className="space-y-3 border-t sv-border p-4">
