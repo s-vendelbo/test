@@ -1330,7 +1330,7 @@ const safeCollectionPage = Math.min(
                                             selectedActivity.skin_name ||
                                             'Portfolio activity'}
                                     </p>
-                                    <p className="mt-1 text-xs text-zinc-500">
+                                    <p className="mt-1 text-[11px] sv-muted">
                                         {selectedActivity.date || 'Unknown date'} · {selectedActivity.type || 'Activity'}
                                     </p>
                                 </div>
@@ -1381,7 +1381,7 @@ const safeCollectionPage = Math.min(
                                                     alt={item.market_hash_name || 'Skin'}
                                                     loading="lazy"
                                                     decoding="async"
-                                                    className="h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
+                                                    className="h-16 w-16 shrink-0 rounded-xl border sv-border bg-[var(--sv-surface)] object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03]"
                                                 />
                                             )}
 
@@ -1578,7 +1578,7 @@ const safeCollectionPage = Math.min(
                                     {bestPerformers.map((item, index) => (
                                         <div
                                             key={item.id ?? ((item.game || 'cs2') + '|' + (item.market_hash_name || index))}
-                                            className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-r from-[#1b2430] via-[#151a29] to-[#111525] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/25 hover:shadow-emerald-950/15"
+                                            className="group flex min-h-[104px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border sv-border bg-[var(--sv-surface-secondary)] p-3 transition-colors hover:border-[var(--sv-accent)]/40"
                                         >
                                             {item.image_url ? (
                                                 <img
@@ -1590,20 +1590,20 @@ const safeCollectionPage = Math.min(
                                                     className="h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
                                                 />
                                             ) : (
-                                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/5">
+                                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-surface)]">
                                                     <Package size={18} className="text-zinc-500" />
                                                 </div>
                                             )}
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-medium text-white">
+                                                <p className="line-clamp-2 text-xs font-semibold leading-5 sv-text">
                                                     {item.market_hash_name}
                                                 </p>
                                                 <p className="mt-1 text-xs text-zinc-500">
                                                     Current value: {formatMoney(item.current_value)}
                                                 </p>
                                             </div>
-                                            <div className="text-right">
-                                                <p className="text-sm font-bold text-emerald-300">
+                                            <div className="shrink-0 text-right">
+                                                <p className="text-sm font-bold sv-positive">
                                                     {formatMoney(item.profit)}
                                                 </p>
                                                 <ReturnBadge value={item.roi} />
@@ -1627,7 +1627,7 @@ const safeCollectionPage = Math.min(
                                     {worstPerformers.map((item, index) => (
                                         <div
                                             key={item.id ?? ((item.game || 'cs2') + '|' + (item.market_hash_name || index))}
-                                            className="flex items-center gap-3 rounded-2xl border border-white/[0.09] bg-gradient-to-br from-white/[0.035] to-transparent p-3"
+                                            className="group flex min-h-[104px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border sv-border bg-[var(--sv-surface-secondary)] p-3 transition-colors hover:border-[var(--sv-accent)]/40"
                                         >
                                             {item.image_url ? (
                                                 <img
@@ -1636,7 +1636,7 @@ const safeCollectionPage = Math.min(
                                                     loading="lazy"
                                                     decoding="async"
 
-                                                    className="h-14 w-14 rounded-xl border border-white/10 object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+                                                    className="h-16 w-16 shrink-0 rounded-xl border sv-border bg-[var(--sv-surface)] object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03]"
                                                 />
                                             ) : (
                                                 <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/5">
@@ -1651,8 +1651,8 @@ const safeCollectionPage = Math.min(
                                                     Current value: {formatMoney(item.current_value)}
                                                 </p>
                                             </div>
-                                            <div className="text-right">
-                                                <p className="text-sm font-bold text-rose-300">
+                                            <div className="shrink-0 text-right">
+                                                <p className="text-sm font-bold sv-negative">
                                                     {formatMoney(item.profit)}
                                                 </p>
                                                 <ReturnBadge value={item.roi} />
