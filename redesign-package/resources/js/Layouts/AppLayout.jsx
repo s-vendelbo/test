@@ -295,7 +295,7 @@ function AccountAvatar({ user, size = 'normal' }) {
     );
 }
 
-function AccountMenu({ user }) {
+function AccountMenu({ user, selectedGame = 'cs2' }) {
     const [open, setOpen] = useState(false);
     const menuRef = useRef(null);
 
@@ -383,7 +383,7 @@ function AccountMenu({ user }) {
 
                     <div className="space-y-1 p-2">
                         <Link
-                            href="/watchlist"
+                            href={`/${['cs2', 'rust', 'tf2'].includes(selectedGame) ? selectedGame : 'cs2'}/watchlist`}
                             onClick={() => setOpen(false)}
                             role="menuitem"
                             className="flex items-center justify-between rounded-xl px-3 py-3 text-xs sv-text transition hover:bg-[var(--sv-surface-hover)]"
@@ -886,7 +886,7 @@ const switchGame = (game) => {
                         )}
                         <div className="mx-1 hidden h-8 w-px bg-white/[0.07] sm:block" />
 
-                        <AccountMenu user={user} />
+                        <AccountMenu user={user} selectedGame={selectedGame} />
                     </div>
                
 </header>
