@@ -26,13 +26,23 @@ class WeeklyInvestmentResearchService
             ->where('game', $game)->where('source', 'Skinport')
             ->whereNotNull('min_price')->where('min_price', '>', 0)
             ->whereNotNull('last_updated')->where('last_updated', '>=', now()->subHours(24))
-            ->orderByDesc('quantity')->limit(300)
+            ->orderByDesc('quantity')->limit(200)
             ->get(['id', 'market_hash_name', 'image_url', 'min_price', 'currency', 'quantity', 'last_updated']);
+
+        $extrema = DB::table('market_price_histories')
+            ->select('market_item_id', 'currency')
+            ->selectRaw('MAX(price) as available_high, MIN(price) as available_low')
+            ->whereIn('market_item_id', $items->pluck('id'))
+            ->where('provider', 'Skinport')
+            ->where('price', '>', 0)
+            ->groupBy('market_item_id', 'currency')
+            ->get()
+            ->keyBy(fn ($row) => $row->market_item_id . '|' . $row->currency);
 
         $candidates = [];
         $eligible = 0;
         foreach ($items as $item) {
-            $analysis = $this->analyse($item);
+            $analysis = $this->analyse($item, $extrema);
             if (!$analysis) continue;
             $eligible++;
             $candidates[] = $analysis;
@@ -97,7 +107,7 @@ class WeeklyInvestmentResearchService
         });
     }
 
-    private function analyse(MarketItem $item): ?array
+    private function analyse(MarketItem $item, $extrema): ?array
     {
         $current = (float) $item->min_price;
         $currency = $item->currency ?: 'DKK';
@@ -140,9 +150,10 @@ class WeeklyInvestmentResearchService
         for ($i = 1; $i < $count; $i++) $returns[] = log(max(0.000001, $prices[$i]) / max(0.000001, $prices[$i - 1]));
         $volatility = $this->standardDeviation($returns);
 
-        // These extrema are all recorded observations currently retained for this item/provider/currency.
-        $high = (float) $item->priceHistory()->where('provider', 'Skinport')->where('currency', $currency)->where('price', '>', 0)->max('price');
-        $low = (float) $item->priceHistory()->where('provider', 'Skinport')->where('currency', $currency)->where('price', '>', 0)->min('price');
+        // Extrema use all retained observations for this item/provider/currency.
+        $extreme = $extrema->get($item->id . '|' . $currency);
+        $high = (float) ($extreme->available_high ?? 0);
+        $low = (float) ($extreme->available_low ?? 0);
         $drawdown = $high > 0 ? max(0, ($high - $current) / $high) : 0;
         $rsi = $this->rsi($prices);
 
