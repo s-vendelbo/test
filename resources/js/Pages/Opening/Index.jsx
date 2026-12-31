@@ -76,18 +76,6 @@ export default function Index({
         ? selectedContainer
         : null;
 
-    useEffect(() => {
-        if (filtered.length > 0 && !filtered.some((item) => String(item.id) === String(selectedContainer?.id))) {
-            const first = filtered[0];
-            setSelectedId(first.id);
-            router.get(
-                window.location.pathname,
-                { container: first.id },
-                { preserveState: true, preserveScroll: true, replace: true, only: ['selectedContainer'] }
-            );
-        }
-    }, [filtered, selectedContainer?.id]);
-
     const chooseContainer = (item) => {
         setSelectedId(item.id);
         router.get(
