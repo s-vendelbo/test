@@ -45,21 +45,36 @@ function FilterSelect({ label, value, options, onChange }) {
 }
 
 function PriceChange({ current, previous }) {
-    if (previous === null || previous === undefined || Number(previous) <= 0) {
-        return <span className="text-sm text-zinc-600">—</span>;
+    const currentValue = Number(current);
+    const previousValue = Number(previous);
+
+    if (
+        current === null ||
+        current === undefined ||
+        previous === null ||
+        previous === undefined ||
+        !Number.isFinite(currentValue) ||
+        !Number.isFinite(previousValue) ||
+        currentValue <= 0 ||
+        previousValue <= 0
+    ) {
+        return <span className="text-sm sv-muted">—</span>;
     }
 
-    const change =
-        ((Number(current) - Number(previous)) / Number(previous)) * 100;
+    const change = ((currentValue - previousValue) / previousValue) * 100;
+
+    if (!Number.isFinite(change)) {
+        return <span className="text-sm sv-muted">—</span>;
+    }
 
     const positive = change > 0;
     const negative = change < 0;
 
     const color = positive
-        ? 'text-emerald-400'
+        ? 'sv-positive'
         : negative
-            ? 'text-red-400'
-            : 'text-zinc-400';
+            ? 'sv-negative'
+            : 'sv-muted';
 
     const Icon = positive
         ? TrendingUp
