@@ -960,10 +960,10 @@ export default function Transactions({
 
                     <p className="mt-6 text-[10px] leading-5 text-zinc-600">
                         Gross sales show the converted sale amount before fees.
-                        Net sales subtract converted selling fees. Realized profit
-                        is calculated by the portfolio accounting service using
-                        recorded purchase costs and sale proceeds. Transactions
-                        awaiting conversion are excluded where conversion is required.
+                        Net sales subtract converted selling fees. Steam realised profit
+                        matches sales to recorded purchase lots in date order and includes
+                        purchase and selling fees. Sales without a complete cost basis or
+                        currency conversion are excluded from the known profit figure.
                         Display currency: {currency}.
                     </p>
                 </div>
