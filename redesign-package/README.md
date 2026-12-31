@@ -157,3 +157,21 @@ The new `/admin` area is protected by authentication and a server-side hardcoded
 - The current repository snapshot still lacks a verified container catalogue, complete item-level drop tables and aligned historical market prices. The opportunity board therefore stays empty rather than showing invented rankings, probabilities or ROI. The backend no longer queries individual sticker market items for this page.
 - ROI must only be calculated when the complete probability pool is present and validated. Expected value is probability-weighted item value; profit chance is the probability that net sale value exceeds the full opening cost. Missing or partial inputs must be visibly marked and excluded from ranking.
 
+
+
+## Opening catalogue setup
+
+The Opening workspace now imports the CS2 container catalogue from [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) (MIT licence). It imports weapon cases, sticker/autograph capsules and souvenir packages, including the dataset's listed contents and rare drops. The source does **not** provide verified per-item opening probabilities, so expected value and ROI remain disabled until a verified odds source and matching market prices are available.
+
+For a local installation:
+
+1. Copy the included `database/migrations/` folder into your project's `database/migrations/` folder.
+2. Copy the included `app/Models/OpeningContainer.php`, `app/Console/Commands/SyncOpeningCatalogue.php` and `app/Http/Controllers/OpeningController.php` into their matching paths.
+3. Copy `config/opening.php` into your project's `config/` folder.
+4. Run `php artisan migrate`.
+5. Run `php artisan opening:sync-catalogue`.
+6. Run `php artisan optimize:clear` and refresh the Opening page.
+
+The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings against the existing CS2 `market_items` catalogue. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. Sticker capsule opening costs stay unavailable until their key requirement is explicitly configured in `config/opening.php`. Armory offers are not part of this crate feed and remain separate.
+
+The sync command can be run again at any time; it updates known source records without deleting existing rows. The market catalogue must already be populated for container prices to appear.
