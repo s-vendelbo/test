@@ -311,6 +311,13 @@ export default function Analytics({
                                 description="Combined reported listing quantity"
                                 color="amber"
                             />
+                            <MetricCard
+                                icon={Clock3}
+                                label="Fresh prices"
+                                value={number(overview.fresh_priced_items)}
+                                description={`${number(overview.fresh_price_coverage_percent)}% of priced items updated within 24 hours · ${number(overview.stale_priced_items)} aging or stale`}
+                                color="blue"
+                            />
                         </div>
                     </section>
 
