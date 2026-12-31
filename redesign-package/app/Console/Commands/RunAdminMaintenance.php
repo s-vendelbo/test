@@ -33,7 +33,7 @@ class RunAdminMaintenance extends Command
             ['label' => 'Steam market catalogue prices', 'command' => 'market:sync-steam'],
             ['label' => 'Your tracked CS2 prices', 'command' => 'prices:sync'],
             ['label' => 'Your tracked Steam prices', 'command' => 'prices:sync-steam'],
-            ['label' => 'Steam Community catalogue', 'command' => 'steam:community-catalogue --pages=5'],
+            ['label' => 'Steam Community catalogue', 'command' => 'steam:community-catalogue', 'arguments' => ['--pages' => 5]],
             ['label' => 'CS2 opening catalogue', 'command' => 'opening:sync-catalogue'],
             ['label' => 'Market cache refresh', 'command' => 'market:warm-cache'],
             ['label' => 'Watchlist price alerts', 'command' => 'prices:check-alerts'],
@@ -60,7 +60,7 @@ class RunAdminMaintenance extends Command
                 Cache::put('admin.maintenance.status', $status, now()->addHours(6));
 
                 try {
-                    $exitCode = Artisan::call($step['command']);
+                    $exitCode = Artisan::call($step['command'], $step['arguments'] ?? []);
                     $output = trim(Artisan::output());
                     $ok = $exitCode === self::SUCCESS;
 
