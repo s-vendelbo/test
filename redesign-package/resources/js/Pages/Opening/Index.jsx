@@ -59,8 +59,6 @@ export default function Index({
     openingMeta = {},
     feeAssumptions = {
         standard_fee_percent: 8,
-        high_value_fee_percent: 6,
-        high_value_threshold_usd: 1000,
     },
 }) {
     const [category, setCategory] = useState('all');
@@ -370,7 +368,7 @@ export default function Index({
                                     <div className="mt-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
                                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                             <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">After estimated Skinport seller fee</p>
-                                            <span className="text-[9px] sv-muted">{feeAssumptions.standard_fee_percent}% standard · {feeAssumptions.high_value_fee_percent}% at ≥ {money(feeAssumptions.high_value_threshold_usd)}</span>
+                                            <span className="text-[9px] sv-muted">{feeAssumptions.standard_fee_percent}% standard public fee · high-value discount not assumed</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                             <Metric label="Estimated net proceeds" value={selected.expected_net_value != null ? money(selected.expected_net_value) : '—'} />
