@@ -144,6 +144,8 @@ function MarketMovementSection({ title, items = [], type, formatMoney, game }) {
                                         <img
                                             src={item.image_url}
                                             alt={item.market_hash_name}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)] transition duration-500 group-hover:scale-110"
                                         />
                                     ) : (
@@ -257,6 +259,8 @@ function ForecastCarousel({ title, predictions = [], formatMoney }) {
                                             <img
                                                 src={prediction.market_item.image_url}
                                                 alt={prediction.market_item.market_hash_name || 'CS2 skin'}
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)] transition duration-500 group-hover:scale-110"
                                             />
                                         ) : (
@@ -455,6 +459,8 @@ function OpportunityCard({ item, formatMoney, game }) {
                     <img
                         src={item.image_url}
                         alt={item.market_hash_name}
+                        loading="lazy"
+                        decoding="async"
                         className="max-h-full max-w-full object-contain transition group-hover:scale-105"
                     />
                 ) : (
@@ -961,6 +967,8 @@ predictionHistory = [],
                                                                 <img
                                                                     src={prediction.image}
                                                                     alt=""
+                                                                    loading="lazy"
+                                                                    decoding="async"
                                                                     className="h-9 w-12 rounded-lg object-contain"
                                                                 />
                                                             )}
@@ -1138,7 +1146,7 @@ predictionHistory = [],
                                                     <p className="line-clamp-2 text-sm font-semibold sv-text">{item.market_hash_name}</p>
                                                     <p className="mt-1 text-[11px] sv-muted">{item.weapon_name || 'Market item'} · {item.exterior || 'Unknown exterior'}</p>
                                                 </div>
-                                                <button type="button" onClick={() => setComparisonItems((current) => current.filter((entry) => Number(entry.id) !== Number(item.id)))} className="sb-market-compare-remove" aria-label={`Remove ${item.market_hash_name} from comparison`}><X size={15} /></button>
+                                                <button type="button" onClick={() => { setComparisonItems((current) => current.filter((entry) => Number(entry.id) !== Number(item.id))); setComparisonNotice(''); }} className="sb-market-compare-remove" aria-label={`Remove ${item.market_hash_name} from comparison`}><X size={15} /></button>
                                             </div>
                                             <div className="mt-4 border-t sv-border pt-3">
                                                 <p className="text-[10px] font-semibold uppercase tracking-wider sv-muted">Current listing price</p>
@@ -1188,6 +1196,8 @@ predictionHistory = [],
                                                     <img
                                                         src={skin.image_url}
                                                         alt={skin.market_hash_name}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="max-h-full max-w-full object-contain"
                                                     />
                                                 ) : (
