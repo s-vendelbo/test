@@ -405,7 +405,7 @@ class OpeningController extends Controller
             'openingMeta' => [
                 'priced_containers' => $data['pricedCount'],
                 'last_catalogue_sync' => $data['lastSyncedAt'],
-                'roi_enabled' => false,
+                'roi_enabled' => is_array($selectedContainer) && ($selectedContainer['roi_status'] ?? null) === 'complete',
                 'selected_odds_available' => !empty($selectedContainer['rarity_breakdown']),
                 'selected_drop_prices' => $selectedDropPriceCount,
             ],
