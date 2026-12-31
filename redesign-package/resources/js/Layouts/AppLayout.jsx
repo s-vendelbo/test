@@ -654,7 +654,7 @@ function GameSelector({ selectedGame, onChange }) {
 
 export default function AppLayout({ children, title = 'Dashboard' }) {
     const { url, props } = usePage();
-const selectedGame = url.startsWith('/steam') ? 'steam' : (props.gameContext?.selected ?? 'cs2');
+const selectedGame = url.startsWith('/steam-community') ? 'steam' : (props.gameContext?.selected ?? 'cs2');
 
 const switchGame = (game) => {
     const destination = game === 'steam'
