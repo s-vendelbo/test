@@ -130,19 +130,6 @@ class SteamCommunityDashboardController extends Controller
             ],
             'categoryBreakdown' => $categoryBreakdown,
             'gameBreakdown' => $gameBreakdown,
-            'topItems' => $topItems->map(fn ($item) => [
-                'id' => $item->id,
-                'asset_id' => (string) $item->asset_id,
-                'name' => $item->name,
-                'market_hash_name' => $item->market_hash_name,
-                'icon_url' => $item->icon_url
-                    ? (str_starts_with($item->icon_url, 'http')
-                        ? $item->icon_url
-                        : 'https://community.cloudflare.steamstatic.com/economy/image/'.$item->icon_url)
-                    : null,
-                'market_price_dkk' => (float) $item->market_price_dkk,
-                'quantity' => (int) $item->quantity,
-            ])->values(),
             'steamAccount' => [
                 'connected' => (bool) $request->user()->steam_id,
                 'name' => $request->user()->steam_name,
