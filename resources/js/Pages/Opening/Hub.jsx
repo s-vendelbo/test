@@ -117,8 +117,8 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
             if (sort === 'name') return String(a.name).localeCompare(String(b.name));
             if (sort === 'drops') return (Number(b.drop_count) || 0) - (Number(a.drop_count) || 0);
             if (sort === 'roi_high') {
-                const ar = a.net_roi_percent ?? a.roi_percent;
-                const br = b.net_roi_percent ?? b.roi_percent;
+                const ar = a.net_roi_percent;
+                const br = b.net_roi_percent;
                 const av = ar == null || !Number.isFinite(Number(ar)) ? null : Number(ar);
                 const bv = br == null || !Number.isFinite(Number(br)) ? null : Number(br);
                 if (av == null && bv != null) return 1;
@@ -192,7 +192,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                             <label className="flex items-center gap-2 rounded-xl border px-3 text-xs sv-muted" style={{ background: 'var(--sv-surface)', borderColor: 'var(--sv-border)' }}>
                                 <SlidersHorizontal size={14} />
                                 <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort opportunities" className="min-w-0 bg-transparent py-3 text-xs sv-text outline-none">
-                                    <option value="roi_high">Highest verified ROI</option>
+                                    <option value="roi_high">Highest verified net ROI</option>
                                     <option value="cost_low">Lowest opening cost</option>
                                     <option value="cost_high">Highest opening cost</option>
                                     <option value="drops">Most possible drops</option>
@@ -206,7 +206,7 @@ export default function Hub({ openingOpportunities = [], openingMeta = {}, dataS
                         <div>
                             <h2 className="text-lg font-semibold sv-text">{category === 'all' ? 'Opening catalogue' : filters.find((item) => item.id === category)?.label}</h2>
                             <p className="mt-1 text-xs sv-muted">{visible.length.toLocaleString()} results · opening costs include known keys and Armory Stars where applicable</p>
-                            {sort === 'roi_high' && !visible.some((item) => item.net_roi_percent != null || item.roi_percent != null) && <p className="mt-1 text-[10px] text-amber-500">No catalogue-wide ROI is verified yet. Containers without a complete analysis are kept unranked by return.</p>}
+                            {sort === 'roi_high' && !visible.some((item) => item.net_roi_percent != null || item.roi_percent != null) && <p className="mt-1 text-[10px] text-amber-500">No catalogue-wide net ROI is verified yet. Containers without a complete analysis are kept unranked by return.</p>}
                         </div>
                         <span className="hidden rounded-full border px-3 py-1.5 text-[10px] sv-muted sm:inline-flex" style={{ borderColor: 'var(--sv-border)' }}>Skinport container quotes · 24h freshness check</span>
                     </div>
