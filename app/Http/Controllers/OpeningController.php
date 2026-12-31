@@ -187,15 +187,36 @@ class OpeningController extends Controller
             }
         }
 
-        // Match only the selected container's drop names against current CS2 listings.
-        // Variant averages are displayed as context, never used as drop EV without
-        // verified wear-condition probabilities.
-        $selectedDropNames = collect($selectedContainer['drops'] ?? [])
-            ->map(fn ($drop) => $drop['market_name'] ?? $drop['name'] ?? null)
-            ->filter()
-            ->unique()
-            ->values();
+        // Build exact market-name candidates for every case wear and StatTrak outcome.
+        // Never borrow a price from another wear, StatTrak state, or an approximate match.
+        $selectedDrops = collect($selectedContainer['drops'] ?? []);
+        $candidateNames = collect();
 
+        foreach ($selectedDrops as $drop) {
+            $baseName = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
+
+            if ($baseName === '') {
+                continue;
+            }
+
+            if (($selectedContainer['type'] ?? null) === 'cases') {
+                foreach (array_keys($drop['wear_probabilities'] ?? []) as $wear) {
+                    if (($drop['wear_probabilities'][$wear] ?? 0) <= 0) {
+                        continue;
+                    }
+
+                    $candidateNames->push($baseName . ' (' . $wear . ')');
+
+                    if (!empty($drop['stattrak_eligible'])) {
+                        $candidateNames->push($this->toStatTrakMarketName($baseName) . ' (' . $wear . ')');
+                    }
+                }
+            } else {
+                $candidateNames->push($baseName);
+            }
+        }
+
+        $candidateNames = $candidateNames->filter()->unique()->values();
         $dropPriceMatches = collect();
         $usdToDkk = null;
 
@@ -205,92 +226,199 @@ class OpeningController extends Controller
             // Leave item prices unavailable if conversion cannot be verified.
         }
 
-        if ($selectedDropNames->isNotEmpty() && Schema::hasTable('market_items')) {
+        if ($candidateNames->isNotEmpty() && Schema::hasTable('market_items')) {
             $dropPriceMatches = MarketItem::query()
                 ->where('game', 'cs2')
+                ->whereIn('market_hash_name', $candidateNames)
                 ->whereNotNull('min_price')
                 ->where('min_price', '>', 0)
-                ->where(function ($query) use ($selectedDropNames, $selectedContainer) {
-                    $query->whereIn('market_hash_name', $selectedDropNames);
-
-                    if (($selectedContainer['type'] ?? null) !== 'capsules') {
-                        foreach ($selectedDropNames as $dropName) {
-                            $prefix = $dropName . ' (';
-                            $query->orWhere('market_hash_name', 'like', $prefix . '%');
-                        }
-                    }
-                })
                 ->get([
                     'market_hash_name',
                     'min_price',
                     'currency',
                     'last_updated',
                     'source',
-                ]);
+                ])
+                ->keyBy('market_hash_name');
         }
 
         $selectedDropPriceCount = 0;
+        $caseOutcomeStats = [
+            'total' => 0,
+            'priced' => 0,
+            'fresh' => 0,
+        ];
 
         if (isset($selectedContainer['drops'])) {
             $selectedContainer['drops'] = collect($selectedContainer['drops'])
-                ->map(function ($drop) use ($dropPriceMatches, $usdToDkk, &$selectedDropPriceCount) {
-                    $dropName = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
+                ->map(function ($drop) use ($dropPriceMatches, $usdToDkk, &$selectedDropPriceCount, &$caseOutcomeStats, $selectedContainer) {
+                    $baseName = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
+                    $outcomes = [];
+                    $observedPrices = [];
 
-                    $exactMatches = $dropPriceMatches->filter(
-                        fn ($item) => (string) $item->market_hash_name === $dropName
-                    );
+                    if (($selectedContainer['type'] ?? null) === 'cases') {
+                        $wearProbabilities = $drop['wear_probabilities'] ?? null;
+                        $normalProbability = (float) ($drop['normal_probability'] ?? 0);
+                        $statTrakProbability = (float) ($drop['stattrak_probability'] ?? 0);
 
-                    $matches = $exactMatches->isNotEmpty()
-                        ? $exactMatches
-                        : $dropPriceMatches->filter(function ($item) use ($dropName) {
-                            return str_starts_with((string) $item->market_hash_name, $dropName . ' (');
-                        });
+                        if (is_array($wearProbabilities)) {
+                            foreach ($wearProbabilities as $wear => $wearChance) {
+                                $wearChance = (float) $wearChance;
 
-                    $pricesUsd = $matches->map(function ($item) use ($usdToDkk) {
-                        $currency = strtoupper((string) $item->currency);
-                        $price = (float) $item->min_price;
+                                if ($wearChance <= 0) {
+                                    continue;
+                                }
 
-                        if ($currency === 'USD') {
-                            return $price;
+                                $variants = [
+                                    [
+                                        'stattrak' => false,
+                                        'probability' => $normalProbability * ($wearChance / 100),
+                                        'market_name' => $baseName . ' (' . $wear . ')',
+                                    ],
+                                ];
+
+                                if (!empty($drop['stattrak_eligible'])) {
+                                    $variants[] = [
+                                        'stattrak' => true,
+                                        'probability' => $statTrakProbability * ($wearChance / 100),
+                                        'market_name' => $this->toStatTrakMarketName($baseName) . ' (' . $wear . ')',
+                                    ];
+                                }
+
+                                foreach ($variants as $variant) {
+                                    if ($variant['probability'] <= 0) {
+                                        continue;
+                                    }
+
+                                    $caseOutcomeStats['total']++;
+                                    $quote = $dropPriceMatches->get($variant['market_name']);
+                                    $priceUsd = null;
+
+                                    if ($quote && is_numeric($quote->min_price) && (float) $quote->min_price > 0) {
+                                        $currency = strtoupper((string) $quote->currency);
+                                        $rawPrice = (float) $quote->min_price;
+
+                                        if ($currency === 'USD') {
+                                            $priceUsd = $rawPrice;
+                                        } elseif ($currency === 'DKK' && $usdToDkk && $usdToDkk > 0) {
+                                            $priceUsd = $rawPrice / $usdToDkk;
+                                        }
+                                    }
+
+                                    $fresh = $quote?->last_updated?->gte(now()->subDay()) ?? false;
+
+                                    if ($priceUsd !== null) {
+                                        $caseOutcomeStats['priced']++;
+                                        $observedPrices[] = $priceUsd;
+                                    }
+
+                                    if ($priceUsd !== null && $fresh) {
+                                        $caseOutcomeStats['fresh']++;
+                                    }
+
+                                    $outcomes[] = [
+                                        'wear' => $wear,
+                                        'stattrak' => $variant['stattrak'],
+                                        'market_name' => $variant['market_name'],
+                                        'probability' => round($variant['probability'], 8),
+                                        'price' => $priceUsd !== null ? round($priceUsd, 2) : null,
+                                        'price_fresh' => (bool) $fresh,
+                                        'price_source' => $quote?->source,
+                                        'price_updated_at' => $quote?->last_updated?->toDateTimeString(),
+                                    ];
+                                }
+                            }
+                        }
+                    } else {
+                        $quote = $dropPriceMatches->get($baseName);
+                        $priceUsd = null;
+
+                        if ($quote && is_numeric($quote->min_price) && (float) $quote->min_price > 0) {
+                            $currency = strtoupper((string) $quote->currency);
+                            $rawPrice = (float) $quote->min_price;
+
+                            if ($currency === 'USD') {
+                                $priceUsd = $rawPrice;
+                            } elseif ($currency === 'DKK' && $usdToDkk && $usdToDkk > 0) {
+                                $priceUsd = $rawPrice / $usdToDkk;
+                            }
                         }
 
-                        if ($currency === 'DKK' && $usdToDkk && $usdToDkk > 0) {
-                            return $price / $usdToDkk;
+                        $fresh = $quote?->last_updated?->gte(now()->subDay()) ?? false;
+                        $drop['price'] = $priceUsd !== null ? round($priceUsd, 2) : null;
+                        $drop['price_is_exact'] = $priceUsd !== null;
+                        $drop['price_fresh'] = (bool) $fresh;
+                        $drop['price_source'] = $quote?->source;
+                        $drop['price_updated_at'] = $quote?->last_updated?->toDateTimeString();
+
+                        if ($priceUsd !== null) {
+                            $selectedDropPriceCount++;
                         }
 
-                        return null;
-                    })->filter(fn ($price) => $price !== null && $price > 0)->values();
-
-                    $averagePrice = $pricesUsd->isNotEmpty()
-                        ? round($pricesUsd->avg(), 2)
-                        : null;
-                    $minimumPrice = $pricesUsd->isNotEmpty() ? round($pricesUsd->min(), 2) : null;
-                    $maximumPrice = $pricesUsd->isNotEmpty() ? round($pricesUsd->max(), 2) : null;
-
-                    if ($averagePrice !== null) {
-                        $selectedDropPriceCount++;
+                        return $drop;
                     }
 
-                    $latestUpdated = $matches->max('last_updated');
-                    $priceFresh = $latestUpdated && $latestUpdated->gte(now()->subDay());
-
-                    // For case skins, these are observed wear-variant listing bounds,
-                    // not a representative item value or an expected-value input.
-                    $drop['price'] = $exactMatches->isNotEmpty() ? $averagePrice : null;
-                    $drop['price_min'] = $minimumPrice;
-                    $drop['price_max'] = $maximumPrice;
-                    $drop['price_variants'] = $pricesUsd->count();
-                    $drop['price_is_exact'] = $exactMatches->isNotEmpty();
-                    $drop['price_fresh'] = (bool) $priceFresh;
-                    $drop['price_label'] = $exactMatches->isNotEmpty()
-                        ? 'Exact market listing'
-                        : ($pricesUsd->isNotEmpty()
-                            ? 'Observed wear-variant range · not EV'
-                            : 'No matching listing');
+                    $selectedDropPriceCount += count($observedPrices) > 0 ? 1 : 0;
+                    $drop['outcomes'] = $outcomes;
+                    $drop['price'] = null;
+                    $drop['price_min'] = count($observedPrices) ? round(min($observedPrices), 2) : null;
+                    $drop['price_max'] = count($observedPrices) ? round(max($observedPrices), 2) : null;
+                    $drop['price_variants'] = count($observedPrices);
+                    $drop['price_is_exact'] = false;
+                    $drop['price_fresh'] = count($outcomes) > 0
+                        && collect($outcomes)->every(fn ($outcome) => $outcome['price'] !== null && $outcome['price_fresh']);
 
                     return $drop;
                 })
                 ->all();
+        }
+
+        $selectedContainer['case_outcome_coverage'] = [
+            'total' => $caseOutcomeStats['total'],
+            'priced' => $caseOutcomeStats['priced'],
+            'fresh' => $caseOutcomeStats['fresh'],
+            'percent' => $caseOutcomeStats['total'] > 0
+                ? round(($caseOutcomeStats['fresh'] / $caseOutcomeStats['total']) * 100, 2)
+                : 0,
+        ];
+
+        // Case EV is calculated from each exact wear + StatTrak market outcome.
+        // Every possible outcome must have a fresh quote; no missing outcome is imputed.
+        if (
+            is_array($selectedContainer) &&
+            ($selectedContainer['type'] ?? null) === 'cases' &&
+            !empty($selectedContainer['opening_cost']) &&
+            !empty($selectedContainer['container_price_fresh']) &&
+            !empty($selectedContainer['drops'])
+        ) {
+            $caseOutcomes = collect($selectedContainer['drops'])->flatMap(
+                fn ($drop) => $drop['outcomes'] ?? []
+            );
+            $allOutcomesPriced = $caseOutcomes->isNotEmpty()
+                && $caseOutcomes->every(fn ($outcome) => $outcome['price'] !== null && $outcome['price_fresh']);
+
+            $allCaseWearModelsAvailable = collect($selectedContainer['drops'])->every(
+                fn ($drop) => ($drop['wear_model_status'] ?? null) === 'estimated'
+            );
+
+            if ($allOutcomesPriced && $allCaseWearModelsAvailable) {
+                $expectedValue = $caseOutcomes->sum(
+                    fn ($outcome) => ((float) $outcome['probability'] / 100) * (float) $outcome['price']
+                );
+                $openingCost = (float) $selectedContainer['opening_cost'];
+                $profitChance = $caseOutcomes
+                    ->filter(fn ($outcome) => (float) $outcome['price'] > $openingCost)
+                    ->sum(fn ($outcome) => (float) $outcome['probability']);
+
+                if ($expectedValue > 0 && $openingCost > 0) {
+                    $selectedContainer['expected_value'] = round($expectedValue, 4);
+                    $selectedContainer['roi_percent'] = round((($expectedValue / $openingCost) - 1) * 100, 2);
+                    $selectedContainer['profit_chance'] = round($profitChance, 4);
+                    $selectedContainer['roi_status'] = 'complete';
+                    $selectedContainer['roi_basis'] = 'Gross probability-weighted value of exact normal and StatTrak wear listings, before selling fees. Wear probabilities are community estimates.';
+                    $selectedContainer['expected_loss'] = round($openingCost - $expectedValue, 4);
+                }
+            }
         }
 
         // Exact-price pools (stickers and charms) can produce gross EV when every
@@ -680,6 +808,15 @@ class OpeningController extends Controller
         ];
     }
 
+    private function toStatTrakMarketName(string $marketName): string
+    {
+        if (str_starts_with($marketName, '★ ')) {
+            return '★ StatTrak™ ' . substr($marketName, 4);
+        }
+
+        return 'StatTrak™ ' . $marketName;
+    }
+
     /**
      * Estimated wear chances using the CSFloat-measured raw-float distribution.
      * This is a community-measured model, not an official Valve probability.
@@ -701,10 +838,10 @@ class OpeningController extends Controller
         // Raw float intervals and measured shares from CSFloat's 2020 analysis.
         $rawBands = [
             [0.00, 0.07, 0.03],
-            [0.07, 0.15, 0.24],
-            [0.15, 0.38, 0.33],
-            [0.38, 0.45, 0.24],
-            [0.45, 1.00, 0.16],
+            [0.08, 0.15, 0.24],
+            [0.16, 0.38, 0.33],
+            [0.39, 0.45, 0.24],
+            [0.46, 1.00, 0.16],
         ];
         $wearBands = [
             'Factory New' => [0.00, 0.07],
@@ -717,6 +854,8 @@ class OpeningController extends Controller
         $result = [];
 
         foreach ($wearBands as $wear => [$wearMin, $wearMax]) {
+            // Map the final wear interval back to the original 0–1 random draw.
+            // The measured raw-float distribution contains gaps between wear bands.
             $uMin = max(0.0, ($wearMin - $minimum) / $range);
             $uMax = min(1.0, ($wearMax - $minimum) / $range);
             $probability = 0.0;
@@ -725,7 +864,7 @@ class OpeningController extends Controller
                 foreach ($rawBands as [$bandMin, $bandMax, $share]) {
                     $overlap = max(0.0, min($uMax, $bandMax) - max($uMin, $bandMin));
                     if ($overlap > 0) {
-                        $probability += $overlap * ($share / ($bandMax - $bandMin));
+                        $probability += ($overlap / ($bandMax - $bandMin)) * $share;
                     }
                 }
             }
