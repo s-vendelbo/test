@@ -310,7 +310,7 @@ export default function Index({
                                             {selected.type === 'cases' && (
                                                 <InfoLine
                                                     label="Exact outcome prices"
-                                                    value={`${selected.case_outcome_coverage?.fresh ?? 0}/${selected.case_outcome_coverage?.total ?? 0} fresh`}
+                                                    value={`${selected.case_outcome_coverage?.fresh ?? 0}/${selected.case_outcome_coverage?.total ?? 0} fresh · ${selected.case_outcome_coverage?.wear_models ?? 0}/${selected.case_outcome_coverage?.drops_total ?? 0} wear models`}
                                                 />
                                             )}
                                         </div>
