@@ -150,6 +150,10 @@ The new `/admin` area is protected by authentication and a server-side hardcoded
 
 ## Opening workspace
 
-- Added the authenticated CS2 `/cs2/opening` workspace with Armory, Cases, Stickers and Souvenir sections.
-- Added editable opening-cost assumptions and an initial cost calculator. Armory Stars are modelled at the requested $0.40 assumption; the pass cost is spread over 40 Stars as an explicitly adjustable planning estimate. Case keys default to $2.49, souvenir opening fees to $0, and sticker capsule keys can be set to zero for free capsules.
-- The page intentionally does not invent container listings, drop probabilities or ROI. The current branch snapshot does not contain the JSON container/drop datasets referenced by the legacy ItemLibraryController. Those data sources must be restored/connected and their probabilities validated before expected value and ROI can be calculated.
+- Rebuilt the CS2 Opening page as an opening-opportunity explorer inspired by the supplied references: a ranked card board, category filters, search/sorting and a selected-container detail panel.
+- The categories are Armory, Cases, Sticker Capsules and Souvenir. Sticker Capsules represent capsule containers only; individual stickers are not shown as opening opportunities.
+- The detail panel is structured for Value/Odds switching, rarity-tier breakdowns, possible-drop artwork, opening cost, expected value, ROI and profit chance.
+- Added editable planning assumptions for Armory Star value, case key, capsule key and selling fee. The requested starting assumptions remain $0.40 per Star and $2.49 per case key; souvenir opening has no separate fee.
+- The current repository snapshot still lacks a verified container catalogue, complete item-level drop tables and aligned historical market prices. The opportunity board therefore stays empty rather than showing invented rankings, probabilities or ROI. The backend no longer queries individual sticker market items for this page.
+- ROI must only be calculated when the complete probability pool is present and validated. Expected value is probability-weighted item value; profit chance is the probability that net sale value exceeds the full opening cost. Missing or partial inputs must be visibly marked and excluded from ranking.
+
