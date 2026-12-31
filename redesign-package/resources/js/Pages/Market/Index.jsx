@@ -610,7 +610,7 @@ predictionHistory = [],
     // Normalize collection props once so filters and sorting always receive arrays.
     const safeFilters = filters && typeof filters === 'object' ? filters : {};
     const safeSkins = skins && typeof skins === 'object'
-        ? { ...skins, data: Array.isArray(safeSkins.data) ? safeSkins.data : [] }
+        ? { ...skins, data: Array.isArray(skins.data) ? skins.data : [] }
         : { data: [], total: 0, current_page: 1, last_page: 1, from: 0, to: 0, prev_page_url: null, next_page_url: null };
     const safeWeapons = Array.isArray(weapons) ? weapons : [];
     const safeExteriors = Array.isArray(exteriors) ? exteriors : [];
@@ -681,7 +681,7 @@ predictionHistory = [],
         router.get(
             marketUrl,
             {
-                ...filters,
+                ...safeFilters,
                 search,
                 ...updates,
             },
