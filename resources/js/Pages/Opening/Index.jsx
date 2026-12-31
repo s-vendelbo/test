@@ -270,10 +270,11 @@ export default function Index({
                                         </p>
                                     </div>
 
-                                    <div className="mt-2 grid grid-cols-3 gap-2">
+                                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                                         <Metric label="Expected value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
+                                        <Metric label="Expected P/L" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
                                         <Metric label="Gross ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
-                                        <Metric label="Gross profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
+                                        <Metric label="Profit chance" value={selected.profit_chance != null ? percent(selected.profit_chance) : '—'} />
                                     </div>
                                     {selected.roi_basis && (
                                         <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
@@ -306,6 +307,12 @@ export default function Index({
                                             <InfoLine label="Price updated" value={selected.price_updated_at || selected.drop_prices_updated_at || 'Unknown'} />
                                             <InfoLine label="Drop contents" value={selected.drop_table_source || 'Not connected'} />
                                             <InfoLine label="Rarity odds" value={selected.probability_source || 'Not verified'} />
+                                            {selected.type === 'cases' && (
+                                                <InfoLine
+                                                    label="Exact outcome prices"
+                                                    value={`${selected.case_outcome_coverage?.fresh ?? 0}/${selected.case_outcome_coverage?.total ?? 0} fresh`}
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -319,7 +326,7 @@ export default function Index({
                                 <p className="mt-3 text-xs leading-5 sv-muted">
                                     {selected.expected_value != null
                                         ? selected.roi_basis
-                                        : 'Case expected value uses exact market names for each wear and eligible StatTrak outcome. It is only shown when every possible outcome and the case price have fresh quotes. Wear chances remain community-measured estimates, not official Valve probabilities.'}
+                                        : 'Case expected value uses exact market names for each wear and eligible StatTrak outcome. Outcome coverage shows how many quotes are fresh within 24 hours. EV is only shown when every possible outcome and the case price have fresh quotes. Wear chances remain community-measured estimates, not official Valve probabilities.'}
                                 </p>
                             </section>
                         </aside>
