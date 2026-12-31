@@ -1021,10 +1021,12 @@ const safeCollectionPage = Math.min(
                                     {game.toUpperCase()} / Portfolio
                                 </div>
                                 <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sv-text sm:text-4xl">
-                                    Your collection, clearly in view.
+                                    {game === 'steam' ? 'Your Steam inventory, in one place.' : 'Your collection, clearly in view.'}
                                 </h2>
                                 <p className="mt-3 max-w-xl text-sm leading-6 sv-muted">
-                                    Track market value, invested capital and item performance in one place. Estimated resale value is kept separate from recorded profit and loss.
+                                    {game === 'steam'
+                                        ? 'Explore your Community items, check available market prices and keep track of what is and is not priced.'
+                                        : 'Track market value, invested capital and item performance in one place. Estimated resale value is kept separate from recorded profit and loss.'}
                                 </p>
                                 <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium">
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{metrics.total_items ?? skins.length} items tracked</span>
@@ -1811,7 +1813,9 @@ const safeCollectionPage = Math.min(
                     <div id="portfolio-holdings" className="sb-deferred-section">
                     <Panel
                         title="Holdings"
-                        subtitle={`Your grouped inventory with estimated market value, recorded cost basis and item-level return. Unpriced or incomplete records stay clearly marked. Values displayed in ${currency}.`}
+                        subtitle={game === 'steam'
+                            ? `Your grouped Steam Community inventory with estimated market value, available price coverage and item status. Values displayed in ${currency}.`
+                            : `Your grouped inventory with estimated market value, recorded cost basis and item-level return. Unpriced or incomplete records stay clearly marked. Values displayed in ${currency}.`}
                     >
                         <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                             <div className="relative sm:col-span-2">
@@ -1822,7 +1826,7 @@ const safeCollectionPage = Math.min(
                                 <input
                                     value={search}
                                     onChange={event => setSearch(event.target.value)}
-                                    placeholder="Search skins..."
+                                    placeholder={game === 'steam' ? 'Search Steam inventory...' : 'Search skins...'}
                                     className="w-full rounded-2xl border border-white/[0.11] bg-gradient-to-br from-[#202238] to-[#151827] py-3.5 pl-11 pr-4 text-sm text-white shadow-[inset_0_2px_8px_rgba(0,0,0,0.22)] outline-none transition duration-200 placeholder:text-zinc-500 hover:border-violet-300/25 focus:border-violet-300/55 focus:ring-4 focus:ring-violet-400/[0.09]"
                                 />
                             </div>
@@ -1836,12 +1840,29 @@ const safeCollectionPage = Math.min(
                                 <option value="price-high">Highest value</option>
                                 <option value="price-low">Lowest value</option>
                                 <option value="quantity">Quantity</option>
-                                <option value="profit-high">Highest profit</option>
-                                <option value="profit-low">Lowest profit</option>
-                                <option value="float-low">Lowest float</option>
-                                <option value="acquired-new">Recently acquired</option>
+                                {game !== 'steam' && (
+                                    <>
+                                        <option value="profit-high">Highest profit</option>
+                                        <option value="profit-low">Lowest profit</option>
+                                        <option value="float-low">Lowest float</option>
+                                        <option value="acquired-new">Recently acquired</option>
+                                    </>
+                                )}
                             </select>
 
+                            {game === 'steam' ? (
+                                <select
+                                    value={weaponFilter}
+                                    onChange={event => setWeaponFilter(event.target.value)}
+                                    aria-label="Filter by Steam item type"
+                                    className="w-full rounded-2xl border border-white/[0.11] bg-gradient-to-br from-[#202238] to-[#151827] px-3.5 py-3.5 text-sm text-zinc-200 shadow-[inset_0_2px_8px_rgba(0,0,0,0.20)] outline-none transition focus:border-[var(--sv-accent)]"
+                                >
+                                    <option value="all">All item types</option>
+                                    {weapons.map(value => (
+                                        <option key={value} value={value}>{value}</option>
+                                    ))}
+                                </select>
+                            ) : (
                             <details className="sb-portfolio-filter-details sm:col-span-2 lg:col-span-4">
                                 <summary>More filters <span>Exterior, weapon, rarity and item attributes</span></summary>
                                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -1956,7 +1977,7 @@ const safeCollectionPage = Math.min(
                                 <div className="sb-portfolio-table-wrap">
                                     <table className="sb-portfolio-table">
                                         <thead><tr>
-                                            <th>Holding</th><th>Qty.</th><th>Estimated value</th><th>Cost basis</th><th>Profit / loss</th><th>ROI</th><th></th>
+                                            <th>Holding</th><th>Qty.</th><th>Estimated value</th>{game === 'steam' ? <><th>Price coverage</th><th>Market status</th></> : <><th>Cost basis</th><th>Profit / loss</th><th>ROI</th></>}<th></th>
                                         </tr></thead>
                                         <tbody>
                                             {visibleGroupedSkins.map((skin) => {
@@ -1972,9 +1993,18 @@ const safeCollectionPage = Math.min(
                                                         </td>
                                                         <td className="tabular-nums">{skin.quantity}</td>
                                                         <td className="font-semibold tabular-nums sv-text">{skin.pricedCount > 0 ? formatMoney(skin.totalValue) : '—'}</td>
-                                                        <td className="tabular-nums">{skin.costCount > 0 ? formatMoney(skin.totalCostBasis) : '—'}</td>
-                                                        <td className={`font-semibold tabular-nums ${completeProfit ? (skin.totalProfit >= 0 ? 'sv-positive' : 'sv-negative') : 'sv-muted'}`}>{completeProfit ? formatMoney(skin.totalProfit) : '—'}</td>
-                                                        <td><ReturnBadge value={returnPercent} /></td>
+                                                        {game === 'steam' ? (
+                                                            <>
+                                                                <td className="tabular-nums">{skin.pricedCount} / {skin.quantity}</td>
+                                                                <td className="text-xs sv-muted">{skin.marketable ? 'Marketable' : 'Not marketable'}{skin.tradable ? ' · Tradable' : ''}</td>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <td className="tabular-nums">{skin.costCount > 0 ? formatMoney(skin.totalCostBasis) : '—'}</td>
+                                                                <td className={`font-semibold tabular-nums ${completeProfit ? (skin.totalProfit >= 0 ? 'sv-positive' : 'sv-negative') : 'sv-muted'}`}>{completeProfit ? formatMoney(skin.totalProfit) : '—'}</td>
+                                                                <td><ReturnBadge value={returnPercent} /></td>
+                                                            </>
+                                                        )}
                                                         <td><button type="button" onClick={() => setHoldingsView('cards')} className="sb-portfolio-manage">Manage</button></td>
                                                     </tr>
                                                 );
