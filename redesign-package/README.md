@@ -190,3 +190,10 @@ Probability-model scope:
 - Souvenir packages use only the five exact rarity-set tables in that disclosure. Unsupported or non-matching rarity sets deliberately show no odds.
 - Sticker capsule and Armory rarity progression is labelled estimated (community 1:5 tier progression); it is not presented as an official Valve probability.
 - Source: https://cs2cases.io/odds and https://cs2cases.io/methodology
+
+
+Souvenir valuation:
+- The importer now downloads ByMykel's `skins_not_grouped.json` in addition to the container catalogue. It enriches each container drop with its float range and whether StatTrak/Souvenir variants exist.
+- Souvenir prices are looked up under the exact `Souvenir [skin] (Wear)` market hash name. They are never substituted with normal skin prices.
+- Souvenir tier odds use only the five exact rarity-set tables published in the Perfect World disclosure. A package whose rarity set does not match a published table remains without odds and ROI.
+- Souvenir wear probabilities reuse the CSFloat community-measured float model as an estimate. Valve has not published souvenir wear odds; the Souvenir sticker premium is not separately modelled.
