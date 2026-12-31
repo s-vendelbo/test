@@ -394,7 +394,7 @@ export default function Index({
                                         </p>
                                     </div>
 
-                                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    <div className="mt-2 grid min-w-0 grid-cols-2 gap-2">
                                         <Metric label="Expected listing value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
                                         <Metric label="Listing value vs cost" value={selected.expected_value != null && selected.opening_cost != null ? money(selected.expected_value - selected.opening_cost) : '—'} />
                                         <Metric label="Listing-value ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
@@ -405,7 +405,7 @@ export default function Index({
                                             <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">After estimated Skinport seller fee</p>
                                             <span className="text-[9px] sv-muted">{feeAssumptions.standard_fee_percent}% standard public fee · high-value discount not assumed</span>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                        <div className="grid min-w-0 grid-cols-2 gap-2">
                                             <Metric label="Estimated net proceeds" value={selected.expected_net_value != null ? money(selected.expected_net_value) : '—'} />
                                             <Metric label="Net P/L vs cost" value={selected.net_profit_loss != null ? money(selected.net_profit_loss) : '—'} />
                                             <Metric label="Net ROI" value={selected.net_roi_percent != null ? percent(selected.net_roi_percent) : '—'} />
@@ -748,9 +748,9 @@ function CompareMetric({ label, value }) {
 
 function Metric({ label, value }) {
     return (
-        <div className="rounded-xl border sv-border sv-panel-soft p-3">
-            <p className="text-[10px] sv-muted">{label}</p>
-            <p className="mt-1 text-lg font-bold sv-text">{value}</p>
+        <div className="min-w-0 rounded-xl border sv-border sv-panel-soft p-2.5 sm:p-3">
+            <p className="break-words text-[9px] leading-4 sv-muted sm:text-[10px]">{label}</p>
+            <p className="mt-1 break-words text-base font-bold leading-tight tabular-nums sv-text sm:text-lg">{value}</p>
         </div>
     );
 }
