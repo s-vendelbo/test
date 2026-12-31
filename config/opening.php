@@ -35,4 +35,9 @@ return [
         'url' => 'https://github.com/ByMykel/CSGO-API',
         'licence' => 'MIT',
     ],
+
+    'probability_source' => [
+        'name' => 'Perfect World official probability disclosure',
+        'url' => 'https://www.csgo.com.cn/news/gamebroad/20170911/206155.shtml',
+    ],
 ];
