@@ -618,7 +618,12 @@ predictionHistory = [],
     const safeSteamTypes = Array.isArray(steamTypes) ? steamTypes : [];
     const safeGainers = Array.isArray(gainers) ? gainers : [];
     const safeLosers = Array.isArray(losers) ? losers : [];
-    const safeOpportunities = Array.isArray(opportunities) ? opportunities : [];
+    const safeOpportunities = Array.isArray(opportunities)
+        ? opportunities.filter((item) => item && typeof item === 'object')
+        : [];
+    const safePredictionAccuracy = predictionAccuracy && typeof predictionAccuracy === 'object'
+        ? predictionAccuracy
+        : {};
     const safeShortTermPredictions = Array.isArray(shortTermPredictions) ? shortTermPredictions : [];
     const safeLongTermPredictions = Array.isArray(longTermPredictions) ? longTermPredictions : [];
     const safePredictionHistory = Array.isArray(predictionHistory) ? predictionHistory : [];
@@ -880,9 +885,9 @@ predictionHistory = [],
 
                         <div className="grid gap-4 p-5 md:grid-cols-3">
                             {[
-                                { title: 'Overall', stats: predictionAccuracy.overall },
-                                { title: 'Short-term', stats: predictionAccuracy.shortTerm },
-                                { title: 'Long-term', stats: predictionAccuracy.longTerm },
+                                { title: 'Overall', stats: safePredictionAccuracy.overall || {} },
+                                { title: 'Short-term', stats: safePredictionAccuracy.shortTerm || {} },
+                                { title: 'Long-term', stats: safePredictionAccuracy.longTerm || {} },
                             ].map(({ title, stats = {} }) => {
                                 const hasData = Number(stats.evaluated || 0) > 0;
 
@@ -909,8 +914,8 @@ predictionHistory = [],
                                                 Average prediction error
                                             </span>
                                             <span className="font-semibold text-zinc-300">
-                                                {hasData
-                                                    ? `${stats.averageError.toFixed(2)}%`
+                                                {hasData && Number.isFinite(Number(stats.averageError))
+                                                    ? `${Number(stats.averageError).toFixed(2)}%`
                                                     : '—'}
                                             </span>
                                         </div>
