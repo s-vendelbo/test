@@ -163,15 +163,15 @@ export default function Index({
         .map((id) => openingOpportunities.find((item) => String(item.id) === String(id)))
         .filter(Boolean)
         .sort((a, b) => {
-            const aVerified = a.roi_status === 'complete' && Number.isFinite(Number(a.net_roi_percent));
-            const bVerified = b.roi_status === 'complete' && Number.isFinite(Number(b.net_roi_percent));
+            const aVerified = a.roi_status === 'complete' && a.net_roi_percent != null && Number.isFinite(Number(a.net_roi_percent));
+            const bVerified = b.roi_status === 'complete' && b.net_roi_percent != null && Number.isFinite(Number(b.net_roi_percent));
             if (compareSort !== 'cost') {
                 if (aVerified !== bVerified) return aVerified ? -1 : 1;
                 if (aVerified && bVerified) {
                     const aValue = compareSort === 'chance' ? Number(a.net_profit_chance) : Number(a.net_roi_percent);
                     const bValue = compareSort === 'chance' ? Number(b.net_profit_chance) : Number(b.net_roi_percent);
-                    const aKnown = Number.isFinite(aValue);
-                    const bKnown = Number.isFinite(bValue);
+                    const aKnown = (compareSort === 'chance' ? a.net_profit_chance != null : a.net_roi_percent != null) && Number.isFinite(aValue);
+                    const bKnown = (compareSort === 'chance' ? b.net_profit_chance != null : b.net_roi_percent != null) && Number.isFinite(bValue);
                     if (aKnown !== bKnown) return aKnown ? -1 : 1;
                     if (aKnown && bKnown && aValue !== bValue) return bValue - aValue;
                 }
