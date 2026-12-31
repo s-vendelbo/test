@@ -414,7 +414,7 @@ class OpeningController extends Controller
             ];
         }
 
-        // Case EV is calculated from each exact wear + StatTrak market outcome.
+        // Case and supported souvenir EV use exact wear-specific market outcomes.
         // Every possible outcome must have a fresh quote; no missing outcome is imputed.
         if (
             is_array($selectedContainer) &&
@@ -603,12 +603,12 @@ class OpeningController extends Controller
     }
 
     /**
-     * Build item and rarity probabilities from the official Perfect World tier rules.
-     * Each item within the same rarity tier has an equal share of that tier's odds.
+     * Build item and rarity probabilities using category-specific published or
+     * estimated rules. Equal item chance within a rarity tier is an explicit assumption.
      */
     private function buildProbabilityModel(string $type, array $normalDrops, array $rareDrops = [], ?string $containerName = null): array
     {
-        // Keep each container's published probability table tied to its actual rarity pool.
+        // Keep each container's probability model tied to its actual rarity pool.
         $probabilityMeta = match ($type) {
             'cases' => [
                 'probability_label' => 'Published case odds',
@@ -731,7 +731,7 @@ class OpeningController extends Controller
             $tierProbabilities['Rare special'] = 0.256;
             $groups->put('Rare special', $rare);
         } elseif ($type === 'armory') {
-            // Armory skin collections and sticker/charm collections use the published 5x tier progression.
+            // Armory uses the estimated community 1:5 rarity progression.
             $weights = [
                 'Industrial Grade' => 125,
                 'Mil-Spec Grade' => 25,
@@ -760,7 +760,7 @@ class OpeningController extends Controller
                 $tierProbabilities[$tier] = ($weights[$tier] / $totalWeight) * 100;
             }
         } elseif ($type === 'capsules') {
-            // Official capsule odds use one-fifth the weight for each successive rarity.
+            // Capsule odds are estimated with the community 1:5 rarity progression.
             $weights = [
                 'High Grade' => 125,
                 'Remarkable' => 25,
