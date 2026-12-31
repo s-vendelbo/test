@@ -438,9 +438,9 @@ export default function Index({
                                                     {selected.type === 'cases' && (
                                                         <div className="mt-2 space-y-1.5">
                                                             <div className="flex flex-wrap gap-1 text-[9px]">
-                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">Item {percent(drop.probability)}</span>
+                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">Item {percent(drop.probability)} per open</span>
                                                                 {drop.stattrak_eligible && (
-                                                                    <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">StatTrak {percent(10)}</span>
+                                                                    <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">StatTrak {percent(drop.stattrak_probability)} per open</span>
                                                                 )}
                                                                 {drop.wear_model_status === 'estimated' && (
                                                                     <span className="rounded-md border border-amber-400/20 bg-amber-400/5 px-1.5 py-1 text-amber-400">Wear model</span>
