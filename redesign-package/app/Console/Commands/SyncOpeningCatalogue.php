@@ -163,6 +163,7 @@ class SyncOpeningCatalogue extends Command
             }
 
             Cache::forget('opening:catalogue:v2');
+            Cache::forget('opening:catalogue:roi:v1');
 
             $this->newLine();
             $this->info('CS2 Opening catalogue synchronized.');
