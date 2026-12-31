@@ -117,8 +117,7 @@ export default function Index({
 
     const chooseContainer = (item) => {
         setSelectedId(item.id);
-        const openingPath = window.location.pathname.split('/').slice(0, 3).join('/');
-        router.get(`${openingPath}/${encodeURIComponent(item.id)}`, {}, {
+        router.get('/cs2/opening', { container: item.id }, {
             preserveScroll: true,
             preserveState: false,
         });
@@ -152,7 +151,7 @@ export default function Index({
 
             <div className="mx-auto max-w-[1750px] space-y-5 pb-10">
                 <div className="flex items-center justify-between gap-3">
-                    <a href={window.location.pathname.split('/').slice(0, 3).join('/')} className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
+                    <a href="/cs2/opening" className="inline-flex items-center gap-2 rounded-xl border sv-border sv-panel-soft px-3 py-2 text-xs font-semibold sv-text transition hover:border-[var(--sv-accent)]">
                         <ChevronRight size={14} className="rotate-180" /> All opening opportunities
                     </a>
                     <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] sv-muted sm:block">CS2 · Container analysis</span>
