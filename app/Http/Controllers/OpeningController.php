@@ -751,6 +751,9 @@ class OpeningController extends Controller
                 $outcomes = [];
                 $complete = true;
                 $wearModelsAvailable = true;
+                $missingQuoteCount = 0;
+                $staleQuoteCount = 0;
+                $unsupportedCurrencyCount = 0;
 
                 foreach ($model['drops'] as $drop) {
                     $base = (string) ($drop['market_name'] ?? $drop['name'] ?? '');
@@ -809,7 +812,18 @@ class OpeningController extends Controller
                         }
 
                         $fresh = $quote?->last_updated?->gte($now->copy()->subDay()) ?? false;
-                        if ($price === null || !$fresh) {
+                        if ($quote === null) {
+                            $missingQuoteCount++;
+                            $complete = false;
+                            continue;
+                        }
+                        if ($price === null) {
+                            $unsupportedCurrencyCount++;
+                            $complete = false;
+                            continue;
+                        }
+                        if (!$fresh) {
+                            $staleQuoteCount++;
                             $complete = false;
                             continue;
                         }
@@ -826,8 +840,14 @@ class OpeningController extends Controller
                 $containerFresh = $record->type === 'armory' || !empty($item['container_price_fresh']);
                 if (!$complete || !$containerFresh || empty($outcomes) || !$wearModelsAvailable) {
                     $item['roi_reason'] = !$containerFresh
-                        ? 'Container quote is missing or older than 24 hours.'
-                        : 'One or more possible outcomes has no exact fresh Skinport quote.';
+                        ? 'The container quote is missing or older than 24 hours.'
+                        : ($missingQuoteCount > 0
+                            ? "{$missingQuoteCount} possible outcome(s) have no exact Skinport quote."
+                            : ($unsupportedCurrencyCount > 0
+                                ? "{$unsupportedCurrencyCount} quote(s) use a currency that cannot currently be converted to USD."
+                                : ($staleQuoteCount > 0
+                                    ? "{$staleQuoteCount} possible outcome quote(s) are older than 24 hours."
+                                    : 'The probability model or outcome coverage is incomplete.')));
                     $opportunityById->put($sourceId, $item);
                     continue;
                 }
