@@ -1,9 +1,6 @@
 <?php
 
 return [
-    // Comma-separated email allowlist: SKINBUDDY_ADMIN_EMAILS=you@example.com
-    'emails' => array_values(array_filter(array_map(
-        static fn ($email) => strtolower(trim($email)),
-        explode(',', (string) env('SKINBUDDY_ADMIN_EMAILS', ''))
-    ))),
+    // Temporary hardcoded administrator accounts. Move to managed roles before public launch.
+    'user_ids' => [2, 3, 4],
 ];
