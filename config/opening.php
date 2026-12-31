@@ -11,6 +11,7 @@ return [
     |
     */
     'case_key_usd' => 2.49,
+    'capsule_key_usd' => 0.99,
     'armory_star_usd' => 0.40,
 
     /*
@@ -64,9 +65,9 @@ return [
     |
     */
     'capsules_requiring_key' => [
-        'Autograph Capsule | Fnatic | Cluj-Napoca 2015',
-        'Autograph Capsule | Luminosity Gaming | Cluj-Napoca 2015',
-        'Sticker Capsule | Cluj-Napoca 2015',
+        'Sticker Capsule',
+        'Sticker Capsule 2',
+        'Community Sticker Capsule 1',
     ],
 
     /*
