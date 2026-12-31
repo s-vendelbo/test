@@ -210,13 +210,15 @@ class OpeningController extends Controller
                         continue;
                     }
 
+                    $wearSuffix = $wear === 'No wear' ? '' : ' (' . $wear . ')';
+
                     if (($selectedContainer['type'] ?? null) === 'souvenir') {
-                        $candidateNames->push($this->toSouvenirMarketName($baseName) . ' (' . $wear . ')');
+                        $candidateNames->push($this->toSouvenirMarketName($baseName) . $wearSuffix);
                     } else {
-                        $candidateNames->push($baseName . ' (' . $wear . ')');
+                        $candidateNames->push($baseName . $wearSuffix);
 
                         if (!empty($drop['stattrak_eligible'])) {
-                            $candidateNames->push($this->toStatTrakMarketName($baseName) . ' (' . $wear . ')');
+                            $candidateNames->push($this->toStatTrakMarketName($baseName) . $wearSuffix);
                         }
                     }
                 }
@@ -289,7 +291,8 @@ class OpeningController extends Controller
                                     [
                                         'stattrak' => false,
                                         'probability' => $normalProbability * ($wearChance / 100),
-                                        'market_name' => ($isSouvenir ? $this->toSouvenirMarketName($baseName) : $baseName) . ' (' . $wear . ')',
+                                        'market_name' => ($isSouvenir ? $this->toSouvenirMarketName($baseName) : $baseName)
+                                            . ($wear === 'No wear' ? '' : ' (' . $wear . ')'),
                                     ],
                                 ];
 
@@ -297,7 +300,8 @@ class OpeningController extends Controller
                                     $variants[] = [
                                         'stattrak' => true,
                                         'probability' => $statTrakProbability * ($wearChance / 100),
-                                        'market_name' => $this->toStatTrakMarketName($baseName) . ' (' . $wear . ')',
+                                        'market_name' => $this->toStatTrakMarketName($baseName)
+                                            . ($wear === 'No wear' ? '' : ' (' . $wear . ')'),
                                     ];
                                 }
 
@@ -430,7 +434,7 @@ class OpeningController extends Controller
                 && $caseOutcomes->every(fn ($outcome) => $outcome['price'] !== null && $outcome['price_fresh']);
 
             $allCaseWearModelsAvailable = collect($selectedContainer['drops'])->every(
-                fn ($drop) => ($drop['wear_model_status'] ?? null) === 'estimated'
+                fn ($drop) => in_array(($drop['wear_model_status'] ?? null), ['estimated', 'not_required'], true)
             );
 
             if ($allOutcomesPriced && $allCaseWearModelsAvailable) {
@@ -649,6 +653,7 @@ class OpeningController extends Controller
                     'is_rare' => false,
                     'float_min' => $drop['float_min'] ?? null,
                     'float_max' => $drop['float_max'] ?? null,
+                    'wearless' => (bool) ($drop['wearless'] ?? false),
                     'stattrak' => false,
                     'souvenir' => true,
                     'probability' => null,
@@ -671,6 +676,7 @@ class OpeningController extends Controller
                 'is_rare' => false,
                 'float_min' => isset($drop['float_min']) && is_numeric($drop['float_min']) ? (float) $drop['float_min'] : null,
                 'float_max' => isset($drop['float_max']) && is_numeric($drop['float_max']) ? (float) $drop['float_max'] : null,
+                'wearless' => (bool) ($drop['wearless'] ?? false),
                 'stattrak' => (bool) ($drop['stattrak'] ?? false),
                 'souvenir' => (bool) ($drop['souvenir'] ?? false),
                 'probability' => null,
@@ -878,11 +884,16 @@ class OpeningController extends Controller
                         : round($perItemProbability, 8);
                     }
 
-                    $drop['wear_probabilities'] = $this->calculateWearProbabilities(
-                        $drop['float_min'] ?? null,
-                        $drop['float_max'] ?? null
-                    );
-                    $drop['wear_model_status'] = $drop['wear_probabilities'] === null ? 'unavailable' : 'estimated';
+                    if (!empty($drop['wearless'])) {
+                        $drop['wear_probabilities'] = ['No wear' => 100];
+                        $drop['wear_model_status'] = 'not_required';
+                    } else {
+                        $drop['wear_probabilities'] = $this->calculateWearProbabilities(
+                            $drop['float_min'] ?? null,
+                            $drop['float_max'] ?? null
+                        );
+                        $drop['wear_model_status'] = $drop['wear_probabilities'] === null ? 'unavailable' : 'estimated';
+                    }
                 }
 
                 return $drop;
