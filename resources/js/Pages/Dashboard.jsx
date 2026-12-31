@@ -227,8 +227,8 @@ export default function Dashboard({
             const db = b.release_date || b.released_at || b.releaseDate;
             const yearA = Number((String(a.name || '').match(/\b(20\d{2})\b/) || [])[1] || 0);
             const yearB = Number((String(b.name || '').match(/\b(20\d{2})\b/) || [])[1] || 0);
-            const ta = da ? new Date(da).getTime() : yearA * 31536000000;
-            const tb = db ? new Date(db).getTime() : yearB * 31536000000;
+            const ta = da ? new Date(da).getTime() : Date.UTC(yearA, 0, 1);
+            const tb = db ? new Date(db).getTime() : Date.UTC(yearB, 0, 1);
             if (ta !== tb) return tb - ta;
             return String(a.name || '').localeCompare(String(b.name || ''));
         }
