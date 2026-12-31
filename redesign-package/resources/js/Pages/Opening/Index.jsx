@@ -412,6 +412,28 @@ export default function Index({
                                 </div>
 
                                 {Array.isArray(selected.drops) && selected.drops.length > 0 ? (
+                                    <>
+                                    {selected.type === 'cases' && (
+                                        <div className="border-b sv-border px-4 py-3">
+                                            <p className="text-[10px] leading-5 sv-muted">
+                                                Item chances split the published rarity odds equally within each tier. Eligible skins have a 10% StatTrak roll. Wear chances are estimates from community-measured float data fitted to each skin's min/max float; Valve does not publish wear odds.
+                                            </p>
+                                            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+                                                {[
+                                                    ['Factory New', '#35b978'],
+                                                    ['Minimal Wear', '#8dbd3f'],
+                                                    ['Field-Tested', '#d6a52e'],
+                                                    ['Well-Worn', '#d97736'],
+                                                    ['Battle-Scarred', '#c34b4b'],
+                                                ].map(([label, color]) => (
+                                                    <span key={label} className="inline-flex items-center gap-1.5 text-[9px] sv-muted">
+                                                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+                                                        {label}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                     <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                                         {selected.drops.map((drop, index) => (
                                             <div key={drop.id || `${drop.name}-${index}`} className="flex min-w-0 items-center gap-3 rounded-xl border sv-border sv-panel-soft p-2.5">
@@ -438,7 +460,7 @@ export default function Index({
                                                     {selected.type === 'cases' && (
                                                         <div className="mt-2 space-y-1.5">
                                                             <div className="flex flex-wrap gap-1 text-[9px]">
-                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">Item {percent(drop.probability)} per open</span>
+                                                                <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">Normal {percent(drop.normal_probability)} per open</span>
                                                                 {drop.stattrak_eligible && (
                                                                     <span className="rounded-md border sv-border px-1.5 py-1 sv-muted">StatTrak {percent(drop.stattrak_probability)} per open</span>
                                                                 )}
@@ -459,6 +481,7 @@ export default function Index({
                                             </div>
                                         ))}
                                     </div>
+                                    </>
                                 ) : (
                                     <p className="p-8 text-center text-xs sv-muted">No contents were supplied for this container.</p>
                                 )}
