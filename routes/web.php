@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MarketItemController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\GlobalMarketController;
@@ -44,6 +45,8 @@ Route::get('/auth/steam/callback', [SteamAuthController::class, 'callback'])
     ->name('steam.auth.callback');
 
 Route::middleware(['auth'])->group(function () {
+
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
 
     // Account settings
     Route::get('/settings', fn () => Inertia\Inertia::render('Settings/Index'))
