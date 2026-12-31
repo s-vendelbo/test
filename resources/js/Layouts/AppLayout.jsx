@@ -98,7 +98,7 @@ function formatAlertDate(date) {
     }).format(parsed);
 }
 
-function NavLinks({ url, closeMenu, collapsed = false, selectedGame = 'cs2' }) {
+function NavLinks({ url, closeMenu, collapsed = false, selectedGame = 'cs2', isAdmin = false }) {
     const gameNavigation = navigation
         .filter(group => group.label !== 'ACCOUNT')
         .map(group => ({
@@ -191,6 +191,20 @@ const visibleNavigation = selectedGame === 'steam'
                     </div>
                 </div>
             ))}
+            {isAdmin && (
+                <div className="pt-4">
+                    {!collapsed && <p className="mb-3 px-3 text-[9px] font-extrabold tracking-[0.2em] text-zinc-500/80">OPERATIONS</p>}
+                    <Link
+                        href="/admin"
+                        onClick={closeMenu}
+                        title={collapsed ? 'Admin centre' : undefined}
+                        className={`flex items-center rounded-xl border py-3 text-[12px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3'} ${isActive(url, '/admin') ? 'border-emerald-400/20 bg-emerald-400/[0.09] font-semibold text-emerald-300' : 'border-transparent text-zinc-400 hover:bg-white/[0.045] hover:text-zinc-100'}`}
+                    >
+                        <ShieldCheck size={17} className={collapsed ? '' : 'mr-3'} />
+                        {!collapsed && 'Admin centre'}
+                    </Link>
+                </div>
+            )}
         </nav>
     );
 }
@@ -754,7 +768,7 @@ const switchGame = (game) => {
 
                         <NavLinks
                             url={url}
-                            closeMenu={() => setMobileMenu(false)} selectedGame={selectedGame}
+                            closeMenu={() => setMobileMenu(false)} selectedGame={selectedGame} isAdmin={!!user?.is_admin}
                         />
 
                     </aside>
@@ -775,7 +789,7 @@ const switchGame = (game) => {
                 </div>
 
                <div className="h-[calc(100vh-82px)] overflow-y-auto px-3 py-7">
-    <NavLinks url={url} collapsed={collapsed} selectedGame={selectedGame} />
+    <NavLinks url={url} collapsed={collapsed} selectedGame={selectedGame} isAdmin={!!user?.is_admin} />
 
 
     {!collapsed && (
