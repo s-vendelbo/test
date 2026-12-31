@@ -43,6 +43,7 @@ class OpeningController extends Controller
                 if ($marketNames->isNotEmpty()) {
                     $marketItems = MarketItem::query()
                         ->where('game', 'cs2')
+                        ->where('source', 'Skinport')
                         ->whereIn('market_hash_name', $marketNames)
                         ->get([
                             'market_hash_name',
