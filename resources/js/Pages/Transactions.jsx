@@ -552,11 +552,16 @@ export default function Transactions({
             icon: Coins,
         },
         {
-            label: `Realized profit (${currency})`,
+            label: game === 'steam' && (summary.incomplete_realized_sales || 0) > 0
+                ? `Known realized P/L (${currency})`
+                : `Realized profit (${currency})`,
             value: summary.realized_profit_dkk === null || summary.realized_profit_dkk === undefined
                 ? '—'
                 : formatConvertedMoney(summary.realized_profit_dkk),
             icon: TrendingUp,
+            description: game === 'steam' && (summary.incomplete_realized_sales || 0) > 0
+                ? 'Only sales with fully recorded purchase costs are included.'
+                : null,
         },
     ];
 
@@ -651,11 +656,16 @@ export default function Transactions({
                                 <div className="mt-1 text-xs text-zinc-500">
                                     {item.label}
                                 </div>
+                                {item.description && (
+                                    <p className="mt-2 text-[10px] leading-4 text-amber-400">
+                                        {item.description}
+                                    </p>
+                                )}
                             </div>
                         ))}
                     </div>
 
-                    <div className="mb-6 grid gap-3 sm:grid-cols-2">
+                    <div className={`mb-6 grid gap-3 ${game === 'steam' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                         <div className="sb-transaction-secondary rounded-2xl border sv-border sv-surface p-4">
                             <div className="text-[10px] uppercase tracking-wider text-zinc-500">
                                 Total purchases ({currency})
@@ -680,6 +690,24 @@ export default function Transactions({
                                 Transactions missing a DKK amount or fee conversion.
                             </p>
                         </div>
+
+                        {game === 'steam' && (
+                            <div className="rounded-2xl border border-white/[0.07] bg-[var(--sv-surface)] p-4">
+                                <div className="text-[10px] uppercase tracking-wider text-zinc-500">
+                                    Sale cost-basis coverage
+                                </div>
+                                <div className="mt-2 text-xl font-semibold text-zinc-200">
+                                    {summary.realized_sales || 0} / {(summary.realized_sales || 0) + (summary.incomplete_realized_sales || 0)}
+                                </div>
+                                <p className="mt-1 text-[10px] text-zinc-500">
+                                    {summary.incomplete_realized_sales
+                                        ? 'Some sales are missing a complete purchase-cost match.'
+                                        : summary.realized_sales
+                                            ? 'All recorded sales have matched purchase costs and converted proceeds.'
+                                            : 'Record purchase costs before selling to track realised profit.'}
+                                </p>
+                            </div>
+                        )}
                     </div>
 
                     <div className="grid items-start gap-6 xl:grid-cols-[1fr_380px]">
@@ -783,6 +811,7 @@ export default function Transactions({
                                             <th className="px-4 py-3 text-right">Original amount</th>
                                             <th className="px-4 py-3 text-right">Amount ({currency})</th>
                                             <th className="px-5 py-3 text-right">Fee ({currency})</th>
+                                            {game === 'steam' && <th className="px-5 py-3 text-right">Realized P/L</th>}
                                         </tr>
                                     </thead>
 
@@ -887,6 +916,13 @@ export default function Transactions({
                                                             ? formatConvertedMoney(transaction.fee_dkk)
                                                             : '—'}
                                                     </td>
+                                                    {game === 'steam' && (
+                                                        <td className={`px-5 py-4 text-right text-xs font-semibold ${transaction.realized_profit_dkk === null || transaction.realized_profit_dkk === undefined ? 'text-zinc-600' : Number(transaction.realized_profit_dkk) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                            {sale && transaction.realized_profit_dkk !== null && transaction.realized_profit_dkk !== undefined
+                                                                ? formatConvertedMoney(transaction.realized_profit_dkk)
+                                                                : '—'}
+                                                        </td>
+                                                    )}
                                                 </tr>
                                             );
                                         })}
@@ -894,7 +930,7 @@ export default function Transactions({
                                         {filteredTransactions.length === 0 && (
                                             <tr>
                                                 <td
-                                                    colSpan="5"
+                                                    colSpan={game === 'steam' ? 6 : 5}
                                                     className="px-5 py-16 text-center"
                                                 >
                                                     <div className="text-sm text-zinc-400">
