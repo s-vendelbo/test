@@ -57,6 +57,11 @@ export default function Index({
     selectedContainer = null,
     dataStatus = {},
     openingMeta = {},
+    feeAssumptions = {
+        standard_fee_percent: 8,
+        high_value_fee_percent: 6,
+        high_value_threshold_usd: 1000,
+    },
 }) {
     const [category, setCategory] = useState('all');
     const [search, setSearch] = useState('');
@@ -365,7 +370,7 @@ export default function Index({
                                     <div className="mt-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
                                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                             <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">After estimated Skinport seller fee</p>
-                                            <span className="text-[9px] sv-muted">8% standard · 6% on eligible listings ≥ $1,000</span>
+                                            <span className="text-[9px] sv-muted">{feeAssumptions.standard_fee_percent}% standard · {feeAssumptions.high_value_fee_percent}% at ≥ {money(feeAssumptions.high_value_threshold_usd)}</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                             <Metric label="Estimated net proceeds" value={selected.expected_net_value != null ? money(selected.expected_net_value) : '—'} />
@@ -373,7 +378,7 @@ export default function Index({
                                             <Metric label="Net ROI" value={selected.net_roi_percent != null ? percent(selected.net_roi_percent) : '—'} />
                                             <Metric label="Chance net > cost" value={selected.net_profit_chance != null ? percent(selected.net_profit_chance) : '—'} />
                                         </div>
-                                        <p className="mt-2 text-[9px] leading-4 sv-muted">Assumes each reward sells at its current lowest Skinport ask, less the estimated public seller fee. It does not account for time to sell, price movement, undercutting or liquidity, and is not guaranteed cash-out value.</p>
+                                        <p className="mt-2 text-[9px] leading-4 sv-muted">Assumes each reward sells at its current lowest Skinport ask, less the estimated public seller fee. It does not account for time to sell, price movement, undercutting or liquidity, and is not guaranteed cash-out value. <a href="https://skinport.com/faq" target="_blank" rel="noreferrer" className="font-semibold sv-accent hover:underline">Fee details</a>.</p>
                                     </div>
                                     {selected.roi_basis && (
                                         <p className="mt-2 text-[10px] leading-4 sv-muted">{selected.roi_basis}.</p>
@@ -426,12 +431,12 @@ export default function Index({
                                     {selected.expected_value != null
                                         ? selected.roi_basis
                                         : selected.type === 'cases'
-                                            ? 'Case listing-value estimates need fresh exact Skinport listings for every possible wear and eligible StatTrak outcome, plus a fresh case listing. These are lowest asking prices, not guaranteed sale proceeds, and exclude selling fees. Wear probabilities are community estimates, not official Valve probabilities.'
+                                            ? 'Case listing-value ROI is before fees and requires fresh exact Skinport listings for every possible wear and eligible StatTrak outcome. A separate net estimate applies the public seller fee. Lowest asks are not guaranteed sale proceeds; wear probabilities are community estimates, not official Valve probabilities.'
                                             : selected.type === 'souvenir'
-                                                ? 'Souvenir estimates use the package-specific rarity table where supported, exact Souvenir wear listings and a community-measured wear model. Sticker premiums are not separately modelled. Lowest asks are not guaranteed sale proceeds.'
+                                                ? 'Souvenir estimates use the package-specific rarity table where supported, exact Souvenir wear listings and a community-measured wear model. Sticker premiums are not separately modelled. The listing-value figure is before fees; the separate net estimate applies Skinport public seller fees.'
                                                 : selected.type === 'armory'
-                                                    ? 'Armory listing-value estimates depend on the reward pool. Sticker and charm pools can be estimated when every exact Skinport listing is fresh; skin pools also need wear and StatTrak modelling. Lowest asks are not sale proceeds.'
-                                                    : 'Capsule listing-value estimates need verified rarity odds and a fresh exact Skinport listing for every possible sticker or autograph drop. They exclude selling fees and are not guaranteed sale proceeds.'}
+                                                    ? 'Armory listing-value estimates depend on the reward pool. Sticker and charm pools can be estimated when every exact Skinport listing is fresh; skin pools also need wear and StatTrak modelling. A separate net estimate applies Skinport public seller fees.'
+                                                    : 'Capsule listing-value estimates need an estimated rarity model and a fresh exact Skinport listing for every possible sticker or autograph drop. The listing-value figure is before fees; a separate net estimate applies Skinport public seller fees.'}
                                 </p>
                             </section>
                         </aside>
@@ -443,7 +448,7 @@ export default function Index({
                                         <h3 className="text-sm font-semibold sv-text">{detailMode === 'odds' ? 'Rarity odds' : 'Listing value by rarity'}</h3>
                                         <p className="mt-1 text-xs sv-muted">
                                             {detailMode === 'odds'
-                                                ? `Chance of receiving each rarity per opening. ${selected.probability_label || 'Probability model unavailable'}.`
+                                                ? `Chance of receiving each rarity per opening. ${selected.probability_label || 'Probability model unavailable'}. Case and supported souvenir tables use the Perfect World China disclosure; Valve has not published regional odds for other markets. Capsule and Armory odds are marked estimates.`
                                                 : 'Share of estimated listing value contributed by each rarity. This view requires complete item pricing.'}
                                         </p>
                                     </div>
