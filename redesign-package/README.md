@@ -184,7 +184,7 @@ For a local installation:
 
 Sealed Genesis and Dead Hand terminals are intentionally not treated as ordinary one-drop cases: their in-game flow is a sequence of offers that the user may buy or pass, so they need a separate model.
 
-The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings and the selected container's possible drops against the existing CS2 `market_items` catalogue. For case skins, SkinBuddy looks up each wear and eligible StatTrak variant by its exact Steam market hash name. Missing or stale outcomes are not filled from another variant, and case EV stays hidden until all outcomes have fresh quotes. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. The three legacy key capsules (Sticker Capsule, Sticker Capsule 2 and Community Sticker Capsule 1) include the configured $2.49 key; other sticker and autograph capsules do not require a separate key, based on the [CSGO Database capsule guide](https://www.csgodatabase.com/sticker-capsules/). Armory offers are not part of this crate feed and remain separate.
+The importer stores the catalogue and its drop-pool contents in the local database. The page matches container listings and the selected container's possible drops against the existing CS2 `market_items` catalogue. For case skins, SkinBuddy looks up each wear and eligible StatTrak variant by its exact Steam market hash name. Missing or stale outcomes are not filled from another variant, and case EV stays hidden until all outcomes have fresh quotes. Case opening cost includes the configured $2.49 key; souvenir packages have no separate key. The three legacy key capsules (Sticker Capsule, Sticker Capsule 2 and Community Sticker Capsule 1) include the configured $0.99 key; other sticker and autograph capsules do not require a separate key, based on the [CSGO Database capsule guide](https://www.csgodatabase.com/sticker-capsules/). Armory offers are not part of this crate feed and remain separate.
 
 The sync command can be run again at any time; it updates known source records without deleting existing rows. The market catalogue must already be populated for container prices to appear.
 
@@ -239,3 +239,11 @@ Souvenir valuation:
 - The holdings toolbar now reports fresh and unpriced unit counts alongside the current filtered result count and page.
 - Unified legacy portfolio panels, cards, text, borders, inputs and selects with the active global light/dark theme tokens. Positive and negative performance colours retain their semantic meaning.
 - Existing portfolio accounting, FIFO transaction logic, holdings grouping, pagination and market-value calculations are unchanged.
+
+
+## Opening calculation integrity update
+
+- The selected-container calculator now independently verifies that all priced normal, StatTrak, wear and souvenir outcomes cover a complete 100% probability distribution (within 0.25 percentage points) before publishing expected value or ROI.
+- Exact-price Armory and capsule pools receive the same complete-probability check. Net estimates also require a numeric fee-adjusted outcome value; missing net values cannot silently contribute zero.
+- The selected analysis reports probability coverage and explains whether ROI is withheld because odds, wear assumptions, container pricing or exact drop quotes are incomplete.
+- Corrected the legacy capsule-key setup note to match the configured $0.99 capsule key assumption. Weapon-case keys remain $2.49.
