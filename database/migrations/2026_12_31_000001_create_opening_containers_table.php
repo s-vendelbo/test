@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('source_id', 100)->unique();
             $table->string('name');
-            $table->string('market_hash_name')->nullable()->index();
+            $table->string('market_hash_name', 191)->nullable()->index();
             $table->string('type', 30)->index();
             $table->text('image_url')->nullable();
             $table->text('description')->nullable();
@@ -21,8 +21,6 @@ return new class extends Migration
             $table->text('source_url')->nullable();
             $table->timestamp('synced_at')->nullable()->index();
             $table->timestamps();
-
-            $table->index(['type', 'name']);
         });
     }
 
