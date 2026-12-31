@@ -1279,7 +1279,7 @@ predictionHistory = [],
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() => toggleWatchlist(skin)
+                                                onClick={() => toggleWatchlist(skin)}
                                                 title={isSaved ? 'Remove from watchlist' : 'Add to watchlist'}
                                                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                                                     isSaved
