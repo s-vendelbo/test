@@ -67,9 +67,16 @@ export default function Index({
     const [detailMode, setDetailMode] = useState('odds');
     const [visibleCount, setVisibleCount] = useState(36);
     const [sortBy, setSortBy] = useState('name');
+    const [compareIds, setCompareIds] = useState(() => (
+        selectedContainer?.id ? [String(selectedContainer.id), '', ''] : ['', '', '']
+    ));
 
     useEffect(() => {
         setSelectedId(selectedContainer?.id ?? null);
+        if (selectedContainer?.id) {
+            const id = String(selectedContainer.id);
+            setCompareIds((current) => [id, ...current.filter((value) => value && value !== id)].slice(0, 3).concat(['', '', '']).slice(0, 3));
+        }
     }, [selectedContainer?.id]);
 
     const filtered = useMemo(() => {
@@ -125,6 +132,24 @@ export default function Index({
     const rarities = Array.isArray(selected?.rarity_breakdown)
         ? selected.rarity_breakdown
         : [];
+
+    const comparisonRows = compareIds
+        .map((id) => openingOpportunities.find((item) => String(item.id) === String(id)))
+        .filter(Boolean)
+        .sort((a, b) => {
+            if (a.opening_cost == null && b.opening_cost != null) return 1;
+            if (b.opening_cost == null && a.opening_cost != null) return -1;
+            return (Number(a.opening_cost) || 0) - (Number(b.opening_cost) || 0);
+        });
+
+    const setCompareSlot = (slot, value) => {
+        setCompareIds((current) => {
+            const next = [...current];
+            if (value && next.some((id, index) => index !== slot && id === value)) return current;
+            next[slot] = value;
+            return next;
+        });
+    };
 
     return (
         <AppLayout title="Opening">
@@ -298,7 +323,126 @@ export default function Index({
                     </div>
                 </section>
 
-                {!selected ? (
+                <section className="rounded-2xl border sv-border sv-surface p-4 sm:p-5">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                        <div>
+                            <div className="text-[10px] font-bold uppercase tracking-[0.18em] sv-accent">Compare before opening</div>
+                            <h2 className="mt-1 text-lg font-semibold sv-text">Container comparison</h2>
+                            <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">
+                                Shortlist up to three containers. Costs and odds quality are compared across the catalogue;
+                                detailed return estimates are only shown after each container has been analysed.
+                            </p>
+                        </div>
+                        <span className="text-[10px] sv-muted">{comparisonRows.length}/3 selected · sorted by lowest known opening cost</span>
+                    </div>
+
+                    <div className="mt-4 grid gap-2 md:grid-cols-3">
+                        {[0, 1, 2].map((slot) => (
+                            <label key={slot} className="block min-w-0">
+                                <span className="mb-1.5 block text-[10px] font-semibold sv-muted">Container {slot + 1}</span>
+                                <select
+                                    value={compareIds[slot] || ''}
+                                    onChange={(event) => setCompareSlot(slot, event.target.value)}
+                                    aria-label={`Choose container ${slot + 1} to compare`}
+                                    className="w-full rounded-xl border sv-border sv-panel-soft px-3 py-2.5 text-xs sv-text outline-none focus:border-[var(--sv-accent)]"
+                                >
+                                    <option value="">Choose a container…</option>
+                                    {openingOpportunities.map((item) => (
+                                        <option
+                                            key={item.id}
+                                            value={String(item.id)}
+                                            disabled={compareIds.some((id, index) => index !== slot && id === String(item.id))}
+                                        >
+                                            {item.name} · {categoryLabel(item.type)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        ))}
+                    </div>
+
+                    {comparisonRows.length > 0 ? (
+                        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                            {comparisonRows.map((item, index) => {
+                                const isSelected = String(item.id) === String(selected?.id);
+                                const oddsLabel = item.probability_status === 'published'
+                                    ? 'Published table'
+                                    : item.probability_status === 'estimated'
+                                        ? 'Estimated model'
+                                        : 'Odds unavailable';
+                                return (
+                                    <article key={item.id} className={`min-w-0 rounded-xl border p-3 ${isSelected ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)]/5' : 'sv-border sv-panel-soft'}`}>
+                                        <div className="flex items-start gap-3">
+                                            {item.image_url
+                                                ? <img src={item.image_url} alt="" loading="lazy" decoding="async" className="h-11 w-11 shrink-0 object-contain" />
+                                                : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sv-surface"><Package size={17} className="sv-muted" /></div>}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-xs font-semibold sv-text">{item.name}</p>
+                                                <p className="mt-0.5 text-[10px] sv-muted">{categoryLabel(item.type)} · cost rank #{index + 1}</p>
+                                            </div>
+                                            {isSelected && <span className="rounded-full bg-[var(--sv-accent)]/10 px-2 py-1 text-[9px] font-bold sv-accent">Analysed</span>}
+                                        </div>
+                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                            <CompareMetric label="Cost per open" value={item.opening_cost != null ? money(item.opening_cost) : 'Unavailable'} />
+                                            <CompareMetric label="Possible drops" value={Number(item.drop_count || 0).toLocaleString()} />
+                                            <CompareMetric label="Odds quality" value={oddsLabel} />
+                                            <CompareMetric
+                                                label="Container quote"
+                                                value={item.container_price_fresh ? 'Fresh · under 24h' : item.container_price != null ? 'Stale quote' : 'No quote'}
+                                            />
+                                        </div>
+                                        <div className="mt-3 rounded-lg border sv-border p-2.5">
+                                            <p className="text-[9px] font-bold uppercase tracking-wider sv-muted">Expected net return</p>
+                                            {isSelected && selected?.expected_net_value != null ? (
+                                                <div className="mt-1 flex items-baseline justify-between gap-2">
+                                                    <strong className="text-sm sv-text">{money(selected.expected_net_value)}</strong>
+                                                    <span className="text-[10px] font-semibold sv-muted">Net ROI {percent(selected.net_roi_percent)}</span>
+                                                </div>
+                                            ) : (
+                                                <p className="mt-1 text-[10px] leading-4 sv-muted">
+                                                    {isSelected ? 'Not enough verified prices to calculate.' : 'Select this container to load its drop prices and calculate.'}
+                                                </p>
+                                            )}
+                                            <div className="mt-2 border-t sv-border pt-2">
+                                                <p className="text-[9px] sv-muted">Exact drop-price coverage</p>
+                                                <p className="mt-0.5 text-[10px] font-semibold sv-text">
+                                                    {isSelected
+                                                        ? (selected.type === 'cases' || selected.type === 'souvenir'
+                                                            ? `${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.fresh ?? 0}/${(selected.type === 'souvenir' ? selected.souvenir_outcome_coverage : selected.case_outcome_coverage)?.total ?? 0} fresh outcomes`
+                                                            : `${selected.drop_price_count ?? 0}/${selected.drops_total ?? 0} drops priced`)
+                                                        : 'Load by analysing this container'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {!isSelected && (
+                                            <button
+                                                type="button"
+                                                onClick={() => chooseContainer(item)}
+                                                className="mt-3 w-full rounded-lg border sv-border px-3 py-2 text-[10px] font-semibold sv-text transition hover:border-[var(--sv-accent)]/50"
+                                            >
+                                                Analyse this container
+                                            </button>
+                                        )}
+                                        <p className="mt-2 text-[9px] leading-4 sv-muted">
+                                            {item.probability_status === 'estimated'
+                                                ? 'Odds are modelled estimates, not official Valve probabilities.'
+                                                : item.probability_status === 'published'
+                                                    ? 'Uses a published disclosure; regional applicability may vary.'
+                                                    : 'No verified probability model is available for this container.'}
+                                        </p>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="mt-4 rounded-xl border sv-border sv-panel-soft px-4 py-6 text-center">
+                            <p className="text-xs font-semibold sv-text">Add containers to compare</p>
+                            <p className="mt-1 text-[10px] sv-muted">Choose up to three cases, capsules, Armory offers or souvenir packages above.</p>
+                        </div>
+                    )}
+                </section>
+
+                                {!selected ? (
                     <section className="rounded-2xl border sv-border sv-surface p-8 text-center">
                         <Package size={28} className="mx-auto sv-accent" />
                         <h2 className="mt-4 text-lg font-semibold sv-text">
@@ -704,6 +848,15 @@ function RarityChart({ rarities, mode = 'odds' }) {
                     Segment widths are proportional to the published tier probabilities. Small outcomes are listed below the bar rather than labelled inside narrow segments.
                 </p>
             )}
+        </div>
+    );
+}
+
+function CompareMetric({ label, value }) {
+    return (
+        <div className="min-w-0 rounded-lg sv-surface p-2">
+            <p className="text-[9px] sv-muted">{label}</p>
+            <p className="mt-1 truncate text-[11px] font-semibold sv-text">{value}</p>
         </div>
     );
 }
