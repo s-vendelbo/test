@@ -212,6 +212,9 @@ class SyncOpeningCatalogue extends Command
                 'image_url' => $drop['image'] ?? null,
                 'paint_index' => $drop['paint_index'] ?? null,
                 'phase' => $drop['phase'] ?? null,
+                'float_min' => isset($drop['min_float']) && is_numeric($drop['min_float']) ? (float) $drop['min_float'] : null,
+                'float_max' => isset($drop['max_float']) && is_numeric($drop['max_float']) ? (float) $drop['max_float'] : null,
+                'stattrak' => (bool) ($drop['stattrak'] ?? false),
             ];
         }
 
