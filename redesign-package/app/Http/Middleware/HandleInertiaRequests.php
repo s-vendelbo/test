@@ -57,7 +57,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user
                     ? [
                         'id' => $user->id,
-                        'is_admin' => in_array(strtolower((string) $user->email), config('admin.emails', []), true),
+                        'is_admin' => in_array((int) $user->id, config('admin.user_ids', []), true),
                         'name' => $user->steam_name ?: $user->name,
                         'steam_name' => $user->steam_name,
                         'steam_avatar' => $user->steam_avatar,
