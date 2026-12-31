@@ -121,7 +121,7 @@ export default function Index({
                     </div>
                     <div className="flex items-center gap-2 self-start rounded-full border sv-border sv-panel-soft px-3 py-2 text-xs sv-muted sm:self-auto">
                         <span className="h-2 w-2 rounded-full bg-amber-400" />
-                        {openingMeta.roi_enabled ? 'ROI model active' : openingMeta.selected_odds_available ? 'Official rarity odds loaded' : 'Rarity odds unavailable'}
+                        {selected?.roi_status === 'complete' ? 'ROI model active' : selected?.rarity_breakdown?.length ? (selected.probability_status === 'estimated' ? 'Estimated rarity model' : 'Published rarity odds loaded') : 'Rarity odds unavailable'}
                     </div>
                 </header>
 
@@ -239,8 +239,8 @@ export default function Index({
                                         <span className="rounded-full border sv-border sv-panel-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider sv-text">
                                             {categoryLabel(selected.type)}
                                         </span>
-                                        <span className="rounded-full bg-amber-400/10 px-2 py-1 text-[10px] font-semibold text-amber-400">
-                                            Odds pending
+                                        <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${selected.rarity_breakdown?.length ? (selected.probability_status === 'estimated' ? 'bg-amber-400/10 text-amber-400' : 'bg-emerald-400/10 text-emerald-400') : 'bg-amber-400/10 text-amber-400'}`}>
+                                            {selected.rarity_breakdown?.length ? selected.probability_label : 'Odds unavailable'}
                                         </span>
                                     </div>
 
@@ -313,11 +313,13 @@ export default function Index({
 
                             <section className="rounded-2xl border sv-border sv-surface p-4">
                                 <div className="flex items-center gap-2">
-                                    <ShieldAlert size={15} className="text-amber-400" />
-                                    <h3 className="text-xs font-semibold sv-text">Why ROI is withheld</h3>
+                                    <ShieldAlert size={15} className={selected.expected_value != null ? "text-emerald-400" : "text-amber-400"} />
+                                    <h3 className="text-xs font-semibold sv-text">{selected.expected_value != null ? 'ROI methodology' : 'Why ROI is withheld'}</h3>
                                 </div>
                                 <p className="mt-3 text-xs leading-5 sv-muted">
-                                    The catalogue lists possible contents, but does not establish each item's exact probability. Wear-condition variants also need matching market prices. Showing an expected return before those checks would be misleading.
+                                    {selected.expected_value != null
+                                        ? selected.roi_basis
+                                        : 'The catalogue lists possible contents, but not every container has a complete probability and pricing model. Wear-condition variants, StatTrak outcomes and current market coverage must be verified before an expected return can be shown.'}
                                 </p>
                             </section>
                         </aside>
@@ -329,7 +331,7 @@ export default function Index({
                                         <h3 className="text-sm font-semibold sv-text">Rarity value distribution</h3>
                                         <p className="mt-1 text-xs sv-muted">
                                             {detailMode === 'odds'
-                                                ? 'Chance of receiving each rarity per opening, using published tier odds.'
+                                                ? `Chance of receiving each rarity per opening. ${selected.probability_label || 'Probability model unavailable'}.`
                                                 : 'Share of expected return contributed by each rarity. Value view requires complete item pricing.'}
                                         </p>
                                     </div>
@@ -339,7 +341,7 @@ export default function Index({
                                             <button type="button" onClick={() => setDetailMode('odds')} className={`rounded-lg px-3 py-2 text-[10px] font-semibold ${detailMode === 'odds' ? 'bg-[var(--sv-accent)] text-white' : 'sv-muted'}`}>Odds</button>
                                         </div>
                                         <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold ${rarities.length ? 'bg-emerald-400/10 text-emerald-400' : 'bg-amber-400/10 text-amber-400'}`}>
-                                            {rarities.length ? 'Official tier odds' : 'Odds unavailable'}
+                                            {rarities.length ? (selected.probability_status === 'estimated' ? 'Estimated tier odds' : 'Published tier odds') : 'Odds unavailable'}
                                         </span>
                                     </div>
                                 </div>
@@ -387,7 +389,7 @@ export default function Index({
                                     {[
                                         ['Container catalogue', 'Imported'],
                                         ['Possible drops', selected.drop_count ?? 0],
-                                        ['Rarity-tier odds', rarities.length ? 'Published rules' : 'Pending'],
+                                        ['Rarity-tier odds', rarities.length ? (selected.probability_status === 'estimated' ? 'Estimated model' : 'Published rules') : 'Pending'],
                                         ['Expected value', selected.expected_value != null ? money(selected.expected_value) : 'Withheld'],
                                     ].map(([label, value]) => (
                                         <span key={label} className="rounded-full border sv-border sv-panel-soft px-3 py-2 text-[10px] sv-muted">
@@ -402,7 +404,7 @@ export default function Index({
                                     <div>
                                         <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
                                         <p className="mt-1 text-[11px] sv-muted">
-                                            Items listed by the catalogue source. Capsule and souvenir item odds are split within rarity tiers; case item odds await StatTrak variant modelling.
+                                            Items listed by the catalogue source. Item probabilities are split evenly within a rarity tier where the source rules support it; case item-level odds still need StatTrak and wear modelling.
                                             {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
                                         </p>
                                     </div>
@@ -531,7 +533,7 @@ function DataStatus({ label, value }) {
         <div className="rounded-xl border sv-border sv-panel-soft p-3">
             <p className="text-xs font-medium sv-text">{label}</p>
             <p className={`mt-2 text-[10px] font-semibold ${ready ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {value === 'complete' ? 'Connected' : value === 'partial' ? 'Partial coverage' : value === 'contents_only' ? 'Contents imported · odds pending' : value === 'tier_odds' ? 'Contents + published tier odds' : 'Not connected'}
+                {value === 'complete' ? 'Connected' : value === 'partial' ? 'Partial coverage' : value === 'contents_only' ? 'Contents imported · odds pending' : value === 'tier_odds' ? 'Contents + tier probability models' : 'Not connected'}
             </p>
         </div>
     );
