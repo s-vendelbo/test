@@ -39,6 +39,10 @@ class SteamCommunityTransactionController extends Controller
         $purchases = $transactions->where('type', 'purchase');
         $sales = $transactions->where('type', 'sale');
 
+        // Match sales against recorded purchase lots in date order. Unknown
+        // purchase costs stay unknown instead of being treated as zero.
+        [$transactions, $realized] = $this->calculateRealizedProfit($transactions);
+
         $totalPurchasesDkk = $purchases
             ->filter(fn ($t) => $t->amount_dkk !== null)
             ->sum('amount_dkk');
@@ -72,8 +76,13 @@ class SteamCommunityTransactionController extends Controller
                 'net_sales_dkk' => round((float) $netSalesDkk, 2),
                 'total_fees_dkk' => round((float) $totalFeesDkk, 2),
                 'pending_conversions' => $pendingConversions,
-                'realized_profit_dkk' => null,
-                'realized_sales' => 0,
+                'realized_profit_dkk' => $realized['profit_dkk'],
+                'realized_sales' => $realized['complete_sales'],
+                'incomplete_realized_sales' => $realized['incomplete_sales'],
+                'realized_profit_complete' => $realized['incomplete_sales'] === 0 && $realized['total_sales'] > 0,
+                'realized_profit_coverage' => $realized['total_sales'] > 0
+                    ? round(($realized['complete_sales'] / $realized['total_sales']) * 100, 1)
+                    : null,
             ],
         ]);
     }
@@ -227,6 +236,112 @@ class SteamCommunityTransactionController extends Controller
         return redirect()
             ->route('steam-community.transactions.index')
             ->with('success', 'Steam transaction deleted.');
+    }
+
+    private function calculateRealizedProfit($transactions): array
+    {
+        $lotsByItem = [];
+        $completeProfit = 0.0;
+        $completeSales = 0;
+        $incompleteSales = 0;
+        $totalSales = 0;
+
+        $ordered = $transactions
+            ->sortBy(fn ($transaction) => [
+                optional($transaction->occurred_at)->timestamp ?? 0,
+                (int) $transaction->id,
+            ])
+            ->values();
+
+        foreach ($ordered as $transaction) {
+            $transaction->setAttribute('realized_profit_dkk', null);
+
+            $itemId = $transaction->steam_inventory_item_id;
+
+            if ($transaction->type === 'purchase') {
+                if ($itemId === null) {
+                    continue;
+                }
+
+                $quantity = max(0, (int) $transaction->quantity);
+                $converted = $transaction->amount_dkk !== null
+                    && $transaction->fee_dkk !== null;
+                $unitCost = $converted && $quantity > 0
+                    ? ((float) $transaction->amount_dkk + (float) $transaction->fee_dkk) / $quantity
+                    : null;
+
+                if ($quantity > 0) {
+                    $lotsByItem[$itemId][] = [
+                        'quantity' => $quantity,
+                        'unit_cost' => $unitCost,
+                    ];
+                }
+
+                continue;
+            }
+
+            if ($transaction->type !== 'sale') {
+                continue;
+            }
+
+            $totalSales++;
+            $remaining = max(0, (int) $transaction->quantity);
+            $costBasis = 0.0;
+            $basisComplete = $remaining > 0 && $itemId !== null;
+            $lots = $itemId !== null ? ($lotsByItem[$itemId] ?? []) : [];
+
+            while ($remaining > 0 && count($lots) > 0) {
+                $lotIndex = array_key_first($lots);
+                $lot = $lots[$lotIndex];
+                $matched = min($remaining, $lot['quantity']);
+
+                if ($lot['unit_cost'] === null) {
+                    $basisComplete = false;
+                } else {
+                    $costBasis += $lot['unit_cost'] * $matched;
+                }
+
+                $remaining -= $matched;
+                $lots[$lotIndex]['quantity'] -= $matched;
+
+                if ($lots[$lotIndex]['quantity'] <= 0) {
+                    unset($lots[$lotIndex]);
+                }
+            }
+
+            if ($remaining > 0) {
+                $basisComplete = false;
+            }
+
+            if ($itemId !== null) {
+                $lotsByItem[$itemId] = array_values($lots);
+            }
+
+            $proceedsComplete = $transaction->amount_dkk !== null
+                && $transaction->fee_dkk !== null;
+
+            if ($basisComplete && $proceedsComplete) {
+                $profit = (float) $transaction->amount_dkk
+                    - (float) $transaction->fee_dkk
+                    - $costBasis;
+
+                $transaction->setAttribute('realized_profit_dkk', round($profit, 2));
+                $completeProfit += $profit;
+                $completeSales++;
+            } else {
+                $incompleteSales++;
+            }
+        }
+
+        return [
+            $transactions,
+            [
+                'profit_dkk' => $totalSales > 0 ? round($completeProfit, 2) : null,
+                'complete_sales' => $completeSales,
+                'incomplete_sales' => $incompleteSales,
+                'total_sales' => $totalSales,
+            ],
+        ];
     }
 
     private function assertOwnedSteamItem(
