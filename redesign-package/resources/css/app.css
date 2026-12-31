@@ -191,6 +191,21 @@ body { color: var(--sv-text); font-family: var(--font-sans); }
 }
 
 
+
+/* Compact workspace mode also tightens the common mid-size layouts while
+   preserving readable typography and all content. */
+:root[data-compact='true'] [class~='p-4'] { padding: 0.8rem; }
+:root[data-compact='true'] [class~='gap-6'] { gap: 1rem; }
+:root[data-compact='true'] [class~='gap-5'] { gap: 0.85rem; }
+:root[data-compact='true'] [class~='space-y-6'] > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+:root[data-compact='true'] [class~='space-y-5'] > :not([hidden]) ~ :not([hidden]) { margin-top: 0.85rem; }
+:root[data-compact='true'] [class~='rounded-2xl'] { border-radius: 0.85rem; }
+
+/* Shared navigation chrome follows the same surface system in both themes. */
+:root[data-theme='light'] aside,
+:root[data-theme='light'] header { border-color: var(--sv-border); }
+:root[data-theme='light'] [class*='shadow-black/'] { --tw-shadow-color: rgba(31, 49, 62, .06); }
+
 /* Shared SkinBuddy workspace components. New and refreshed pages use these
    tokens so the selected theme and accent remain consistent across sections. */
 .sb-page { background: var(--sv-page); color: var(--sv-text); }
