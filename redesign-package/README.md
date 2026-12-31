@@ -150,12 +150,12 @@ The new `/admin` area is protected by authentication and a server-side hardcoded
 
 ## Opening workspace
 
-- Rebuilt the CS2 Opening page as an opening-opportunity explorer inspired by the supplied references: a ranked card board, category filters, search/sorting and a selected-container detail panel.
-- The categories are Armory, Cases, Sticker Capsules and Souvenir. Sticker Capsules represent capsule containers only; individual stickers are not shown as opening opportunities.
-- The detail panel is structured for Value/Odds switching, rarity-tier breakdowns, possible-drop artwork, opening cost, expected value, ROI and profit chance.
-- Added editable planning assumptions for Armory Star value, case key, capsule key and selling fee. The requested starting assumptions remain $0.40 per Star and $2.49 per case key; souvenir opening has no separate fee.
-- The current repository snapshot still lacks a verified container catalogue, complete item-level drop tables and aligned historical market prices. The opportunity board therefore stays empty rather than showing invented rankings, probabilities or ROI. The backend no longer queries individual sticker market items for this page.
-- ROI must only be calculated when the complete probability pool is present and validated. Expected value is probability-weighted item value; profit chance is the probability that net sale value exceeds the full opening cost. Missing or partial inputs must be visibly marked and excluded from ranking.
+- Rebuilt the CS2 Opening page around selecting an individual case, sticker capsule or souvenir package. The selected container shows its fixed opening cost, possible contents, source and pricing coverage; there are no user-editable cost fields.
+- Sticker categories contain sticker and autograph capsules only. Individual stickers are possible drops, never opening opportunities themselves.
+- Added a local catalogue importer for ByMykel/CSGO-API. It imports weapon cases, sticker/autograph capsules and souvenir packages, plus their listed normal and rare contents.
+- Container listings are matched against SkinBuddy's existing CS2 `market_items` catalogue. Case cost includes the configured $2.49 key; souvenir packages have no separate key. Capsule opening costs remain withheld until each capsule's key requirement is explicitly configured.
+- The public catalogue does not provide verified opening probabilities. The page therefore shows the imported drop pool but withholds rarity odds, expected value, ROI and profit chance until a complete probability model and matching market prices are available.
+- Armory Star offers are a separate source and are not incorrectly substituted with ordinary collections. The initial Star planning assumption remains $0.40, but no Armory ROI is shown until offer-specific costs and odds are verified.
 
 
 
