@@ -314,7 +314,7 @@ export default function Analytics({
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-white/[0.07] bg-[#111916] p-5 sm:p-6">
+                    <section className="sb-analytics-chart rounded-2xl border sv-border sv-surface p-5 sm:p-6">
                         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                             <div>
                                 <h2 className="font-semibold text-white">
@@ -340,11 +340,11 @@ export default function Analytics({
                                         <defs>
                                             <linearGradient id="marketGradient" x1="0" y1="0" x2="0" y2="1">
                                                 <stop offset="0%" stopColor="var(--sv-accent)" stopOpacity={0.25} />
-                                                <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
+                                                <stop offset="95%" stopColor="var(--sv-accent)" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
 
-                                        <CartesianGrid stroke="#ffffff0c" vertical={false} />
+                                        <CartesianGrid stroke="var(--sv-chart-grid)" strokeDasharray="3 5" vertical={false} />
                                         <XAxis
                                             dataKey="date"
                                             tickFormatter={dateLabel}
@@ -355,8 +355,8 @@ export default function Analytics({
                                         />
                                         <YAxis
                                             tickFormatter={(value) => formatMoney(value)}
-                                            stroke="#647067"
-                                            tick={{ fill: '#78847c', fontSize: 11 }}
+                                            stroke="var(--sv-muted)"
+                                            tick={{ fill: 'var(--sv-muted)', fontSize: 11 }}
                                             axisLine={false}
                                             tickLine={false}
                                             width={85}
@@ -392,11 +392,11 @@ export default function Analytics({
                             </div>
                         ) : (
                             <div className="flex min-h-56 flex-col items-center justify-center text-center">
-                                <BarChart3 size={28} className="text-gray-600" />
-                                <p className="mt-3 text-sm text-gray-400">
+                                <BarChart3 size={28} className="sv-muted" />
+                                <p className="mt-3 text-sm sv-text">
                                     Building market history
                                 </p>
-                                <p className="mt-1 max-w-md text-xs leading-5 text-gray-600">
+                                <p className="mt-1 max-w-md text-xs leading-5 sv-muted">
                                     Historical catalogue snapshots will appear here as the daily market sync runs.
                                 </p>
                             </div>
