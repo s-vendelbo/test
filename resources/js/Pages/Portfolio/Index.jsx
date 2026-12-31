@@ -699,6 +699,12 @@ useEffect(() => {
             result.sort((a, b) => a.totalValue - b.totalValue);
         } else if (sort === 'quantity') {
             result.sort((a, b) => b.quantity - a.quantity);
+        } else if (sort === 'freshness') {
+            result.sort((a, b) => {
+                const aCoverage = a.quantity > 0 ? a.freshCount / a.quantity : 0;
+                const bCoverage = b.quantity > 0 ? b.freshCount / b.quantity : 0;
+                return bCoverage - aCoverage || b.freshCount - a.freshCount;
+            });
         } else if (sort === 'profit-high') {
             result.sort((a, b) => b.totalProfit - a.totalProfit);
         } else if (sort === 'profit-low') {
@@ -1849,6 +1855,7 @@ const safeCollectionPage = Math.min(
                                 <option value="price-high">Highest value</option>
                                 <option value="price-low">Lowest value</option>
                                 <option value="quantity">Quantity</option>
+                                <option value="freshness">Best price freshness</option>
                                 {game !== 'steam' && (
                                     <>
                                         <option value="profit-high">Highest profit</option>
