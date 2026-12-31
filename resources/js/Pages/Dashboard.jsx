@@ -225,8 +225,10 @@ export default function Dashboard({
         if (collectionSort === 'latest') {
             const da = a.release_date || a.released_at || a.releaseDate;
             const db = b.release_date || b.released_at || b.releaseDate;
-            const ta = da ? new Date(da).getTime() : 0;
-            const tb = db ? new Date(db).getTime() : 0;
+            const yearA = Number((String(a.name || '').match(/\b(20\d{2})\b/) || [])[1] || 0);
+            const yearB = Number((String(b.name || '').match(/\b(20\d{2})\b/) || [])[1] || 0);
+            const ta = da ? new Date(da).getTime() : yearA * 31536000000;
+            const tb = db ? new Date(db).getTime() : yearB * 31536000000;
             if (ta !== tb) return tb - ta;
             return String(a.name || '').localeCompare(String(b.name || ''));
         }
@@ -349,7 +351,17 @@ export default function Dashboard({
                         {collections.length > 0 && (
                             <section className="sb-deferred-section">
                                 <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href={`/${game}/collections`} action="All collections" icon={Layers3} />
-                                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">\n                                    <label className="flex items-center gap-2 text-[11px] sv-muted">\n                                        <span>Sort by</span>\n                                        <select value={collectionSort} onChange={event => setCollectionSort(event.target.value)} className="rounded-lg border sv-border bg-[var(--sv-surface)] px-3 py-2 text-xs sv-text outline-none focus:border-[var(--sv-accent)]">\n                                            <option value="popular">Most popular</option>\n                                            <option value="latest">Latest released</option>\n                                            <option value="name">Name A–Z</option>\n                                        </select>\n                                    </label>\n                                </div>\n                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                                    <label className="flex items-center gap-2 text-[11px] sv-muted">
+                                        <span>Sort by</span>
+                                        <select value={collectionSort} onChange={event => setCollectionSort(event.target.value)} className="rounded-lg border sv-border bg-[var(--sv-surface)] px-3 py-2 text-xs sv-text outline-none focus:border-[var(--sv-accent)]">
+                                            <option value="popular">Most popular</option>
+                                            <option value="latest">Latest released</option>
+                                            <option value="name">Name A–Z</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                                     {sortedCollections.slice(0, 5).map((collection) => (
                                         <Link key={collection.id} href={`/${game}/collections/${collection.slug}`} className="sb-dashboard-collection">
                                             <div className="sb-dashboard-collection-image">
