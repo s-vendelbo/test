@@ -17,6 +17,7 @@ No database migration or backend route replacement is included. The Steam authen
 - Replaced the single accent picker with six coordinated color themes: Emerald, Violet, Blue, Amber, Rose and Cyan. Each theme changes the full surface palette as well as navigation, charts and controls, and works independently in dark and light mode.
 - Refined light mode with clearer page/surface separation, more deliberate card depth, stronger border contrast and a theme-aware game switcher.
 - Corrected the global game context so visiting `/steam` also selects Steam in the game switcher. Steam mode labels its main destinations as Steam Overview and Steam Inventory, keeping account connection separate from inventory browsing.
+- Moved Steam Community inventory browsing out of the connection screen and into the dedicated Steam Inventory destination. The connection screen now focuses on account status and sync controls, with a direct inventory shortcut; community sync and price-refresh actions remain available.
 - Added `PRODUCT_ROADMAP.md` documenting the intended Steam Community, multi-market pricing, trustworthy market history/candles, AI prediction research and optional Pro tier. These are future product plans, not active features in this frontend update.
 
 - Rebuilt the landing page around a stronger first impression, a clearer product explanation, supported-game artwork and one primary **Sign in with Steam** action.
