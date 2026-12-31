@@ -247,3 +247,6 @@ Souvenir valuation:
 - Exact-price Armory and capsule pools receive the same complete-probability check. Net estimates also require a numeric fee-adjusted outcome value; missing net values cannot silently contribute zero.
 - The selected analysis reports probability coverage and explains whether ROI is withheld because odds, wear assumptions, container pricing or exact drop quotes are incomplete.
 - Corrected the legacy capsule-key setup note to match the configured $0.99 capsule key assumption. Weapon-case keys remain $2.49.
+
+
+- Added search and sorting to the selected container's possible-drop list. Users can find a reward by name or rarity and rank results by probability, observed price or name without changing the underlying odds or valuation.
