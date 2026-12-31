@@ -1587,7 +1587,7 @@ const safeCollectionPage = Math.min(
                                                     loading="lazy"
                                                     decoding="async"
 
-                                                    className="h-24 w-24 shrink-0 rounded-xl border border-white/[0.08] object-contain p-1 drop-shadow-xl transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
+                                                    className="h-16 w-16 shrink-0 rounded-xl border sv-border bg-[var(--sv-surface)] object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03]"
                                                 />
                                             ) : (
                                                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-surface)]">
@@ -1598,7 +1598,7 @@ const safeCollectionPage = Math.min(
                                                 <p className="line-clamp-2 text-xs font-semibold leading-5 sv-text">
                                                     {item.market_hash_name}
                                                 </p>
-                                                <p className="mt-1 text-xs text-zinc-500">
+                                                <p className="mt-1 text-[11px] sv-muted">
                                                     Current value: {formatMoney(item.current_value)}
                                                 </p>
                                             </div>
@@ -1647,7 +1647,7 @@ const safeCollectionPage = Math.min(
                                                 <p className="truncate text-sm font-medium text-white">
                                                     {item.market_hash_name}
                                                 </p>
-                                                <p className="mt-1 text-xs text-zinc-500">
+                                                <p className="mt-1 text-[11px] sv-muted">
                                                     Current value: {formatMoney(item.current_value)}
                                                 </p>
                                             </div>
