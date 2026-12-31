@@ -136,6 +136,7 @@ class OpeningController extends Controller
                     'roi_status' => 'incomplete',
                     'price_source' => $marketItem?->source,
                     'price_updated_at' => $marketItem?->last_updated?->toDateTimeString(),
+                    'container_price_fresh' => (bool) ($marketItem?->last_updated?->gte(now()->subDay()) ?? false),
                     'drop_table_source' => 'ByMykel CS2 API · listed contents',
                     'probability_source' => config('opening.probability_source.name', 'Published rarity-tier rules'),
                     'price_history_available' => false,
@@ -261,7 +262,8 @@ class OpeningController extends Controller
             !empty($selectedContainer['rarity_breakdown']) &&
             !empty($selectedContainer['drops'])
         ) {
-            $allStickerPricesCovered = collect($selectedContainer['drops'])->every(
+            $allStickerPricesCovered = !empty($selectedContainer['container_price_fresh'])
+                && collect($selectedContainer['drops'])->every(
                 fn ($drop) => ($drop['price'] ?? null) !== null
                     && !empty($drop['price_is_exact'])
                     && !empty($drop['price_fresh'])
