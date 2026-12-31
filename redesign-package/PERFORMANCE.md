@@ -5,6 +5,7 @@
 - Long dashboard, market research and portfolio sections below the first viewport use browser-native `content-visibility: auto` with an estimated intrinsic size. The content remains in the document; the browser can skip expensive off-screen layout and paint until it approaches the viewport.
 - Item artwork continues to use the existing marketplace/community image URLs with lazy loading and asynchronous decoding. The app does not download the full catalogue of skins into the deployment.
 - Route-level Inertia page resolution already uses Vite's dynamic page imports, so pages are split into separate chunks instead of being bundled into one giant initial page module.
+- Steam Community portfolio and dashboard controllers now select only the database columns their views use. The portfolio response omits unused Steam descriptions and tag arrays, while the dashboard sends a compact top-item projection instead of full Eloquent records. Steam icon hashes are normalized to their CDN image URL in the portfolio payload.
 
 ## Should item images be stored locally?
 
@@ -31,7 +32,7 @@ Use the real local Laravel/Vite app and browser DevTools to capture:
 - slow controller/database requests and N+1 queries;
 - chart rendering cost with realistic inventory sizes.
 
-Then optimize the actual bottleneck. Candidate work includes narrower Inertia props, pagination for large inventories, server-side caching of shared market snapshots, avoiding repeated market queries, and a dedicated image CDN/proxy where source terms permit it.
+Then optimize the actual bottleneck. Candidate work includes server-side pagination for very large inventories, caching shared market snapshots, avoiding repeated market queries, measuring whether client-side chart calculations need worker/off-main-thread support, and a dedicated image CDN/proxy where source terms permit it. The current Steam controller changes reduce unnecessary selected columns and payload fields, but do not yet paginate the full inventory.
 
 ## Guardrails
 
