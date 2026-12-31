@@ -17,8 +17,8 @@ export default function Index({ armoryCollections = [], stickerItems = [], costA
     const [search, setSearch] = useState('');
     const [stars, setStars] = useState('5');
     const [passCost, setPassCost] = useState('');
-    const [keyCost, setKeyCost] = useState('0');
-    const [capsuleKeyCost, setCapsuleKeyCost] = useState(String(costAssumptions.case_key_usd ?? 2.49));
+    const [keyCost, setKeyCost] = useState(String(costAssumptions.case_key_usd ?? 2.49));
+    const [capsuleKeyCost, setCapsuleKeyCost] = useState('0');
     const current = sections.find((section) => section.id === active);
     const armoryCost = Number(stars || 0) * Number(costAssumptions.armory_star_usd || 0);
     const passShare = Number(passCost || 0) / 40;
