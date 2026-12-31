@@ -1,17 +1,19 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Collection;
-use App\\Models\\MarketItem;
-use Inertia\\Inertia;
+use App\Models\Collection;
+use App\Models\MarketItem;
+use Inertia\Inertia;
 
 class OpeningController extends Controller
 {
     public function index()
     {
-        // Keep this first pass honest: the repository currently has no checked-in
-        // container/drop-table dataset, so probabilities and EV are not fabricated.
+        abort_unless(request()->route('game') === 'cs2', 404);
+
+        // Container and probability datasets are not present in this repository
+        // snapshot. Do not infer drop pools or probabilities from unrelated data.
         $armoryCollections = Collection::query()
             ->where(function ($query) {
                 $query->where('name', 'like', '%Armory%')
