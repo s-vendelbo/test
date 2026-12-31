@@ -396,7 +396,7 @@ export default function Index({
                                     <div>
                                         <h3 className="text-sm font-semibold sv-text">Possible drops</h3>
                                         <p className="mt-1 text-[11px] sv-muted">
-                                            Items listed by the catalogue source. Individual probabilities are derived from the published rarity-tier odds.
+                                            Items listed by the catalogue source. Capsule and souvenir item odds are split within rarity tiers; case item odds await StatTrak variant modelling.
                                             {selected.drops_total > selected.drops?.length ? ` Showing ${selected.drops?.length} of ${selected.drops_total} drops.` : ''}
                                         </p>
                                     </div>
