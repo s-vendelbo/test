@@ -455,6 +455,9 @@ class OpeningController extends Controller
                 'rarity' => $drop['rarity'] ?? null,
                 'image_url' => $drop['image_url'] ?? null,
                 'is_rare' => false,
+                'float_min' => isset($drop['float_min']) && is_numeric($drop['float_min']) ? (float) $drop['float_min'] : null,
+                'float_max' => isset($drop['float_max']) && is_numeric($drop['float_max']) ? (float) $drop['float_max'] : null,
+                'stattrak' => (bool) ($drop['stattrak'] ?? false),
                 'probability' => null,
                 'price' => null,
             ];
@@ -468,6 +471,9 @@ class OpeningController extends Controller
                 'rarity' => 'Rare special',
                 'image_url' => $drop['image_url'] ?? null,
                 'is_rare' => true,
+                'float_min' => isset($drop['float_min']) && is_numeric($drop['float_min']) ? (float) $drop['float_min'] : null,
+                'float_max' => isset($drop['float_max']) && is_numeric($drop['float_max']) ? (float) $drop['float_max'] : null,
+                'stattrak' => (bool) ($drop['stattrak'] ?? false),
                 'probability' => null,
                 'price' => null,
             ];
@@ -607,8 +613,24 @@ class OpeningController extends Controller
             $perItemProbability = $probability / $count;
 
             $items = $items->map(function ($drop) use ($perItemProbability, $type) {
-                // Case item-level odds need the separate StatTrak roll; show tier odds only for now.
-                $drop['probability'] = $type === 'cases' ? null : round($perItemProbability, 8);
+                $drop['probability'] = round($perItemProbability, 8);
+
+                if ($type === 'cases') {
+                    // Perfect World's 1-in-10 StatTrak rule applies only to eligible weapon skins.
+                    $drop['stattrak_eligible'] = (bool) ($drop['stattrak'] ?? false);
+                    $drop['stattrak_probability'] = $drop['stattrak_eligible']
+                        ? round($perItemProbability * 0.10, 8)
+                        : 0;
+                    $drop['normal_probability'] = $drop['stattrak_eligible']
+                        ? round($perItemProbability * 0.90, 8)
+                        : round($perItemProbability, 8);
+                    $drop['wear_probabilities'] = $this->calculateWearProbabilities(
+                        $drop['float_min'] ?? null,
+                        $drop['float_max'] ?? null
+                    );
+                    $drop['wear_model_status'] = $drop['wear_probabilities'] === null ? 'unavailable' : 'estimated';
+                }
+
                 return $drop;
             });
 
@@ -629,13 +651,25 @@ class OpeningController extends Controller
         foreach ($groups as $tierItems) {
             foreach ($tierItems as $drop) {
                 $key = $drop['id'] ?: $drop['name'];
-                $probabilityById[$key] = $drop['probability'] ?? null;
+                $probabilityById[$key] = [
+                    'probability' => $drop['probability'] ?? null,
+                    'stattrak_eligible' => $drop['stattrak_eligible'] ?? false,
+                    'normal_probability' => $drop['normal_probability'] ?? null,
+                    'stattrak_probability' => $drop['stattrak_probability'] ?? null,
+                    'wear_probabilities' => $drop['wear_probabilities'] ?? null,
+                    'wear_model_status' => $drop['wear_model_status'] ?? null,
+                    'float_min' => $drop['float_min'] ?? null,
+                    'float_max' => $drop['float_max'] ?? null,
+                ];
             }
         }
 
         $allDrops = $normal->concat($rare)->map(function ($drop) use ($probabilityById) {
             $key = $drop['id'] ?: $drop['name'];
-            $drop['probability'] = $probabilityById[$key] ?? null;
+            $model = $probabilityById[$key] ?? [];
+            foreach ($model as $field => $value) {
+                $drop[$field] = $value;
+            }
             return $drop;
         })->values();
 
@@ -644,5 +678,61 @@ class OpeningController extends Controller
             'rarity_breakdown' => $breakdown,
             ...$probabilityMeta,
         ];
+    }
+
+    /**
+     * Estimated wear chances using the CSFloat-measured raw-float distribution.
+     * This is a community-measured model, not an official Valve probability.
+     */
+    private function calculateWearProbabilities(mixed $minimum, mixed $maximum): ?array
+    {
+        if (!is_numeric($minimum) || !is_numeric($maximum)) {
+            return null;
+        }
+
+        $minimum = max(0.0, min(1.0, (float) $minimum));
+        $maximum = max(0.0, min(1.0, (float) $maximum));
+        $range = $maximum - $minimum;
+
+        if ($range <= 0) {
+            return null;
+        }
+
+        // Raw float intervals and measured shares from CSFloat's 2020 analysis.
+        $rawBands = [
+            [0.00, 0.07, 0.03],
+            [0.07, 0.15, 0.24],
+            [0.15, 0.38, 0.33],
+            [0.38, 0.45, 0.24],
+            [0.45, 1.00, 0.16],
+        ];
+        $wearBands = [
+            'Factory New' => [0.00, 0.07],
+            'Minimal Wear' => [0.07, 0.15],
+            'Field-Tested' => [0.15, 0.38],
+            'Well-Worn' => [0.38, 0.45],
+            'Battle-Scarred' => [0.45, 1.00],
+        ];
+
+        $result = [];
+
+        foreach ($wearBands as $wear => [$wearMin, $wearMax]) {
+            $uMin = max(0.0, ($wearMin - $minimum) / $range);
+            $uMax = min(1.0, ($wearMax - $minimum) / $range);
+            $probability = 0.0;
+
+            if ($uMax > $uMin) {
+                foreach ($rawBands as [$bandMin, $bandMax, $share]) {
+                    $overlap = max(0.0, min($uMax, $bandMax) - max($uMin, $bandMin));
+                    if ($overlap > 0) {
+                        $probability += $overlap * ($share / ($bandMax - $bandMin));
+                    }
+                }
+            }
+
+            $result[$wear] = round($probability * 100, 6);
+        }
+
+        return $result;
     }
 }
