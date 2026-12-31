@@ -41,6 +41,9 @@ class InvestmentIntelligenceController extends Controller
             'average_forecast_error' => $evaluated->isNotEmpty()
                 ? round($evaluated->avg('absolute_forecast_error_percent'), 2)
                 : null,
+            'directional_accuracy_percent' => $evaluated->isNotEmpty()
+                ? round($evaluated->whereNotNull('direction_correct')->avg(fn ($row) => $row['direction_correct'] ? 100 : 0), 2)
+                : null,
         ];
 
         return Inertia::render('Investment/Index', [
