@@ -267,8 +267,8 @@ export default function Index({
                                     </div>
 
                                     <div className="mt-2 grid grid-cols-2 gap-2">
-                                        <Metric label="Expected value" value="—" />
-                                        <Metric label="Estimated ROI" value="—" />
+                                        <Metric label="Expected value" value={selected.expected_value != null ? money(selected.expected_value) : '—'} />
+                                        <Metric label="Gross ROI" value={selected.roi_percent != null ? percent(selected.roi_percent) : '—'} />
                                     </div>
                                 </div>
 
@@ -295,6 +295,7 @@ export default function Index({
                                             <InfoLine label="Price source" value={selected.price_source || 'Not matched'} />
                                             <InfoLine label="Price updated" value={selected.price_updated_at || 'Unknown'} />
                                             <InfoLine label="Drop contents" value={selected.drop_table_source || 'Not connected'} />
+                                            <InfoLine label="Rarity odds" value={selected.probability_source || 'Not verified'} />
                                         </div>
                                     </div>
                                 </div>
@@ -467,7 +468,7 @@ function DataStatus({ label, value }) {
         <div className="rounded-xl border sv-border sv-panel-soft p-3">
             <p className="text-xs font-medium sv-text">{label}</p>
             <p className={`mt-2 text-[10px] font-semibold ${ready ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {value === 'complete' ? 'Connected' : value === 'partial' ? 'Partial coverage' : value === 'contents_only' ? 'Contents imported · odds pending' : 'Not connected'}
+                {value === 'complete' ? 'Connected' : value === 'partial' ? 'Partial coverage' : value === 'contents_only' ? 'Contents imported · odds pending' : value === 'tier_odds' ? 'Contents + published tier odds' : 'Not connected'}
             </p>
         </div>
     );
