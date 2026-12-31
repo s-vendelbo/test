@@ -6,12 +6,19 @@ This folder contains complete frontend replacement files for the SkinBuddy redes
 
 1. Back up or commit your current project.
 2. Download and extract the branch archive.
-3. Copy the contents of `redesign-package/resources/` into the matching `resources/` folder in your Laravel project, keeping the directory structure.
-4. Copy the contents of `redesign-package/app/` into the matching `app/` folder, keeping the directory structure. This includes two focused Steam controller query/payload optimizations.
-5. Let your existing Vite server reload the frontend.
-6. Run `npm run build` and review the changed files before deploying.
+3. Copy the contents of `redesign-package/resources/` into the matching `resources/` folder, keeping the directory structure.
+4. Copy the contents of `redesign-package/app/` into the matching `app/` folder, keeping the directory structure. Review the included `HandleInertiaRequests.php` before replacing your local copy.
+5. Copy `redesign-package/config/admin.php` to `config/admin.php`.
+6. Review and merge `redesign-package/routes/web.php` into your existing `routes/web.php`. It contains the complete branch route file; do not overwrite a locally customised route file without reviewing it.
+7. Add the admin email allowlist to your `.env` file (use the email address of the account you will sign in with):
 
-No database migration or route replacement is included. The Steam authentication endpoint and existing login route are retained.
+   `SKINBUDDY_ADMIN_EMAILS=you@example.com`
+
+   Multiple administrators can be separated with commas. Only allowlisted accounts can open `/admin`.
+8. If configuration is cached, run `php artisan config:clear` (and `php artisan config:cache` when preparing production).
+9. Let your existing Vite server reload the frontend, then run `npm run build` and review the changed files before deploying.
+
+No database migration is required for the admin overview. Existing Steam authentication and login routes are retained.
 
 ## What changed in this pass
 
@@ -132,3 +139,8 @@ Frontend replacements:
 ## Validation notes
 
 The package copies are synced from the matching source files on this branch. The repository snapshot available for this pass does not include the local Laravel/Vite project manifests needed to run a build, and no browser interaction test has been run. Please run the build locally and test Steam sign-in, market item details, portfolio table and detailed-card actions, allocation, watchlist, alerts, transactions and Steam Community flows before deploying.
+
+
+## Admin centre
+
+The new `/admin` area is protected by authentication and a server-side email allowlist configured through `SKINBUDDY_ADMIN_EMAILS`. It currently reports database-backed account, catalogue, Steam inventory, transaction and prediction counts; recent registrations; market data update timestamps; and non-secret runtime configuration. Counts are cached for 60 seconds. Missing tables are reported as unavailable rather than zero. This is an initial operations overview—not yet a full log viewer, user-management console, queue monitor or AI model evaluation suite.
