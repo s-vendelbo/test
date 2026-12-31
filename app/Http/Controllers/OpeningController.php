@@ -247,6 +247,8 @@ class OpeningController extends Controller
             'total' => 0,
             'priced' => 0,
             'fresh' => 0,
+            'drops_total' => count($selectedDrops),
+            'wear_models' => 0,
         ];
 
         if (isset($selectedContainer['drops'])) {
@@ -262,6 +264,7 @@ class OpeningController extends Controller
                         $statTrakProbability = (float) ($drop['stattrak_probability'] ?? 0);
 
                         if (is_array($wearProbabilities)) {
+                            $caseOutcomeStats['wear_models']++;
                             foreach ($wearProbabilities as $wear => $wearChance) {
                                 $wearChance = (float) $wearChance;
 
@@ -377,6 +380,8 @@ class OpeningController extends Controller
             'total' => $caseOutcomeStats['total'],
             'priced' => $caseOutcomeStats['priced'],
             'fresh' => $caseOutcomeStats['fresh'],
+            'drops_total' => $caseOutcomeStats['drops_total'],
+            'wear_models' => $caseOutcomeStats['wear_models'],
             'percent' => $caseOutcomeStats['total'] > 0
                 ? round(($caseOutcomeStats['fresh'] / $caseOutcomeStats['total']) * 100, 2)
                 : 0,
