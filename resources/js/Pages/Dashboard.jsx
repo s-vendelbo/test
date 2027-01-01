@@ -258,7 +258,9 @@ export default function Dashboard({
     const [showAddMenu, setShowAddMenu] = useState(false);
     const [hiddenByGame, setHiddenByGame] = useState(() => {
         try {
-            return JSON.parse(localStorage.getItem('skinbuddy-dashboard-layouts') || '{}');
+            return typeof window !== 'undefined'
+                ? JSON.parse(window.localStorage.getItem('skinbuddy-dashboard-layouts') || '{}')
+                : {};
         } catch {
             return {};
         }
@@ -268,7 +270,9 @@ export default function Dashboard({
     const availableBlocks = blockCatalog.filter(block => hiddenBlocks.includes(block.id));
 
     useEffect(() => {
-        localStorage.setItem('skinbuddy-dashboard-layouts', JSON.stringify(hiddenByGame));
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem('skinbuddy-dashboard-layouts', JSON.stringify(hiddenByGame));
+        }
     }, [hiddenByGame]);
 
     const hideBlock = (id) => {
