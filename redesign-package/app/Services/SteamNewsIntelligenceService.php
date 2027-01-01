@@ -52,7 +52,8 @@ class SteamNewsIntelligenceService
             }
 
             $rawContent = (string) ($news['contents'] ?? $news['feedlabel'] ?? '');
-            $plainContent = html_entity_decode(strip_tags($rawContent), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $withoutSteamMarkup = preg_replace('/\\[(?:\\/?)(?:b|i|u|h[1-6]|p|list|olist|quote|code|url|img|preview|table|tr|td)(?:=[^\\]]*)?\\]/iu', ' ', $rawContent) ?? $rawContent;
+            $plainContent = html_entity_decode(strip_tags($withoutSteamMarkup), ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $plainContent = trim(preg_replace('/\s+/u', ' ', $plainContent) ?? '');
             $searchText = Str::lower($title . ' ' . $plainContent);
 
@@ -60,7 +61,7 @@ class SteamNewsIntelligenceService
             $categoryScores = [];
             foreach (self::SIGNAL_TERMS as $category => $terms) {
                 foreach ($terms as $term) {
-                    if (Str::contains($searchText, $term)) {
+                    if (preg_match('/(?<![\\pL\\pN])' . preg_quote($term, '/') . '(?![\\pL\\pN])/iu', $searchText) === 1) {
                         $matchedTerms[] = $term;
                         $categoryScores[$category] = ($categoryScores[$category] ?? 0) + 1;
                     }
