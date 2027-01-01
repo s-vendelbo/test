@@ -362,3 +362,5 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - The collector is idempotent by Steam news ID and runs every six hours. It is also included in the Admin Centre's Update Everything sequence.
 - Market Discovery displays relevant Steam posts separately from quantitative price/supply signals. Keyword relevance is not AI fact-checking and an announcement is not treated as proof of a price catalyst.
 - This integration does not yet ingest social media, Reddit, third-party esports feeds or external marketplace APIs.
+
+- The next CS2 weekly investment report can include a frozen snapshot of up to 12 recent official Steam News posts (published within the previous 30 days). If optional AI commentary is enabled, those posts are supplied as broad context only; the model is instructed not to treat an announcement as an item-specific catalyst without direct evidence. Existing published reports are not rewritten.
