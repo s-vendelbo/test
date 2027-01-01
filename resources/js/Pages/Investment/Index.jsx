@@ -16,7 +16,11 @@ function Horizon({ days, roi, price, currency, tracking }) {
         <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-wider sv-muted">{days} day</span><span className="text-[9px] sv-muted">{evaluated ? 'Evaluated' : tracking?.status === 'unavailable' ? 'No quote' : 'Forecast'}</span></div>
         <p className={'mt-2 text-lg font-semibold tabular-nums ' + (roi == null ? 'sv-muted' : Number(roi) >= 0 ? 'sv-positive' : 'sv-negative')}>{percent(roi)}</p>
         <p className="mt-1 text-[10px] sv-muted">Target {money(price, currency)}</p>
-        {evaluated && <p className="mt-2 border-t sv-border pt-2 text-[10px] sv-muted">Actual {money(tracking.actual_price, currency)} · Net {percent(tracking.actual_net_roi_percent)}</p>}
+        {evaluated && <div className="mt-2 border-t sv-border pt-2 text-[10px]">
+            <p className="sv-muted">Actual {money(tracking.actual_price, currency)} · Net {percent(tracking.actual_net_roi_percent)}</p>
+            <p className={'mt-1 font-semibold ' + (Number(tracking.actual_price_change) >= 0 ? 'sv-positive' : 'sv-negative')}>{money(tracking.actual_price_change, currency)} ({percent(tracking.actual_price_change_percent)}) from entry</p>
+            <p className={'mt-1 font-semibold ' + (tracking.target_hit ? 'sv-positive' : 'sv-negative')}>{tracking.target_hit ? 'Target hit' : 'Target missed'} · {money(tracking.target_gap_amount, currency)} vs forecast</p>
+        </div>}
     </div>;
 }
 
@@ -116,13 +120,15 @@ export default function Index({ game = 'cs2', reports = [], selectedReport, oppo
                                 <div><p className="text-[9px] uppercase tracking-wide sv-muted">Avg. forecast error</p><p className="mt-1 text-xl font-semibold tabular-nums sv-text">{row.average_absolute_error == null ? '—' : row.average_absolute_error.toFixed(2) + '%'}</p></div>
                                 <div><p className="text-[9px] uppercase tracking-wide sv-muted">Direction correct</p><p className="mt-1 text-xl font-semibold tabular-nums sv-text">{row.directional_accuracy_percent == null ? '—' : row.directional_accuracy_percent.toFixed(1) + '%'}</p></div>
                                 <div><p className="text-[9px] uppercase tracking-wide sv-muted">Avg. actual net ROI</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{percent(row.average_actual_net_roi)}</p></div>
-                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Positive outcomes</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{row.positive_net_return_percent == null ? '—' : row.positive_net_return_percent.toFixed(1) + '%'}</p></div>
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Positive net returns</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{row.positive_net_return_percent == null ? '—' : row.positive_net_return_percent.toFixed(1) + '%'}</p></div>
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Forecast target hit</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{row.target_hit_percent == null ? '—' : row.target_hit_percent.toFixed(1) + '%'}</p><p className="text-[9px] sv-muted">{row.target_evaluated || 0} targets judged</p></div>
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Beats no-change baseline</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{row.model_beats_baseline_percent == null ? '—' : row.model_beats_baseline_percent.toFixed(1) + '%'}</p><p className="text-[9px] sv-muted">{row.baseline_evaluated || 0} comparisons</p></div>
                             </div>
                             <p className="mt-3 border-t sv-border pt-2 text-[10px] sv-muted">{row.unavailable || 0} outcomes unavailable · based on available evaluation snapshots</p>
                         </div>;
                     })}
                 </div>
-                <p className="mt-3 text-[10px] leading-5 sv-muted">Directional accuracy measures whether the forecast and observed price moved in the same direction from the entry snapshot. Average error is absolute price forecast error. Positive outcomes are calculated after the configured Skinport seller fee; these are historical sample statistics, not calibrated success probabilities.</p>
+                <p className="mt-3 text-[10px] leading-5 sv-muted">Target hit means the observed market price reached or exceeded the forecast target during the evaluation window. The baseline comparison asks whether the model's price error was smaller than simply assuming no price change from entry. Directional accuracy, forecast error and net returns are shown separately; none alone proves the algorithm works. Results need a meaningful sample and can vary by market regime.</p>
             </section>
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
