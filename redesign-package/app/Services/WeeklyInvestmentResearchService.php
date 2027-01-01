@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\InvestmentReport;
 use App\Models\InvestmentReportOpportunity;
+use App\Models\ExternalIntelligenceEvent;
 use App\Models\MarketItem;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +59,26 @@ class WeeklyInvestmentResearchService
 
         usort($candidates, fn ($a, $b) => $b['opportunity_score'] <=> $a['opportunity_score']);
         $candidates = array_slice($candidates, 0, 40);
-        $candidates = app(InvestmentAiResearchService::class)->enrich($candidates);
+
+        $externalContext = $game === 'cs2'
+            ? ExternalIntelligenceEvent::query()
+                ->where('game', 'cs2')
+                ->where('published_at', '>=', now()->subDays(30))
+                ->orderByDesc('published_at')
+                ->limit(12)
+                ->get(['title', 'category', 'summary', 'matched_terms', 'published_at', 'url'])
+                ->map(fn ($event) => [
+                    'source' => 'Official Steam News',
+                    'title' => $event->title,
+                    'category' => $event->category,
+                    'summary' => $event->summary,
+                    'matched_terms' => $event->matched_terms ?? [],
+                    'published_at' => $event->published_at?->toIso8601String(),
+                    'url' => $event->url,
+                ])->all()
+            : [];
+
+        $candidates = app(InvestmentAiResearchService::class)->enrich($candidates, $externalContext);
 
         $summary = [
             'model_description' => 'Quantitative market model using price history, momentum, volatility and listing-supply features. Forecasts are estimates, not calibrated probabilities.',
@@ -69,6 +89,8 @@ class WeeklyInvestmentResearchService
             'scanned' => $items->count(),
             'eligible' => $eligible,
             'published_opportunities' => count($candidates),
+            'external_intelligence_events' => count($externalContext),
+            'external_intelligence_snapshot' => $externalContext,
             'limitations' => [
                 'Historical prices are marketplace listing snapshots, not completed sale prices.',
                 'Listing quantity is a supply proxy, not traded volume or verified demand.',
