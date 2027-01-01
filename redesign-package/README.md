@@ -396,3 +396,11 @@ Run `php artisan migrate` to create the personal `portfolio_strategy_plans` tabl
 The weekly report archive now records, for each 7/30/90-day horizon, observed price change from entry, actual net return after the configured Skinport seller fee, target hit/miss, gap versus the forecast target, absolute forecast error and comparison with a no-change entry-price baseline. The accuracy lab reports target-hit rate and how often the model beat that baseline alongside directional accuracy and actual net return.
 
 Only matured horizons with valid price observations count as evaluated. If the evaluation window has no valid quote, it is marked unavailable rather than treated as a loss or success. These statistics describe historical performance and do not establish that the model will keep working.
+
+
+### Market Discovery data-quality upgrade
+- Adds a 30-day median comparison for current provider quotes. Quotes at least 35% above or below the median are marked as anomalies for review; this is a heuristic, not proof of a bad quote.
+- Adds data-quality tiers based on history coverage and quote age: strong (20+ daily history points and quote no older than 6 hours), limited (8+ daily points and quote no older than 24 hours), otherwise weak.
+- Adds anomaly and strong-coverage summary metrics, a quote-anomaly filter, best-quality sorting, quote age and baseline deviation details on each signal.
+- Signal scoring remains a ranking of observed movement patterns, not a forecast or investment recommendation. Price anomaly tags do not establish manipulation or executable arbitrage.
+- No new tables or migrations are required.
