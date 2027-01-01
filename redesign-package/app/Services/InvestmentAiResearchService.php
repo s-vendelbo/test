@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class InvestmentAiResearchService
 {
-    public function enrich(array $candidates): array
+    public function enrich(array $candidates, array $externalContext = []): array
     {
         $key = config('investment.ai.api_key');
         if (!config('investment.ai.enabled') || !$key || !$candidates) {
@@ -41,11 +41,11 @@ class InvestmentAiResearchService
                     'messages' => [
                         [
                             'role' => 'system',
-                            'content' => 'You are a cautious market research analyst. Analyse only the supplied structured facts. Do not invent news, sales volume, market events, probabilities, target prices or returns. The quantitative forecast values are fixed and must not be changed. Return JSON with a notes array; each entry must include market_item_id, summary (max 45 words), key_risk (max 25 words), and evidence_quality (low, medium, or high). If evidence is insufficient, say so.',
+                            'content' => 'You are a cautious market research analyst. Analyse only the supplied structured facts and external context. External context is broad CS2 background from official Steam News; do not claim it affects a particular item unless the connection is directly supported by the item name and event details. Do not invent news, sales volume, market events, probabilities, target prices or returns. The quantitative forecast values are fixed and must not be changed. Clearly distinguish direct evidence from broad context and mention when no item-specific catalyst is established. Return JSON with a notes array; each entry must include market_item_id, summary (max 45 words), key_risk (max 25 words), and evidence_quality (low, medium, or high). If evidence is insufficient, say so.',
                         ],
                         [
                             'role' => 'user',
-                            'content' => json_encode(['items' => $input], JSON_UNESCAPED_SLASHES),
+                            'content' => json_encode(['items' => $input, 'external_context' => array_slice($externalContext, 0, 12)], JSON_UNESCAPED_SLASHES),
                         ],
                     ],
                 ]);
