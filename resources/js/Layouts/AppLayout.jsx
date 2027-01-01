@@ -73,12 +73,6 @@ const navigation = [
             { label: 'Leaderboard', href: '/community', icon: Trophy },
         ],
     },
-    {
-        label: 'ACCOUNT',
-        items: [
-            { label: 'Steam Connection', href: '/steam', icon: Activity },
-        ],
-    },
 ];
 
 function isActive(url, href) {
@@ -147,8 +141,8 @@ function NavLinks({ url, closeMenu, collapsed = false, selectedGame = 'cs2', isA
         .filter(group => group.items.length > 0);
 
 const visibleNavigation = selectedGame === 'steam'
-        ? steamNavigation.concat(navigation.filter(group => group.label === 'ACCOUNT'))
-        : gameNavigation.concat(navigation.filter(group => group.label === 'ACCOUNT'));
+        ? steamNavigation
+        : gameNavigation;
 
     return (
         <nav className="space-y-7" aria-label="Main navigation">
