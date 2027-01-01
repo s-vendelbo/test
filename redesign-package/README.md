@@ -13,9 +13,10 @@ This folder contains complete frontend replacement files for the SkinBuddy redes
 7. Review and merge `redesign-package/routes/web.php` and `redesign-package/routes/console.php` into your existing route files. They contain the complete branch files; do not overwrite locally customised files without reviewing them.
 8. Admin access is temporarily hardcoded to database user IDs **2, 3 and 4** in `config/admin.php`. Only authenticated users with one of those IDs can open `/admin`.
 9. If configuration is cached, run `php artisan config:clear`.
-10. Run `php artisan migrate` to create the weekly investment report and opportunity archive tables.
-11. To publish the first report immediately, run `php artisan investment:publish-weekly --game=cs2`. Use `--game=all` for CS2, Rust and TF2. The Laravel scheduler must be running for weekly publication and daily evaluation to continue automatically.
-12. Let Vite reload, then run `npm run build` and review the changed files before deploying.
+10. Run `php artisan migrate` to create the weekly investment report, opportunity archive and external intelligence event tables.
+11. Run `php artisan intelligence:sync-steam-news` once to collect the official CS2 Steam News feed. It is also scheduled every six hours and included in Admin Centre's Update Everything action.
+12. To publish the first report immediately, run `php artisan investment:publish-weekly --game=cs2`. Use `--game=all` for CS2, Rust and TF2. The Laravel scheduler must be running for weekly publication and daily evaluation to continue automatically.
+13. Let Vite reload, then run `npm run build` and review the changed files before deploying.
 
 The weekly investment archive adds a database migration. Existing Steam authentication and login routes are retained.
 
@@ -354,3 +355,10 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - Adds a game-aware Market Discovery page with a signal queue for recent price momentum, listing-supply shifts, 90-day drawdowns and cross-market quote divergence.
 - Uses only fresh stored market quotes and retained price history, excludes unresolved suspicious observations, and compares cross-market prices only for matching item names and currencies.
 - Signals are research leads, not forecasts or arbitrage claims. The current view does not yet ingest news, social media or external event feeds; those require separately sourced, timestamped integrations.
+
+
+### External Intelligence — Steam News
+- Adds a scheduled collector for the official Steamworks ISteamNews GetNewsForApp endpoint (CS2 app ID 730). It stores relevant announcement metadata, source URL, publication/capture timestamps, a short plain-text excerpt, matched terms and a transparent keyword relevance score.
+- The collector is idempotent by Steam news ID and runs every six hours. It is also included in the Admin Centre's Update Everything sequence.
+- Market Discovery displays relevant Steam posts separately from quantitative price/supply signals. Keyword relevance is not AI fact-checking and an announcement is not treated as proof of a price catalyst.
+- This integration does not yet ingest social media, Reddit, third-party esports feeds or external marketplace APIs.
