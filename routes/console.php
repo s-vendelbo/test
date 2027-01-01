@@ -69,3 +69,8 @@ Schedule::command('investment:publish-weekly --game=all')
 Schedule::command('investment:evaluate')
     ->dailyAt('02:10')
     ->withoutOverlapping();
+
+// Collect official CS2 announcements for the external intelligence feed.
+Schedule::command('intelligence:sync-steam-news')
+    ->everySixHours()
+    ->withoutOverlapping();
