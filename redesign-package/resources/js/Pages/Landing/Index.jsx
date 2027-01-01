@@ -1,33 +1,33 @@
 import React from 'react';
-import { Activity, ArrowRight, BarChart3, Boxes, ChartNoAxesCombined, CircleDollarSign, Clock3, Layers3, ShieldCheck, Wallet } from 'lucide-react';
+import { Activity, ArrowRight, BarChart3, Bell, Boxes, ChartNoAxesCombined, CircleDollarSign, Clock3, Layers3, PackageOpen, ShieldCheck, Wallet } from 'lucide-react';
 import { Head, Link } from '@inertiajs/react';
 
 const games = [
     {
         name: 'Counter-Strike 2',
         short: 'CS2',
-        description: 'Track your loadout, follow skin prices and understand how your collection moves.',
+        description: 'Manage your CS2 inventory, browse the skin market and use CS2-specific research tools.',
         image: '/images/games/cs2-artwork.png',
         tone: 'amber',
     },
     {
         name: 'Rust',
         short: 'RUST',
-        description: 'Keep tabs on Rust items and explore the market around your inventory.',
+        description: 'Sync your Rust inventory, browse items and check available market prices.',
         image: '/images/games/rust-artwork.png',
         tone: 'orange',
     },
     {
         name: 'Team Fortress 2',
         short: 'TF2',
-        description: 'Bring your TF2 items into one place and follow their available market values.',
+        description: 'Sync your TF2 inventory and browse available item prices and portfolio tools.',
         image: '/images/games/tf2-artwork.png',
         tone: 'red',
     },
     {
         name: 'Steam Community',
         short: 'STEAM',
-        description: 'Explore supported Steam inventory and Community Market information.',
+        description: 'A separate workspace for supported Steam Community inventory, market data and transactions.',
         image: '/images/games/steam-artwork.png',
         tone: 'blue',
     },
@@ -57,33 +57,23 @@ const pillars = [
 const questions = [
     {
         question: 'Which games does SkinBuddy support?',
-        answer: 'SkinBuddy currently brings together supported inventory and market information for Counter-Strike 2, Rust, Team Fortress 2 and the Steam Community Market. Available data varies by game and item.',
+        answer: 'SkinBuddy has game workspaces for CS2, Rust and TF2, plus a separate Steam Community workspace. Inventory availability, price coverage and research tools differ between games.',
     },
     {
         question: 'How do I connect my account?',
         answer: 'Use the Sign in with Steam button. Authentication is handled by Steam, so SkinBuddy does not ask you for your Steam password.',
     },
     {
-        question: 'Are the displayed prices guaranteed selling prices?',
+        question: 'Are the displayed prices guaranteed sale prices?',
         answer: 'No. Values are estimates based on available market data. Actual sale proceeds can differ because of fees, liquidity, demand and market conditions.',
     },
     {
         question: 'Can I use SkinBuddy for free?',
-        answer: 'SkinBuddy is currently in Early Access. You can connect your Steam account and explore the features that are available today.',
+        answer: 'Availability and features can change as SkinBuddy develops. Sign in to see the tools currently available to your account.',
     },
 ];
 
-export default function Index({ earlyAccess, marketLastUpdated }) {
-    const formattedUpdate = marketLastUpdated
-        ? new Intl.DateTimeFormat(undefined, {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        }).format(new Date(marketLastUpdated))
-        : null;
-
+export default function Index() {
     return (
         <>
             <Head>
@@ -100,7 +90,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                 <meta property="og:title" content="SkinBuddy — Your gaming inventory, in perspective" />
                 <meta
                     property="og:description"
-                    content="Track your gaming inventory, explore market prices and follow your portfolio across CS2, Rust, TF2 and Steam."
+                    content="Browse CS2, Rust and TF2 inventories, track market prices, manage watchlists and record portfolio transactions with SkinBuddy."
                 />
                 <meta property="og:url" content="https://skinbuddy.org/" />
                 <script type="application/ld+json">
@@ -111,12 +101,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                         url: 'https://skinbuddy.org/',
                         applicationCategory: 'GameApplication',
                         operatingSystem: 'Web',
-                        description: 'Gaming inventory tracking and market insights for CS2, Rust, TF2 and supported Steam items.',
-                        offers: {
-                            '@type': 'Offer',
-                            price: '0',
-                            priceCurrency: 'USD',
-                        },
+                        description: 'Track supported CS2, Rust, TF2 and Steam Community inventories, market prices, watchlists and portfolio transactions.',
                     })}
                 </script>
             </Head>
@@ -150,21 +135,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                     </div>
                 </header>
 
-                {earlyAccess?.enabled && (
-                    <div className="sb-landing-notice">
-                        <div className="sb-landing-shell flex flex-col gap-2 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-                            <p className="leading-5">
-                                <span className="mr-2 font-semibold uppercase tracking-[0.14em] sb-landing-accent">Early Access</span>
-                                {earlyAccess.message}
-                            </p>
-                            {formattedUpdate && (
-                                <p className="shrink-0 sb-landing-muted">
-                                    Market data updated {formattedUpdate}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-                )}
+
 
                 <main>
                     <section className="sb-landing-hero">
@@ -172,17 +143,16 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                             <div className="relative z-10 max-w-2xl">
                                 <p className="sb-landing-kicker">
                                     <span className="sb-landing-kicker-dot" />
-                                    A clearer view of your digital collection
+                                    For the skins you keep, trade and follow
                                 </p>
 
                                 <h1 className="sb-landing-title">
-                                    Your skins have a story.
-                                    <span>See the whole picture.</span>
+                                    Keep track of your skins.
+                                    <span>Know where you stand.</span>
                                 </h1>
 
                                 <p className="sb-landing-lead">
-                                    Your gaming inventory, market prices and portfolio activity — brought together in one place.
-                                    Less guesswork. A better view of what you own.
+                                    Keep an eye on your CS2, Rust and TF2 items, check available market prices, and keep a record of what you buy and sell.
                                 </p>
 
                                 <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -231,73 +201,64 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                         </div>
                     </section>
 
-                    <section className="sb-landing-proof-strip" aria-label="SkinBuddy platform principles">
+                    <section className="sb-landing-proof-strip" aria-label="SkinBuddy features">
                         <div className="sb-landing-shell sb-landing-proof-grid">
-                            <div><span className="sb-landing-proof-icon"><Boxes size={18}/></span><strong>One collection view</strong><small>Supported inventories together</small></div>
-                            <div><span className="sb-landing-proof-icon"><ChartNoAxesCombined size={18}/></span><strong>Market context</strong><small>Prices and recorded history</small></div>
-                            <div><span className="sb-landing-proof-icon"><Wallet size={18}/></span><strong>Portfolio tracking</strong><small>Purchases, sales and value</small></div>
-                            <div><span className="sb-landing-proof-icon"><ShieldCheck size={18}/></span><strong>Clear assumptions</strong><small>Estimates, not promises</small></div>
+                            <div><span className="sb-landing-proof-icon"><Boxes size={18}/></span><strong>Game inventories</strong><small>CS2, Rust and TF2</small></div>
+                            <div><span className="sb-landing-proof-icon"><BarChart3 size={18}/></span><strong>Market explorer</strong><small>Listings and price history</small></div>
+                            <div><span className="sb-landing-proof-icon"><Bell size={18}/></span><strong>Watchlists & alerts</strong><small>Follow items you care about</small></div>
+                            <div><span className="sb-landing-proof-icon"><Wallet size={18}/></span><strong>Portfolio records</strong><small>Purchases, sales and value</small></div>
                         </div>
                     </section>
 
                     <section id="platform" className="sb-landing-platform">
                         <div className="sb-landing-shell">
                             <div className="sb-landing-section-heading">
-                                <p className="sb-landing-eyebrow">A toolkit, not just a price checker</p>
-                                <h2>From inventory to informed decisions.</h2>
-                                <p>SkinBuddy brings the everyday collection tools together with deeper market and portfolio research.</p>
+                                <p className="sb-landing-eyebrow">What you can do</p>
+                                <h2>The tools you need to manage your collection.</h2>
+                                <p>SkinBuddy is built around the everyday jobs of owning and trading game items.</p>
                             </div>
                             <div className="sb-landing-feature-grid">
                                 <article className="sb-landing-feature sb-landing-feature-wide">
                                     <div className="sb-landing-feature-copy">
                                         <span className="sb-landing-feature-icon"><Layers3 size={18}/></span>
-                                        <p className="sb-landing-eyebrow">01 · Collection</p>
-                                        <h3>See what you actually own.</h3>
-                                        <p>Bring supported game inventories into a single view. Browse items, follow changes and understand where your collection is concentrated.</p>
+                                        <p className="sb-landing-eyebrow">Inventory & portfolio</p>
+                                        <h3>See your items and keep the numbers straight.</h3>
+                                        <p>Sync supported game inventories, browse your items, and record purchases and sales. Portfolio views use the transaction details you have entered alongside available market estimates.</p>
                                     </div>
-                                    <div className="sb-landing-mini-portfolio" aria-hidden="true">
-                                        <div className="sb-landing-mini-top"><span>COLLECTION OVERVIEW</span><span className="sb-landing-mini-live">SYNCED DATA</span></div>
-                                        <div className="sb-landing-mini-bars"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                                        <div className="sb-landing-mini-legend"><span>CS2</span><span>RUST</span><span>TF2</span></div>
+                                    <div className="sb-landing-feature-list">
+                                        <div><Boxes size={16}/><span>Game-specific inventories</span></div>
+                                        <div><Wallet size={16}/><span>Purchase and sale records</span></div>
+                                        <div><ChartNoAxesCombined size={16}/><span>Estimated value and performance</span></div>
                                     </div>
                                 </article>
                                 <article className="sb-landing-feature">
                                     <span className="sb-landing-feature-icon"><BarChart3 size={18}/></span>
-                                    <p className="sb-landing-eyebrow">02 · Market</p>
-                                    <h3>Put price moves in context.</h3>
-                                    <p>Explore available listings, recorded price history, market signals and data freshness.</p>
-                                    <div className="sb-landing-feature-foot"><span>Market explorer</span><ArrowRight size={15}/></div>
+                                    <p className="sb-landing-eyebrow">Market tools</p>
+                                    <h3>Research an item before you make a move.</h3>
+                                    <p>Browse available listings, inspect recorded price history and compare supported marketplace quotes. Market Discovery highlights changes in price and supply where enough history is available.</p>
+                                    <div className="sb-landing-feature-foot"><span>Market · Discovery · Analytics</span><ArrowRight size={15}/></div>
                                 </article>
                                 <article className="sb-landing-feature">
-                                    <span className="sb-landing-feature-icon"><CircleDollarSign size={18}/></span>
-                                    <p className="sb-landing-eyebrow">03 · Performance</p>
-                                    <h3>Follow capital and value.</h3>
-                                    <p>Track recorded purchases and sales alongside estimated holdings value and portfolio performance.</p>
-                                    <div className="sb-landing-feature-foot"><span>Portfolio analytics</span><ArrowRight size={15}/></div>
+                                    <span className="sb-landing-feature-icon"><Bell size={18}/></span>
+                                    <p className="sb-landing-eyebrow">Watchlist & alerts</p>
+                                    <h3>Keep an eye on the items that matter.</h3>
+                                    <p>Save items to your watchlist and set price alerts, so you can follow selected skins without searching for them every time.</p>
+                                    <div className="sb-landing-feature-foot"><span>Watchlist · Price alerts</span><ArrowRight size={15}/></div>
                                 </article>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section id="how-it-works" className="sb-landing-section">
-                        <div className="sb-landing-shell">
-                            <div className="sb-landing-section-heading">
-                                <p className="sb-landing-eyebrow">Built around your collection</p>
-                                <h2>More context. Better decisions.</h2>
-                                <p>SkinBuddy connects the pieces that usually live in separate places, so you can spend less time piecing together information.</p>
-                            </div>
-
-                            <div className="sb-landing-pillars">
-                                {pillars.map((pillar) => (
-                                    <article className="sb-landing-pillar" key={pillar.number}>
-                                        <div className="flex items-center justify-between gap-4">
-                                            <span className="sb-landing-number">{pillar.number}</span>
-                                            <span className="sb-landing-pill">{pillar.detail}</span>
-                                        </div>
-                                        <h3>{pillar.title}</h3>
-                                        <p>{pillar.description}</p>
-                                    </article>
-                                ))}
+                                <article className="sb-landing-feature">
+                                    <span className="sb-landing-feature-icon"><PackageOpen size={18}/></span>
+                                    <p className="sb-landing-eyebrow">CS2 opening research</p>
+                                    <h3>Check the maths before opening.</h3>
+                                    <p>Compare CS2 cases, Armory collections, sticker capsules and souvenir packages. Expected returns are only shown when the odds and price coverage meet the model's requirements.</p>
+                                    <div className="sb-landing-feature-foot"><span>Opening calculator · CS2</span><ArrowRight size={15}/></div>
+                                </article>
+                                <article className="sb-landing-feature">
+                                    <span className="sb-landing-feature-icon"><Activity size={18}/></span>
+                                    <p className="sb-landing-eyebrow">Steam Community</p>
+                                    <h3>A separate view for your Steam items.</h3>
+                                    <p>Connect your Steam account to browse supported Community inventory, check market information and keep a separate transaction history.</p>
+                                    <div className="sb-landing-feature-foot"><span>Steam inventory · Market · Transactions</span><ArrowRight size={15}/></div>
+                                </article>
                             </div>
                         </div>
                     </section>
@@ -306,9 +267,9 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                         <div className="sb-landing-shell">
                             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
                                 <div className="sb-landing-section-heading mb-0">
-                                    <p className="sb-landing-eyebrow">One home for your items</p>
-                                    <h2>Your games. One overview.</h2>
-                                    <p>Explore the supported ecosystems and the inventory and market information available for each.</p>
+                                    <p className="sb-landing-eyebrow">Supported games and workspaces</p>
+                                    <h2>Choose your game workspace.</h2>
+                                    <p>Choose a game workspace to browse its supported inventory and market data. Steam Community inventory is available in its own section.</p>
                                 </div>
                                 <a href="/auth/steam/redirect" className="sb-landing-text-link">
                                     Connect with Steam <span aria-hidden="true">↗</span>
@@ -339,14 +300,14 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                     <section className="sb-landing-workflow">
                         <div className="sb-landing-shell sb-landing-workflow-inner">
                             <div className="sb-landing-section-heading mb-0">
-                                <p className="sb-landing-eyebrow">A straightforward start</p>
-                                <h2>Connect. Explore. Keep track.</h2>
-                                <p>Start with Steam authentication, then choose the parts of SkinBuddy that are useful to your collection.</p>
+                                <p className="sb-landing-eyebrow">Getting started</p>
+                                <h2>Start with Steam. Then make it yours.</h2>
+                                <p>There is no complicated setup. Connect your account, choose a game and start with the tools you actually need.</p>
                             </div>
                             <div className="sb-landing-steps">
-                                <div><span>01</span><h3>Sign in securely</h3><p>Use Steam’s sign-in flow. SkinBuddy never asks you to enter your Steam password into the site.</p></div>
-                                <div><span>02</span><h3>Explore your items</h3><p>Review supported inventory data and browse available market information.</p></div>
-                                <div><span>03</span><h3>Build your picture</h3><p>Record transactions and follow portfolio value as your collection changes.</p></div>
+                                <div><span>01</span><h3>Sign in through Steam</h3><p>SkinBuddy uses Steam’s sign-in flow. Your Steam password is entered on Steam, not on SkinBuddy.</p></div>
+                                <div><span>02</span><h3>Make your inventory visible</h3><p>For inventory imports, the relevant Steam game inventory needs to be public. Then sync the games you want to use.</p></div>
+                                <div><span>03</span><h3>Record and follow</h3><p>Add your buy and sell details, save items to your watchlist and check the market tools for the games you follow.</p></div>
                             </div>
                         </div>
                     </section>
@@ -358,9 +319,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                 <h2>Know what the numbers mean.</h2>
                             </div>
                             <p>
-                                Market values are estimates based on available data, not guaranteed sale prices.
-                                Fees, demand and liquidity all matter. SkinBuddy keeps that distinction clear so
-                                you can use the information with the right context.
+                                Prices shown in SkinBuddy come from available marketplace data and may be incomplete or out of date. A lowest listing is not the same as a completed sale or the amount you will receive after fees. Some research views are hidden when price or probability data is missing.
                             </p>
                         </div>
                     </section>
@@ -388,7 +347,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                 <div>
                                     <p className="sb-landing-eyebrow">Start with your Steam account</p>
                                     <h2>Bring your collection into focus.</h2>
-                                    <p>Connect once and explore the inventory and market tools available in SkinBuddy.</p>
+                                    <p>Start with the inventory and market tools that are available for your games.</p>
                                 </div>
                                 <a href="/auth/steam/redirect" className="sb-landing-button sb-landing-button-large">
                                     <SteamMark />
@@ -402,7 +361,7 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
 
                 <footer className="sb-landing-footer">
                     <div className="sb-landing-shell flex flex-col gap-4 py-7 text-xs sm:flex-row sm:items-center sm:justify-between">
-                        <p>© {new Date().getFullYear()} SkinBuddy. Built for people who care about their collections.</p>
+                        <p>© {new Date().getFullYear()} SkinBuddy. Tools for people who care about their collections.</p>
                         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                             <Link href="/privacy">Privacy</Link>
                             <Link href="/terms">Terms</Link>
