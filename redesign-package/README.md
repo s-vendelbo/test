@@ -373,3 +373,26 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - Median market reaction and share of items rising are withheld unless at least five items have observations in both windows. Newer events can have incomplete follow-through data.
 - This is observational event research, not causal attribution, completed-sale return, or a trading signal. Steam announcements can coincide with unrelated market movements; the tool does not claim that they caused the observed changes.
 - No new migration or external API key is required. The panel becomes more informative as daily Skinport price snapshots accumulate after announcements.
+
+
+## Portfolio Strategy Lab
+
+The game-specific Portfolio Strategy Lab adds portfolio concentration diagnostics, fresh-price coverage checks, a hypothetical market-wide stress simulator, saved entry/exit plans and a small research shortlist from the latest weekly investment report.
+
+### Setup
+
+Run `php artisan migrate` to create the personal `portfolio_strategy_plans` table. No external API key is required. Saved plans are scoped to the signed-in user and selected game. The scenario simulator is client-side and does not change holdings or execute trades.
+
+### Risk and scenario methodology
+
+- Allocation and concentration use only holdings with a verified price updated within the last 24 hours.
+- Stale and unpriced holdings are counted separately and excluded from priced-value concentration.
+- Market-wide scenarios apply a single percentage shock to the currently priced portfolio. Additional capital is displayed as cash at face value; no return is assumed.
+- The portfolio analyst panel uses deterministic checks for concentration, valuation coverage and incomplete cost basis. It is not presented as an AI-generated recommendation.
+- Saved plans are notes and tracking states only; they do not place orders or automatically execute trades.
+
+### Weekly forecast outcome tracking
+
+The weekly report archive now records, for each 7/30/90-day horizon, observed price change from entry, actual net return after the configured Skinport seller fee, target hit/miss, gap versus the forecast target, absolute forecast error and comparison with a no-change entry-price baseline. The accuracy lab reports target-hit rate and how often the model beat that baseline alongside directional accuracy and actual net return.
+
+Only matured horizons with valid price observations count as evaluated. If the evaluation window has no valid quote, it is marked unavailable rather than treated as a loss or success. These statistics describe historical performance and do not establish that the model will keep working.
