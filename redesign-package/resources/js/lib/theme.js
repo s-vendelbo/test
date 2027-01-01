@@ -16,14 +16,14 @@ export const accentOptions = [
 ];
 
 export function getThemePreferences() {
-    if (typeof window === 'undefined') return { theme: 'dark', accent: 'emerald' };
+    if (typeof window === 'undefined') return { theme: 'dark', accent: 'violet' };
 
     const savedTheme = window.localStorage.getItem(THEME_KEY);
     const savedAccent = window.localStorage.getItem(ACCENT_KEY);
 
     return {
         theme: themeOptions.some(option => option.value === savedTheme) ? savedTheme : 'dark',
-        accent: accentOptions.some(option => option.value === savedAccent) ? savedAccent : 'emerald',
+        accent: accentOptions.some(option => option.value === savedAccent) ? savedAccent : 'violet',
     };
 }
 
@@ -33,7 +33,7 @@ export function applyThemePreferences(preferences = getThemePreferences()) {
     const theme = preferences.theme === 'light' ? 'light' : 'dark';
     const accent = accentOptions.some(option => option.value === preferences.accent)
         ? preferences.accent
-        : 'emerald';
+        : 'violet';
 
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.accent = accent;
