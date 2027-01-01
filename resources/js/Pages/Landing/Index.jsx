@@ -1,4 +1,5 @@
 import React from 'react';
+import { Activity, ArrowRight, BarChart3, Boxes, ChartNoAxesCombined, CircleDollarSign, Clock3, Layers3, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { Head, Link } from '@inertiajs/react';
 
 const games = [
@@ -135,8 +136,11 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                             <a href="#games" className="hidden px-3 py-2 text-sm font-medium sb-landing-muted transition hover:text-[var(--sv-text)] sm:inline-flex">
                                 Supported games
                             </a>
+                            <a href="#platform" className="hidden px-3 py-2 text-sm font-medium sb-landing-muted transition hover:text-[var(--sv-text)] md:inline-flex">
+                                Platform
+                            </a>
                             <a href="#how-it-works" className="hidden px-3 py-2 text-sm font-medium sb-landing-muted transition hover:text-[var(--sv-text)] md:inline-flex">
-                                What you can do
+                                How it works
                             </a>
                             <a href="/auth/steam/redirect" className="sb-landing-button">
                                 <SteamMark />
@@ -193,11 +197,11 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                 </div>
 
                                 <div className="sb-landing-trustline">
-                                    <span>Steam authentication</span>
+                                    <span><ShieldCheck size={13}/> Steam authentication</span>
                                     <span aria-hidden="true">·</span>
-                                    <span>Market estimates, clearly labelled</span>
+                                    <span><Activity size={13}/> Market estimates, clearly labelled</span>
                                     <span aria-hidden="true">·</span>
-                                    <span>Early Access</span>
+                                    <span><Clock3 size={13}/> Early Access</span>
                                 </div>
                             </div>
 
@@ -223,6 +227,54 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                     </div>
                                 </div>
                                 <div className="sb-landing-art-footnote">CS2 · RUST · TF2 · STEAM</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="sb-landing-proof-strip" aria-label="SkinBuddy platform principles">
+                        <div className="sb-landing-shell sb-landing-proof-grid">
+                            <div><span className="sb-landing-proof-icon"><Boxes size={18}/></span><strong>One collection view</strong><small>Supported inventories together</small></div>
+                            <div><span className="sb-landing-proof-icon"><ChartNoAxesCombined size={18}/></span><strong>Market context</strong><small>Prices and recorded history</small></div>
+                            <div><span className="sb-landing-proof-icon"><Wallet size={18}/></span><strong>Portfolio tracking</strong><small>Purchases, sales and value</small></div>
+                            <div><span className="sb-landing-proof-icon"><ShieldCheck size={18}/></span><strong>Clear assumptions</strong><small>Estimates, not promises</small></div>
+                        </div>
+                    </section>
+
+                    <section id="platform" className="sb-landing-platform">
+                        <div className="sb-landing-shell">
+                            <div className="sb-landing-section-heading">
+                                <p className="sb-landing-eyebrow">A toolkit, not just a price checker</p>
+                                <h2>From inventory to informed decisions.</h2>
+                                <p>SkinBuddy brings the everyday collection tools together with deeper market and portfolio research.</p>
+                            </div>
+                            <div className="sb-landing-feature-grid">
+                                <article className="sb-landing-feature sb-landing-feature-wide">
+                                    <div className="sb-landing-feature-copy">
+                                        <span className="sb-landing-feature-icon"><Layers3 size={18}/></span>
+                                        <p className="sb-landing-eyebrow">01 · Collection</p>
+                                        <h3>See what you actually own.</h3>
+                                        <p>Bring supported game inventories into a single view. Browse items, follow changes and understand where your collection is concentrated.</p>
+                                    </div>
+                                    <div className="sb-landing-mini-portfolio" aria-hidden="true">
+                                        <div className="sb-landing-mini-top"><span>COLLECTION OVERVIEW</span><span className="sb-landing-mini-live">SYNCED DATA</span></div>
+                                        <div className="sb-landing-mini-bars"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
+                                        <div className="sb-landing-mini-legend"><span>CS2</span><span>RUST</span><span>TF2</span></div>
+                                    </div>
+                                </article>
+                                <article className="sb-landing-feature">
+                                    <span className="sb-landing-feature-icon"><BarChart3 size={18}/></span>
+                                    <p className="sb-landing-eyebrow">02 · Market</p>
+                                    <h3>Put price moves in context.</h3>
+                                    <p>Explore available listings, recorded price history, market signals and data freshness.</p>
+                                    <div className="sb-landing-feature-foot"><span>Market explorer</span><ArrowRight size={15}/></div>
+                                </article>
+                                <article className="sb-landing-feature">
+                                    <span className="sb-landing-feature-icon"><CircleDollarSign size={18}/></span>
+                                    <p className="sb-landing-eyebrow">03 · Performance</p>
+                                    <h3>Follow capital and value.</h3>
+                                    <p>Track recorded purchases and sales alongside estimated holdings value and portfolio performance.</p>
+                                    <div className="sb-landing-feature-foot"><span>Portfolio analytics</span><ArrowRight size={15}/></div>
+                                </article>
                             </div>
                         </div>
                     </section>
@@ -280,6 +332,21 @@ export default function Index({ earlyAccess, marketLastUpdated }) {
                                         </div>
                                     </article>
                                 ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="sb-landing-workflow">
+                        <div className="sb-landing-shell sb-landing-workflow-inner">
+                            <div className="sb-landing-section-heading mb-0">
+                                <p className="sb-landing-eyebrow">A straightforward start</p>
+                                <h2>Connect. Explore. Keep track.</h2>
+                                <p>Start with Steam authentication, then choose the parts of SkinBuddy that are useful to your collection.</p>
+                            </div>
+                            <div className="sb-landing-steps">
+                                <div><span>01</span><h3>Sign in securely</h3><p>Use Steam’s sign-in flow. SkinBuddy never asks you to enter your Steam password into the site.</p></div>
+                                <div><span>02</span><h3>Explore your items</h3><p>Review supported inventory data and browse available market information.</p></div>
+                                <div><span>03</span><h3>Build your picture</h3><p>Record transactions and follow portfolio value as your collection changes.</p></div>
                             </div>
                         </div>
                     </section>
