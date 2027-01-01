@@ -25,6 +25,7 @@ use App\Http\Controllers\ItemLibraryController;
 use App\Http\Controllers\OpeningController;
 use App\Http\Controllers\AdvancedController;
 use App\Http\Controllers\InvestmentIntelligenceController;
+use App\Http\Controllers\MarketDiscoveryController;
 use Illuminate\Support\Facades\Route;
 
 
