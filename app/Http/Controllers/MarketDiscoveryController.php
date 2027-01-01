@@ -1,0 +1,161 @@
+<?php
+
+namespace App\\Http\\Controllers;
+
+use App\\Models\\MarketItem;
+use App\\Models\\MarketPriceHistory;
+use Carbon\\Carbon;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Inertia\\Inertia;
+
+class MarketDiscoveryController extends Controller
+{
+    public function index(Request $request, string $game)
+    {
+        abort_unless(in_array($game, ['cs2', 'rust', 'tf2'], true), 404);
+
+        $items = MarketItem::query()
+            ->where('game', $game)
+            ->whereNotNull('min_price')->where('min_price', '>', 0)
+            ->whereNotNull('last_updated')->where('last_updated', '>=', now()->subHours(24))
+            ->orderByDesc('quantity')->limit(1800)
+            ->get(['id', 'market_hash_name', 'image_url', 'min_price', 'currency', 'quantity', 'source', 'last_updated']);
+
+        $marketGroups = $items->groupBy(fn ($item) => mb_strtolower($item->market_hash_name) . '|' . ($item->currency ?: ''));
+        $crossMarket = [];
+        foreach ($marketGroups as $group) {
+            $quotes = $group->unique('source')->values();
+            if ($quotes->count() < 2) continue;
+            $prices = $quotes->pluck('min_price')->map(fn ($price) => (float) $price)->filter(fn ($price) => $price > 0)->values();
+            if ($prices->count() < 2) continue;
+            $low = $prices->min();
+            $high = $prices->max();
+            $spread = $low > 0 ? (($high - $low) / $low) * 100 : null;
+            $crossMarket[mb_strtolower($quotes->first()->market_hash_name) . '|' . ($quotes->first()->currency ?: '')] = [
+                'sources' => $quotes->count(),
+                'low' => round($low, 4),
+                'high' => round($high, 4),
+                'spread_percent' => $spread === null ? null : round($spread, 2),
+                'source_names' => $quotes->pluck('source')->filter()->unique()->values()->all(),
+            ];
+        }
+
+        $preferred = $items->groupBy(fn ($item) => mb_strtolower($item->market_hash_name) . '|' . ($item->currency ?: ''))
+            ->map(function ($group) {
+                return $group->sortBy(fn ($item) => ($item->source === 'Skinport' ? 0 : 1) . '|' . $item->last_updated?->timestamp)->first();
+            })->filter()->values()->take(120);
+
+        $historyRows = MarketPriceHistory::query()
+            ->whereIn('market_item_id', $preferred->pluck('id'))
+            ->where('recorded_at', '>=', now()->subDays(90))
+            ->where('price', '>', 0)
+            ->whereNotExists(function ($flags) {
+                $flags->selectRaw('1')->from('market_price_flags as flags')
+                    ->whereColumn('flags.market_item_id', 'market_price_histories.market_item_id')
+                    ->whereColumn('flags.provider', 'market_price_histories.provider')
+                    ->whereColumn('flags.currency', 'market_price_histories.currency')
+                    ->where('flags.status', 'suspicious')->whereNull('flags.reviewed_at')
+                    ->whereRaw('ABS(market_price_histories.price - flags.observed_price) <= GREATEST(ABS(flags.observed_price) * 0.01, 0.01)');
+            })
+            ->orderBy('recorded_at')
+            ->get(['market_item_id', 'provider', 'currency', 'price', 'quantity', 'recorded_at'])
+            ->groupBy('market_item_id');
+
+        $signals = [];
+        foreach ($preferred as $item) {
+            $history = $historyRows->get($item->id, collect())
+                ->filter(fn ($row) => $row->currency === $item->currency && (!$item->source || $row->provider === $item->source));
+            $daily = $history->groupBy(fn ($row) => Carbon::parse($row->recorded_at)->toDateString())
+                ->map(fn ($rows) => [
+                    'price' => $this->median($rows->pluck('price')->map(fn ($value) => (float) $value)->all()),
+                    'quantity' => $rows->pluck('quantity')->filter(fn ($value) => $value !== null)->avg(),
+                ])->sortKeys();
+            if ($daily->count() < 8) continue;
+
+            $current = (float) $item->min_price;
+            $last7 = $daily->filter(fn ($row, $day) => $day >= now()->subDays(7)->toDateString())->pluck('price')->map(fn ($v) => (float) $v)->all();
+            $prior7 = $daily->filter(fn ($row, $day) => $day >= now()->subDays(14)->toDateString() && $day < now()->subDays(7)->toDateString())->pluck('price')->map(fn ($v) => (float) $v)->all();
+            $last30 = $daily->filter(fn ($row, $day) => $day >= now()->subDays(30)->toDateString())->pluck('price')->map(fn ($v) => (float) $v)->all();
+            $avg = fn ($values) => count($values) ? array_sum($values) / count($values) : null;
+            $avg7 = $avg($last7);
+            $avgPrior7 = $avg($prior7);
+            $avg30 = $avg($last30);
+            $momentum7 = $avg7 !== null && $avgPrior7 > 0 ? (($avg7 / $avgPrior7) - 1) * 100 : null;
+            $historyPrices = $daily->pluck('price')->map(fn ($v) => (float) $v)->all();
+            $high = count($historyPrices) ? max($historyPrices) : null;
+            $low = count($historyPrices) ? min($historyPrices) : null;
+            $drawdown = $high > 0 ? (($high - $current) / $high) * 100 : null;
+            $supplies = $daily->pluck('quantity')->filter(fn ($v) => $v !== null)->values()->all();
+            $supplyAverage = $avg(array_slice($supplies, -30));
+            $supplyChange = $supplyAverage > 0 && (int) $item->quantity > 0 ? (((int) $item->quantity / $supplyAverage) - 1) * 100 : null;
+            $cross = $crossMarket[mb_strtolower($item->market_hash_name) . '|' . ($item->currency ?: '')] ?? null;
+
+            $tags = [];
+            $score = 0;
+            if ($momentum7 !== null && abs($momentum7) >= 3) {
+                $tags[] = ['type' => 'momentum', 'label' => $momentum7 > 0 ? 'Positive momentum' : 'Negative momentum', 'value' => round($momentum7, 2)];
+                $score += min(25, abs($momentum7) * 0.8);
+            }
+            if ($supplyChange !== null && abs($supplyChange) >= 15) {
+                $tags[] = ['type' => 'supply', 'label' => $supplyChange < 0 ? 'Supply contracting' : 'Supply expanding', 'value' => round($supplyChange, 2)];
+                $score += min(25, abs($supplyChange) * 0.35);
+            }
+            if ($cross && $cross['spread_percent'] >= 3) {
+                $tags[] = ['type' => 'divergence', 'label' => 'Marketplace price divergence', 'value' => $cross['spread_percent']];
+                $score += min(25, $cross['spread_percent'] * 0.7);
+            }
+            if ($drawdown !== null && $drawdown >= 20) {
+                $tags[] = ['type' => 'drawdown', 'label' => 'Below 90-day observed high', 'value' => round($drawdown, 2)];
+                $score += min(15, $drawdown * 0.15);
+            }
+            if (!$tags) continue;
+
+            $signals[] = [
+                'id' => $item->id,
+                'name' => $item->market_hash_name,
+                'image_url' => $item->image_url,
+                'currency' => $item->currency ?: 'DKK',
+                'price' => $current,
+                'quantity' => $item->quantity,
+                'source' => $item->source,
+                'updated_at' => $item->last_updated,
+                'history_observations' => $daily->count(),
+                'momentum_7d_percent' => $momentum7 === null ? null : round($momentum7, 2),
+                'history_high' => $high,
+                'history_low' => $low,
+                'drawdown_percent' => $drawdown === null ? null : round($drawdown, 2),
+                'supply_change_percent' => $supplyChange === null ? null : round($supplyChange, 2),
+                'cross_market' => $cross,
+                'tags' => $tags,
+                'discovery_score' => round($score, 2),
+            ];
+        }
+
+        usort($signals, fn ($a, $b) => $b['discovery_score'] <=> $a['discovery_score']);
+        $counts = [
+            'signals' => count($signals),
+            'cross_market' => count(array_filter($signals, fn ($row) => $row['cross_market'] !== null)),
+            'momentum' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'momentum'))),
+            'supply' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'supply'))),
+            'divergence' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'divergence'))),
+        ];
+
+        return Inertia::render('Market/Discovery', [
+            'game' => $game,
+            'signals' => array_slice($signals, 0, 60),
+            'counts' => $counts,
+            'sources' => $items->pluck('source')->filter()->unique()->values(),
+            'generatedAt' => now()->toIso8601String(),
+        ]);
+    }
+
+    private function median(array $values): float
+    {
+        sort($values, SORT_NUMERIC);
+        $count = count($values);
+        if (!$count) return 0;
+        $middle = intdiv($count, 2);
+        return $count % 2 === 0 ? ($values[$middle - 1] + $values[$middle]) / 2 : $values[$middle];
+    }
+}
