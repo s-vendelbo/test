@@ -196,6 +196,7 @@ export default function Portfolio({
     performers = {},
     history = [],
     activities = [],
+    steamAccount = {},
 }) {
     const { formatMoney, currency } = useCurrency();
 
@@ -1043,6 +1044,40 @@ const safeCollectionPage = Math.min(
                                         ? 'Explore your Community items, check available market prices and keep track of what is and is not priced.'
                                         : 'Track market value, invested capital and item performance in one place. Estimated resale value is kept separate from recorded profit and loss.'}
                                 </p>
+                                {skins.length === 0 && (
+                                    <div className="mt-6 rounded-2xl border border-[var(--sv-accent)]/20 bg-[var(--sv-accent-soft)] p-4">
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <p className="text-sm font-semibold sv-text">
+                                                    {steamAccount.connected
+                                                        ? 'No inventory items have been synced for this workspace yet.'
+                                                        : 'Connect your Steam account to load this inventory.'}
+                                                </p>
+                                                <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">
+                                                    {game === 'steam'
+                                                        ? 'This is your Steam Community inventory (app 753, context 6), separate from CS2, Rust and TF2 game inventories.'
+                                                        : `This workspace reads your ${game.toUpperCase()} Steam game inventory. Sync it after connecting Steam, and make sure the game inventory is public.`}
+                                                </p>
+                                            </div>
+                                            {steamAccount.connected ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => router.post(game === 'steam' ? '/steam/community-sync' : '/steam/sync', game === 'steam' ? {} : { game })}
+                                                    className="inline-flex shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+                                                >
+                                                    Sync {game === 'steam' ? 'Steam Community' : game.toUpperCase()} inventory
+                                                </button>
+                                            ) : (
+                                                <Link
+                                                    href="/steam"
+                                                    className="inline-flex shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+                                                >
+                                                    Connect Steam
+                                                </Link>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                                 <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium">
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{metrics.total_items ?? skins.length} items tracked</span>
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{number(pricedCoverage)}% priced coverage</span>
@@ -2022,7 +2057,7 @@ const safeCollectionPage = Math.min(
                                                         <td>
                                                             <div className="flex min-w-0 items-center gap-3">
                                                                 {skin.image_url ? <img src={skin.image_url} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-lg bg-[var(--sv-surface-secondary)] object-contain p-1" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--sv-surface-secondary)]"><Package size={17} /></span>}
-                                                                <div className="min-w-0"><p className="max-w-[260px] truncate font-semibold sv-text">{skin.market_hash_name}</p><p className="mt-1 text-[11px] sv-muted">{skin.weapon || skin.weapon_name || skin.category || 'Item'}{skin.exterior ? ' · ' + exteriorLabel(skin.exterior) : ''}{skin.is_stattrak ? ' · StatTrak' : ''}{skin.is_souvenir ? ' · Souvenir' : ''}{' · Priced ' + skin.pricedCount + '/' + skin.quantity}</p></div>
+                                                                <div className="min-w-0"><p className="max-w-[260px] truncate font-semibold sv-text">{skin.market_hash_name}</p><p className="mt-1 text-[11px] sv-muted">{skin.weapon || skin.weapon_name || skin.category || 'Item'}{skin.exterior ? ' · ' + exteriorLabel(skin.exterior) : ''}{skin.is_stattrak ? ' · StatTrak' : ''}{skin.is_souvenir ? ' · Souvenir' : ''}{game !== 'steam' && skin.marketable === false ? ' · Not marketable' : ''}{game !== 'steam' && skin.tradable === false ? ' · Not tradable' : ''}{' · Priced ' + skin.pricedCount + '/' + skin.quantity}</p></div>
                                                             </div>
                                                         </td>
                                                         <td className="tabular-nums">{skin.quantity}</td>
@@ -2030,7 +2065,7 @@ const safeCollectionPage = Math.min(
                                                         {game === 'steam' ? (
                                                             <>
                                                                 <td className="tabular-nums">{skin.pricedCount} / {skin.quantity}</td>
-                                                                <td className="text-xs sv-muted">{skin.marketable ? 'Marketable' : 'Not marketable'}{skin.tradable ? ' · Tradable' : ''}</td>
+                                                                <td className="text-xs sv-muted">{skin.marketable ? 'Marketable' : 'Not marketable'}{skin.tradable ? ' · Tradable' : ' · Not tradable'}</td>
                                                             </>
                                                         ) : (
                                                             <>
