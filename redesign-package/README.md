@@ -404,3 +404,9 @@ Only matured horizons with valid price observations count as evaluated. If the e
 - Adds anomaly and strong-coverage summary metrics, a quote-anomaly filter, best-quality sorting, quote age and baseline deviation details on each signal.
 - Signal scoring remains a ranking of observed movement patterns, not a forecast or investment recommendation. Price anomaly tags do not establish manipulation or executable arbitrage.
 - No new tables or migrations are required.
+
+
+### Admin market coverage diagnostics
+- Adds per-game catalogue totals, priced-row counts, fresh rows (updated within 24 hours) and stale/undated rows.
+- Adds per-source freshness summaries with each provider's latest recorded update and stale-row count.
+- These are read-only diagnostics based on stored `market_items` rows; missing schema fields remain unknown. No migration or external API calls are introduced.
