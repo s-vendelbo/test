@@ -43,7 +43,7 @@ class MarketDiscoveryController extends Controller
 
         $preferred = $items->groupBy(fn ($item) => mb_strtolower($item->market_hash_name) . '|' . ($item->currency ?: ''))
             ->map(function ($group) {
-                return $group->sortBy(fn ($item) => ($item->source === 'Skinport' ? 0 : 1) . '|' . $item->last_updated?->timestamp)->first();
+                return $group->sortByDesc(fn ($item) => ($item->source === 'Skinport' ? 10000000000 : 0) + ($item->last_updated?->timestamp ?? 0))->first();
             })->filter()->values()->take(120);
 
         $historyRows = MarketPriceHistory::query()
@@ -86,7 +86,7 @@ class MarketDiscoveryController extends Controller
             $high = count($historyPrices) ? max($historyPrices) : null;
             $low = count($historyPrices) ? min($historyPrices) : null;
             $drawdown = $high > 0 ? (($high - $current) / $high) * 100 : null;
-            $supplies = $daily->pluck('quantity')->filter(fn ($v) => $v !== null)->values()->all();
+            $supplies = $daily->filter(fn ($row, $day) => $day >= now()->subDays(30)->toDateString())->pluck('quantity')->filter(fn ($v) => $v !== null)->values()->all();
             $supplyAverage = $avg(array_slice($supplies, -30));
             $supplyChange = $supplyAverage > 0 && (int) $item->quantity > 0 ? (((int) $item->quantity / $supplyAverage) - 1) * 100 : null;
             $cross = $crossMarket[mb_strtolower($item->market_hash_name) . '|' . ($item->currency ?: '')] ?? null;
