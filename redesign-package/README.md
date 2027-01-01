@@ -421,3 +421,13 @@ Only matured horizons with valid price observations count as evaluated. If the e
 - Landing-page finishing pass adds a sticky blurred navigation bar, more deliberate preview framing, restrained hover feedback and reduced-motion handling.
 
 - Dashboard block visibility is stored in browser local storage. The future Settings switch to enable/disable dashboard editing is not included in this pass.
+
+
+## Collection artwork and inventory visibility fixes
+
+- Collection importers now accept artwork from `image_url`, `image`, or the first crate's `image` / `image_url` / `icon_url` fields, and preserve an existing image when a later source record omits it.
+- Collection pages fall back to artwork from a linked market item when collection-level artwork is unavailable.
+- Portfolio holdings no longer discard inventory records solely because they are both non-tradable and non-marketable. These flags are shown as item status; untrusted prices remain excluded from portfolio valuation.
+- Empty Rust, TF2, and Steam Community portfolios now explain which inventory is expected and provide the relevant sync action when Steam is connected.
+
+After copying the files, run `php artisan app:import-cs2-collections` to refresh collection artwork and links. Then use the portfolio's sync action for Rust, TF2, or Steam Community as needed. No database migration is required for these changes.
