@@ -144,7 +144,7 @@ export default function Index({ game = 'cs2', reports = [], selectedReport, oppo
                         </div>;
                     })}
                 </div>
-                <p className="mt-3 text-[10px] leading-5 sv-muted">Target hit means the observed market price reached or exceeded the forecast target during the evaluation window. The baseline comparison asks whether the model's price error was smaller than simply assuming no price change from entry. Directional accuracy, forecast error and net returns are shown separately; none alone proves the algorithm works. Results need a meaningful sample and can vary by market regime.</p>
+                <p className="mt-3 text-[10px] leading-5 sv-muted">Target hit means the observed market price reached or moved beyond the forecast target in the forecast direction during the evaluation window. The baseline comparison asks whether the model's price error was smaller than simply assuming no price change from entry. Directional accuracy, forecast error and net returns are shown separately; none alone proves the algorithm works. Results need a meaningful sample and can vary by market regime.</p>
             </section>
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
