@@ -419,3 +419,5 @@ Only matured horizons with valid price observations count as evaluated. If the e
 - Dashboard sections can be hidden in Customize mode and restored from the plus menu. The layout is stored locally per game workspace. A Settings switch to enable/disable dashboard editing is intentionally left for the next settings pass.
 - Fresh-install and reset defaults are dark Violet and EUR. Existing saved theme and currency preferences are preserved.
 - Landing-page finishing pass adds a sticky blurred navigation bar, more deliberate preview framing, restrained hover feedback and reduced-motion handling.
+
+- Dashboard block visibility is stored in browser local storage. The future Settings switch to enable/disable dashboard editing is not included in this pass.
