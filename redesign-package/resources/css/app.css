@@ -1586,3 +1586,12 @@ html, body, #app { overflow-x: clip; }
 .sb-landing-trustline span { display:inline-flex; align-items:center; gap:.35rem; }
 @media(max-width:900px) { .sb-landing-proof-grid { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:1.2rem; }.sb-landing-workflow-inner { grid-template-columns:minmax(0,1fr); gap:2rem; } }
 @media(max-width:680px) { .sb-landing-feature-wide { grid-template-columns:minmax(0,1fr); gap:1.5rem; }.sb-landing-feature { min-height:250px; padding:1.2rem; }.sb-landing-proof-grid { gap:1rem .7rem; }.sb-landing-proof-grid>div { grid-template-columns:34px minmax(0,1fr); column-gap:.55rem; }.sb-landing-proof-icon { width:34px; height:34px; border-radius:10px; }.sb-landing-proof-grid strong { font-size:.7rem; }.sb-landing-proof-grid small { font-size:.59rem; } }
+
+
+/* Feature list used by the product-led public landing page. */
+.sb-landing-feature-list { display:grid; gap:.85rem; border-top:1px solid var(--sv-border); padding-top:1.2rem; }
+.sb-landing-feature-list>div { display:flex; align-items:center; gap:.7rem; color:var(--sv-muted); font-size:.75rem; }
+.sb-landing-feature-list svg { flex:0 0 auto; color:var(--sv-accent); }
+.sb-landing-feature-copy>p:not(.sb-landing-eyebrow) { max-width:34rem; margin-top:.8rem; color:var(--sv-muted); font-size:.82rem; line-height:1.8; }
+.sb-landing-feature-wide { min-height:300px; }
+@media(max-width:680px) { .sb-landing-feature-wide { min-height:0; } }
