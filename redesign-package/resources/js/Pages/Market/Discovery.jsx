@@ -10,7 +10,7 @@ function Stat({ label, value, detail, icon: Icon }) {
     return <div className="sv-surface rounded-2xl p-4"><div className="flex items-center justify-between"><span className="text-[10px] font-semibold uppercase tracking-wider sv-muted">{label}</span><Icon size={16} className="sv-accent" /></div><p className="mt-3 text-2xl font-semibold tabular-nums sv-text">{value}</p><p className="mt-1 text-[10px] sv-muted">{detail}</p></div>;
 }
 
-export default function Discovery({ game = 'cs2', signals = [], counts = {}, sources = [], generatedAt }) {
+export default function Discovery({ game = 'cs2', signals = [], counts = {}, sources = [], generatedAt, externalEvents = [] }) {
     const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState('score');
@@ -38,6 +38,23 @@ export default function Discovery({ game = 'cs2', signals = [], counts = {}, sou
                 <Stat label="Supply changes" value={counts.supply || 0} detail="Current listings vs 30-day snapshots" icon={ArrowDownUp} />
                 <Stat label="Price divergence" value={counts.divergence || 0} detail="Same-currency quote dispersion" icon={Compass} />
             </section>
+
+            {game === 'cs2' && <section className="sv-surface rounded-2xl p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                    <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] sv-accent">External intelligence · Official source</p><h2 className="mt-1 text-lg font-semibold sv-text">CS2 announcements & events</h2><p className="mt-1 text-xs sv-muted">Relevant posts from the official Steam News feed, collected and timestamped by SkinBuddy.</p></div>
+                    <div className="text-[10px] sv-muted">{externalEvents.length} relevant posts stored</div>
+                </div>
+                <div className="mt-4 grid gap-2 lg:grid-cols-2">
+                    {externalEvents.length ? externalEvents.map(event => <article key={event.id} className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-3">
+                        <div className="flex flex-wrap items-center gap-2 text-[9px] uppercase tracking-wider sv-muted"><span className="rounded-md border sv-border px-2 py-1">Steam News</span><span>{event.category.replace('_', ' ')}</span><span>Relevance {event.relevance_score}/100</span><span>{event.published_at ? new Date(event.published_at).toLocaleDateString() : 'Date unavailable'}</span></div>
+                        <h3 className="mt-2 text-sm font-semibold sv-text">{event.title}</h3>
+                        {event.summary && <p className="mt-1 line-clamp-3 text-xs leading-5 sv-muted">{event.summary}</p>}
+                        <div className="mt-2 flex flex-wrap gap-1">{(event.matched_terms || []).slice(0, 5).map(term => <span key={term} className="rounded bg-[var(--sv-surface)] px-2 py-1 text-[9px] sv-muted">{term}</span>)}</div>
+                        {event.url && <a href={event.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[10px] font-semibold sv-accent">Read original announcement <ArrowUpRight size={12} /></a>}
+                    </article>) : <div className="rounded-xl border border-dashed sv-border p-7 text-center lg:col-span-2"><p className="text-sm font-semibold sv-text">No relevant Steam announcements stored yet</p><p className="mt-1 text-xs sv-muted">Run the Steam news sync command once, or wait for the scheduled collector.</p></div>}
+                </div>
+                <p className="mt-3 text-[10px] leading-5 sv-muted">Relevance is assigned by transparent keyword matching, not AI fact-checking. These posts are potential context, not proof of an item-price catalyst.</p>
+            </section>}
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
                 <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
