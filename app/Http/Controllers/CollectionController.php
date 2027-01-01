@@ -29,6 +29,17 @@ class CollectionController extends Controller
                 });
             })
             ->orderBy('name')
+            ->addSelect([
+                'fallback_image_url' => DB::table('market_items')
+                    ->join('collection_market_item', 'collection_market_item.market_item_id', '=', 'market_items.id')
+                    ->select('market_items.image_url')
+                    ->whereColumn('collection_market_item.collection_id', 'collections.id')
+                    ->where('market_items.game', $game)
+                    ->whereNotNull('market_items.image_url')
+                    ->where('market_items.image_url', '<>', '')
+                    ->orderBy('market_items.id')
+                    ->limit(1),
+            ])
             ->get([
                 'id',
                 'name',
@@ -75,6 +86,15 @@ class CollectionController extends Controller
             },
         ]);
 
+        $fallbackImageUrl = DB::table('market_items')
+            ->join('collection_market_item', 'collection_market_item.market_item_id', '=', 'market_items.id')
+            ->where('collection_market_item.collection_id', $collection->id)
+            ->where('market_items.game', $game)
+            ->whereNotNull('market_items.image_url')
+            ->where('market_items.image_url', '<>', '')
+            ->orderBy('market_items.id')
+            ->value('market_items.image_url');
+
         return Inertia::render('Collections/Show', [
             'game' => $game,
 
@@ -82,7 +102,7 @@ class CollectionController extends Controller
                 'id' => $collection->id,
                 'name' => $collection->name,
                 'slug' => $collection->slug,
-                'image_url' => $collection->image_url,
+                'image_url' => $collection->image_url ?: $fallbackImageUrl,
             ],
 
             'skins' => $collection->marketItems->map(fn ($item) => [
