@@ -18,6 +18,7 @@ class MarketItemController extends Controller
         $history = $marketItem->priceHistory()
             ->where('provider', $marketItem->source ?? 'Skinport')
             ->where('currency', $marketItem->currency ?? 'DKK')
+            ->where('quantity', '>=', 5)
             ->orderBy('recorded_at')
             ->get([
                 'price',
