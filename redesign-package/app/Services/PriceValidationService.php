@@ -94,6 +94,15 @@ class PriceValidationService
             ];
         }
 
+        if (!$item->last_updated || $item->last_updated->lessThan(now()->subDay())) {
+            return [
+                'status' => 'uncertain',
+                'reference_price' => null,
+                'difference_percent' => null,
+                'reason' => 'The marketplace quote is older than 24 hours.',
+            ];
+        }
+
         $knownFlag = MarketPriceFlag::query()
             ->where('market_item_id', $item->id)
             ->where('provider', $provider)
