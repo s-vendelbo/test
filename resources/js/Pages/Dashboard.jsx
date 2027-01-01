@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import useCurrency from '@/hooks/useCurrency';
@@ -15,6 +15,8 @@ import {
     TrendingDown,
     TrendingUp,
     Wallet,
+    Plus,
+    X,
 } from 'lucide-react';
 
 const number = (value) => new Intl.NumberFormat(undefined, {
@@ -65,6 +67,44 @@ function Metric({ label, value, detail, icon: Icon, tone = 'default', href }) {
         <Link href={href} className="sb-dashboard-metric sb-dashboard-metric-clickable">{content}</Link>
     ) : (
         <div className="sb-dashboard-metric">{content}</div>
+    );
+}
+
+const dashboardBlockCatalog = {
+    steam: [
+        { id: 'steam-metrics', label: 'Inventory overview' },
+        { id: 'steam-holdings', label: 'Largest holdings' },
+        { id: 'steam-breakdowns', label: 'Inventory breakdowns' },
+        { id: 'steam-note', label: 'Valuation notes' },
+    ],
+    market: [
+        { id: 'market-pulse', label: 'Market pulse' },
+        { id: 'market-supply', label: 'Most listed items' },
+        { id: 'market-movers', label: 'Price movers' },
+        { id: 'market-forecasts', label: 'Market forecasts' },
+        { id: 'market-collections', label: 'Collections' },
+        { id: 'market-note', label: 'Market notes' },
+    ],
+};
+
+function DashboardBlock({ id, title, visible, editing, onHide, children }) {
+    if (!visible) return null;
+
+    return (
+        <div className="relative min-w-0">
+            {editing && (
+                <button
+                    type="button"
+                    onClick={() => onHide(id)}
+                    aria-label={`Hide ${title}`}
+                    title={`Hide ${title}`}
+                    className="sb-dashboard-block-hide"
+                >
+                    <X size={13} /> Hide
+                </button>
+            )}
+            {children}
+        </div>
     );
 }
 
@@ -214,6 +254,37 @@ export default function Dashboard({
     const { formatMoney } = useCurrency();
     const isSteam = game === 'steam';
     const [collectionSort, setCollectionSort] = useState('popular');
+    const [customizing, setCustomizing] = useState(false);
+    const [showAddMenu, setShowAddMenu] = useState(false);
+    const [hiddenByGame, setHiddenByGame] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('skinbuddy-dashboard-layouts') || '{}');
+        } catch {
+            return {};
+        }
+    });
+    const hiddenBlocks = hiddenByGame[game] || [];
+    const blockCatalog = isSteam ? dashboardBlockCatalog.steam : dashboardBlockCatalog.market;
+    const availableBlocks = blockCatalog.filter(block => hiddenBlocks.includes(block.id));
+
+    useEffect(() => {
+        localStorage.setItem('skinbuddy-dashboard-layouts', JSON.stringify(hiddenByGame));
+    }, [hiddenByGame]);
+
+    const hideBlock = (id) => {
+        setHiddenByGame(current => ({
+            ...current,
+            [game]: [...new Set([...(current[game] || []), id])],
+        }));
+    };
+
+    const restoreBlock = (id) => {
+        setHiddenByGame(current => ({
+            ...current,
+            [game]: (current[game] || []).filter(blockId => blockId !== id),
+        }));
+        setShowAddMenu(false);
+    };
 
     const mostListed = marketOverview.mostListed || [];
     const gainers = marketOverview.gainers || [];
@@ -276,17 +347,58 @@ export default function Dashboard({
                         <span>{isSteam ? 'Pricing coverage shown separately' : 'Forecasts are not guaranteed outcomes'}</span>
                     </div>
                 </header>
+                <div className="sb-dashboard-customize">
+                    <div>
+                        <p className="text-xs font-semibold sv-text">Your dashboard</p>
+                        <p className="mt-1 text-[10px] sv-muted">Keep the sections you use. Add them back whenever you need.</p>
+                    </div>
+                    <div className="relative flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setCustomizing(value => !value)}
+                            className="sb-dashboard-customize-toggle"
+                        >
+                            {customizing ? 'Done' : 'Customize'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setShowAddMenu(value => !value)}
+                            aria-label="Add dashboard block"
+                            aria-expanded={showAddMenu}
+                            title="Add a dashboard block"
+                            className="sb-dashboard-add"
+                        >
+                            <Plus size={18} />
+                        </button>
+                        {showAddMenu && (
+                            <div className="sb-dashboard-add-menu">
+                                <p className="px-3 pb-2 text-[9px] font-bold uppercase tracking-[.15em] sv-muted">Available blocks</p>
+                                {availableBlocks.length ? availableBlocks.map(block => (
+                                    <button key={block.id} type="button" onClick={() => restoreBlock(block.id)}>
+                                        <Plus size={13} /> {block.label}
+                                    </button>
+                                )) : (
+                                    <p className="px-3 py-2 text-xs sv-muted">All available blocks are already on your dashboard.</p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
 
                 {isSteam ? (
                     <>
-                        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <DashboardBlock id="steam-metrics" title="Inventory overview" visible={!hiddenBlocks.includes('steam-metrics')} editing={customizing} onHide={hideBlock}>
+<section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <Metric label="Estimated inventory value" value={formatMoney(stats.collection_value_dkk || 0)} detail="Based on available current market prices" icon={Wallet} href="/steam-community/portfolio" />
                             <Metric label="Inventory entries" value={number(inventoryEntries)} detail={`${number(stats.total_quantity)} total units across your inventory`} icon={Boxes} />
                             <Metric label="Pricing coverage" value={`${pricingCoverage.toFixed(1)}%`} detail={`${number(pricedEntries)} priced · ${number(stats.unpriced_items)} without a price`} icon={ChartNoAxesCombined} />
                             <Metric label="Priced entries" value={number(pricedEntries)} detail="Entries with an available market price" icon={Package} />
                         </section>
+</DashboardBlock>
 
-                        <section className="sb-deferred-section">
+                        <DashboardBlock id="steam-holdings" title="Largest holdings" visible={!hiddenBlocks.includes('steam-holdings')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section">
                             <SectionHeading eyebrow="Inventory" title="Largest holdings by estimated value" description="Your highest-value priced inventory entries. Values are estimates, not guaranteed sale proceeds." href="/steam-community/portfolio" action="Manage portfolio" icon={Layers3} />
                             {mostListed.length ? (
                                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
@@ -294,23 +406,29 @@ export default function Dashboard({
                                 </div>
                             ) : <EmptyState>No priced Steam inventory entries are available yet.</EmptyState>}
                         </section>
+</DashboardBlock>
 
-                        <section className="sb-deferred-section grid gap-4 xl:grid-cols-2">
+                        <DashboardBlock id="steam-breakdowns" title="Inventory breakdowns" visible={!hiddenBlocks.includes('steam-breakdowns')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section grid gap-4 xl:grid-cols-2">
                             <BreakdownPanel title="Inventory by category" description="Estimated value grouped by item type." rows={categoryBreakdown} labelKey="category" formatMoney={formatMoney} />
                             <BreakdownPanel title="Inventory by game" description="Estimated value grouped by the associated game." rows={gameBreakdown} labelKey="game" formatMoney={formatMoney} />
                         </section>
+</DashboardBlock>
 
-                        <section className="sb-deferred-section sb-dashboard-note">
+                        <DashboardBlock id="steam-note" title="Valuation notes" visible={!hiddenBlocks.includes('steam-note')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section sb-dashboard-note">
                             <div className="sb-dashboard-note-icon"><Activity size={17} /></div>
                             <div>
                                 <p className="text-xs font-semibold sv-text">Keep value and cash-out expectations separate</p>
                                 <p className="mt-1 text-[11px] leading-5 sv-muted">Inventory value uses available market prices. It does not account for individual sale fees, buyer demand or the price you will necessarily receive when selling.</p>
                             </div>
                         </section>
+</DashboardBlock>
                     </>
                 ) : (
                     <>
-                        <section className="sb-deferred-section">
+                        <DashboardBlock id="market-pulse" title="Market pulse" visible={!hiddenBlocks.includes('market-pulse')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section">
                             <SectionHeading eyebrow="Market pulse" title="A quick read on current activity" description="Counts below describe the items returned in this market snapshot, not the entire market." icon={Activity} />
                             <div className="grid gap-3 sm:grid-cols-3">
                                 <Metric label="Items with listing data" value={number(mostListed.length)} detail="Highest-supply items in this snapshot" icon={Package} href={marketPath} />
@@ -318,8 +436,10 @@ export default function Dashboard({
                                 <Metric label="Active forecasts" value={number(forecasts.length)} detail="Pending model predictions with positive expected net profit" icon={BrainCircuit} href={`/${game}/analytics`} />
                             </div>
                         </section>
+</DashboardBlock>
 
-                        <section className="sb-deferred-section">
+                        <DashboardBlock id="market-supply" title="Most listed items" visible={!hiddenBlocks.includes('market-supply')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section">
                             <SectionHeading eyebrow="Supply" title="Most listed items" description="Items with the highest available listing quantities." href={marketPath} action="Browse market" icon={Package} />
                             {mostListed.length ? (
                                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
@@ -327,8 +447,10 @@ export default function Dashboard({
                                 </div>
                             ) : <EmptyState>No listing data is available yet.</EmptyState>}
                         </section>
+</DashboardBlock>
 
-                        <section className="sb-deferred-section grid gap-5 xl:grid-cols-2">
+                        <DashboardBlock id="market-movers" title="Price movers" visible={!hiddenBlocks.includes('market-movers')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section grid gap-5 xl:grid-cols-2">
                             <div className="min-w-0">
                                 <SectionHeading eyebrow="24-hour movement" title="Top gainers" description="Largest positive price changes in the available history window." href={`/${game}/analytics`} icon={TrendingUp} />
                                 {gainers.length ? <div className="flex gap-3 overflow-x-auto pb-3">{gainers.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} mode="movement" />)}</div> : <EmptyState>No positive price movements are available right now.</EmptyState>}
@@ -338,18 +460,22 @@ export default function Dashboard({
                                 {losers.length ? <div className="flex gap-3 overflow-x-auto pb-3">{losers.map((item) => <ItemCard key={item.id} item={item} game={game} formatMoney={formatMoney} mode="movement" />)}</div> : <EmptyState>No negative price movements are available right now.</EmptyState>}
                             </div>
                         </section>
+</DashboardBlock>
 
                         {forecasts.length > 0 && (
-                            <section className="sb-deferred-section">
+                            <DashboardBlock id="market-forecasts" title="Market forecasts" visible={!hiddenBlocks.includes('market-forecasts')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section">
                                 <SectionHeading eyebrow="Model output" title="Market forecasts" description="Predictions are model estimates, separate from recorded market prices and never guaranteed outcomes." href={`/${game}/analytics`} action="Review analysis" icon={BrainCircuit} />
                                 <div className="flex gap-3 overflow-x-auto pb-3">
                                     {forecasts.map((item) => <ForecastCard key={item.id} item={item} game={game} formatMoney={formatMoney} />)}
                                 </div>
                             </section>
+</DashboardBlock>
                         )}
 
                         {collections.length > 0 && (
-                            <section className="sb-deferred-section">
+                            <DashboardBlock id="market-collections" title="Collections" visible={!hiddenBlocks.includes('market-collections')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section">
                                 <SectionHeading eyebrow="Explore" title="Collections" description="Browse items grouped by their original collection." href={`/${game}/collections`} action="All collections" icon={Layers3} />
                                 <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                                     <label className="flex items-center gap-2 text-[11px] sv-muted">
@@ -372,15 +498,18 @@ export default function Dashboard({
                                     ))}
                                 </div>
                             </section>
+</DashboardBlock>
                         )}
 
-                        <section className="sb-deferred-section sb-dashboard-note">
+                        <DashboardBlock id="market-note" title="Market notes" visible={!hiddenBlocks.includes('market-note')} editing={customizing} onHide={hideBlock}>
+<section className="sb-deferred-section sb-dashboard-note">
                             <div className="sb-dashboard-note-icon"><Activity size={17} /></div>
                             <div>
                                 <p className="text-xs font-semibold sv-text">Read market signals in context</p>
                                 <p className="mt-1 text-[11px] leading-5 sv-muted">Listing quantity shows available supply, historical price movement shows what has changed, and model forecasts show an estimate of what may happen. None of these alone guarantees liquidity or a future selling price.</p>
                             </div>
                         </section>
+</DashboardBlock>
                     </>
                 )}
 
