@@ -6,6 +6,7 @@ import useCurrency from '@/hooks/useCurrency';
 import {
     Activity,
     BrainCircuit,
+    Compass,
     Bell,
     Bookmark,
     BriefcaseBusiness,
@@ -54,6 +55,7 @@ const navigation = [
         label: 'ADVANCED',
         items: [
             { label: 'Advanced terminal', href: '/advanced', icon: CandlestickChart },
+            { label: 'Market Discovery', href: '/market-discovery', icon: Compass },
             { label: 'AI Investment Intelligence', href: '/investment-intelligence', icon: BrainCircuit },
         ],
     },
