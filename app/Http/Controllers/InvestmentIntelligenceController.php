@@ -39,6 +39,10 @@ class InvestmentIntelligenceController extends Controller
             'net_roi_sum' => 0.0,
             'net_roi_count' => 0,
             'positive_return_count' => 0,
+            'target_hit_count' => 0,
+            'target_count' => 0,
+            'model_beats_baseline_count' => 0,
+            'baseline_count' => 0,
         ]])->all();
 
         InvestmentReportOpportunity::query()
@@ -72,6 +76,14 @@ class InvestmentIntelligenceController extends Controller
                             $accuracy[$horizon]['net_roi_count']++;
                             if ($roi > 0) $accuracy[$horizon]['positive_return_count']++;
                         }
+                        if (array_key_exists('target_hit', $result) && $result['target_hit'] !== null) {
+                            $accuracy[$horizon]['target_count']++;
+                            if ($result['target_hit']) $accuracy[$horizon]['target_hit_count']++;
+                        }
+                        if (array_key_exists('model_beats_entry_price_baseline', $result) && $result['model_beats_entry_price_baseline'] !== null) {
+                            $accuracy[$horizon]['baseline_count']++;
+                            if ($result['model_beats_entry_price_baseline']) $accuracy[$horizon]['model_beats_baseline_count']++;
+                        }
                     }
                 }
             });
@@ -84,6 +96,10 @@ class InvestmentIntelligenceController extends Controller
                 'directional_accuracy_percent' => $stats['direction_count'] ? round(($stats['direction_correct'] / $stats['direction_count']) * 100, 2) : null,
                 'average_actual_net_roi' => $stats['net_roi_count'] ? round($stats['net_roi_sum'] / $stats['net_roi_count'], 2) : null,
                 'positive_net_return_percent' => $stats['net_roi_count'] ? round(($stats['positive_return_count'] / $stats['net_roi_count']) * 100, 2) : null,
+                'target_hit_percent' => $stats['target_count'] ? round(($stats['target_hit_count'] / $stats['target_count']) * 100, 2) : null,
+                'target_evaluated' => $stats['target_count'],
+                'model_beats_baseline_percent' => $stats['baseline_count'] ? round(($stats['model_beats_baseline_count'] / $stats['baseline_count']) * 100, 2) : null,
+                'baseline_evaluated' => $stats['baseline_count'],
             ];
         })->all();
 
