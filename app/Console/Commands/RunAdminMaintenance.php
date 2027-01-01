@@ -23,7 +23,7 @@ class RunAdminMaintenance extends Command
 
         // Process exactly one step per scheduler invocation. This lets the PHP process
         // exit between imports so memory from a large API response is reclaimed.
-        if (!Cache::add('admin.maintenance.runner', true, now()->addMinutes(15))) {
+        if (!Cache::add('admin.maintenance.runner', true, now()->addMinutes(30))) {
             return self::SUCCESS;
         }
 
