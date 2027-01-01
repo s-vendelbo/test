@@ -21,6 +21,8 @@ class PortfolioAccountingService
             ->when($game !== null, fn ($query) => $query->where('game', $game))
             ->orderBy('id')->get();
 
+        $trustedListings = $this->trustedListingCounts($skins);
+
         $transactions = $user->transactions()
             ->whereIn('type', ['purchase', 'sale'])
             ->when($game !== null, fn ($query) => $query->where('game', $game))
@@ -108,13 +110,32 @@ class PortfolioAccountingService
                 )
                 : null;
 
+$listingKey = ($skin->game ?: 'cs2') . '|' . ($skin->market_hash_name ?: '');
+$listingCount = (int) ($trustedListings[$listingKey] ?? 0);
+$priceIsRecent = $skin->price_verified_at !== null
+    && $skin->price_verified_at->greaterThanOrEqualTo(now()->subDay());
+
 $hasCurrentPrice = $skin->status === 'owned'
     && $skin->last_trusted_price !== null
-    && $skin->price_status === 'verified';
+    && $skin->price_status === 'verified'
+    && $listingCount >= 5
+    && $priceIsRecent;
 
 $currentPrice = $hasCurrentPrice
     ? (float) $skin->last_trusted_price
     : null;
+
+if (!$hasCurrentPrice) {
+    $skin->setAttribute('current_price', null);
+    $skin->setAttribute('last_trusted_price', null);
+    $skin->setAttribute('price_status', 'uncertain');
+    $skin->setAttribute(
+        'price_flag_reason',
+        $listingCount < 5
+            ? 'A valuation requires at least five active marketplace listings.'
+            : 'The last verified valuation is older than 24 hours or is not verified.'
+    );
+}
 if ($hasCurrentPrice) {
     $currentValue += $currentPrice;
 }
@@ -283,9 +304,12 @@ if ($hasCurrentPrice) {
 'last_trusted_price',
 'price_status',
 'price_updated_at',
+'price_verified_at',
 'current_price_currency',
             ])
             ->orderBy('id')->get()->reject(fn ($skin) => $skin->tradable === false && $skin->marketable === false && $skin->trade_protected !== true)->values();
+
+        $trustedListings = $this->trustedListingCounts($skins);
 
         $aggregateTransactions = function (string $type) use ($user, $game) {
             return DB::table('transactions')
@@ -356,13 +380,32 @@ if ($hasCurrentPrice) {
                 ? (float) $sale->total_proceeds
                 : null;
 
-           $hasCurrentPrice = $skin->status === 'owned'
+           $listingKey = ($skin->game ?: 'cs2') . '|' . ($skin->market_hash_name ?: '');
+$listingCount = (int) ($trustedListings[$listingKey] ?? 0);
+$priceIsRecent = $skin->price_verified_at !== null
+    && $skin->price_verified_at->greaterThanOrEqualTo(now()->subDay());
+
+$hasCurrentPrice = $skin->status === 'owned'
     && $skin->last_trusted_price !== null
-    && $skin->price_status === 'verified';
+    && $skin->price_status === 'verified'
+    && $listingCount >= 5
+    && $priceIsRecent;
 
 $currentPrice = $hasCurrentPrice
     ? (float) $skin->last_trusted_price
     : null;
+
+if (!$hasCurrentPrice) {
+    $skin->setAttribute('current_price', null);
+    $skin->setAttribute('last_trusted_price', null);
+    $skin->setAttribute('price_status', 'uncertain');
+    $skin->setAttribute(
+        'price_flag_reason',
+        $listingCount < 5
+            ? 'A valuation requires at least five active marketplace listings.'
+            : 'The last verified valuation is older than 24 hours or is not verified.'
+    );
+}
 if ($hasCurrentPrice) {
     $currentValue += $currentPrice;
 }
@@ -491,6 +534,37 @@ if ($hasCurrentPrice) {
                     && $incompleteRealizedItems === 0,
             ],
         ];
+    }
+
+
+    /**
+     * Listing depth is checked independently of historical price validation.
+     * A quote is not used in portfolio valuation unless Skinport currently
+     * reports at least five available listings for the exact game/item.
+     */
+    private function trustedListingCounts(Collection $skins): array
+    {
+        $names = $skins->pluck('market_hash_name')->filter()->unique()->values();
+        $games = $skins->pluck('game')->filter()->unique()->values();
+
+        if ($names->isEmpty() || $games->isEmpty()) {
+            return [];
+        }
+
+        return DB::table('market_items')
+            ->whereIn('game', $games)
+            ->whereIn('market_hash_name', $names)
+            ->where('source', 'Skinport')
+            ->where('currency', 'DKK')
+            ->whereNotNull('quantity')
+            ->where('quantity', '>=', 5)
+            ->whereNotNull('min_price')
+            ->where('min_price', '>', 0)
+            ->get(['game', 'market_hash_name', 'quantity'])
+            ->mapWithKeys(fn ($item) => [
+                $item->game . '|' . $item->market_hash_name => (int) $item->quantity,
+            ])
+            ->all();
     }
 
 }
