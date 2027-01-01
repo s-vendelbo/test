@@ -162,7 +162,6 @@ if ($pricingHealth['total_items'] > 0) {
 
     $portfolioSnapshots = PortfolioSnapshot::query()
         ->where('user_id', $user->id)
-        ->where('game', $request->segment(1) ?: 'cs2')
         ->where('pricing_version', 2)
         ->where('snapshot_date', '>=', now()->subYear()->toDateString())
         ->orderBy('snapshot_date')
