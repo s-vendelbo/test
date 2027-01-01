@@ -348,3 +348,9 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - The AI Investment Intelligence page now calculates 7-, 30- and 90-day forecast accuracy across the full archived report history for the selected game, rather than only the currently selected weekly report.
 - Displays evaluated sample counts, unavailable outcomes, average absolute forecast error, directional accuracy, average realised net ROI and the share of evaluated outcomes with positive net returns.
 - Metrics are historical sample statistics, not calibrated probabilities or guarantees. They mature as target dates pass and valid price observations become available.
+
+
+### Market Discovery
+- Adds a game-aware Market Discovery page with a signal queue for recent price momentum, listing-supply shifts, 90-day drawdowns and cross-market quote divergence.
+- Uses only fresh stored market quotes and retained price history, excludes unresolved suspicious observations, and compares cross-market prices only for matching item names and currencies.
+- Signals are research leads, not forecasts or arbitrage claims. The current view does not yet ingest news, social media or external event feeds; those require separately sourced, timestamped integrations.
