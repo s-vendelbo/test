@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\SteamCommunityMarketItem;
 use App\Models\SteamCommunityPortfolioSnapshot;
 use Illuminate\Support\Facades\DB;
 
@@ -15,16 +16,28 @@ class SteamCommunityPortfolioSnapshotService
             ->where('context_id', '6')
             ->get();
 
-        $pricedItems = $items->filter(
-            fn ($item) => $item->market_price_dkk !== null
-        );
+        $trustedMarketNames = SteamCommunityMarketItem::query()
+            ->where('app_id', '753')
+            ->whereIn('market_hash_name', $items->pluck('market_hash_name')->filter()->unique())
+            ->where('sell_listings', '>=', 5)
+            ->where('last_synced_at', '>=', now()->subDay())
+            ->pluck('market_hash_name')
+            ->flip();
+
+        $hasTrustedPrice = fn ($item) =>
+            $item->market_price_dkk !== null
+            && $item->market_price_updated_at !== null
+            && $item->market_price_updated_at->greaterThanOrEqualTo(now()->subDay())
+            && $trustedMarketNames->has($item->market_hash_name);
+
+        $pricedItems = $items->filter($hasTrustedPrice);
 
         $totalQuantity = $items->sum(
             fn ($item) => (int) $item->quantity
         );
 
         $collectionValue = $items->sum(
-            fn ($item) => (float) ($item->market_price_dkk ?? 0)
+            fn ($item) => ($hasTrustedPrice($item) ? (float) $item->market_price_dkk : 0)
                 * (int) $item->quantity
         );
 
