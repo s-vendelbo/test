@@ -108,22 +108,37 @@ class AdvancedController extends Controller
         })->values();
 
         $closes = [];
-        foreach ($candles as $index => $candle) {
-            $closes[] = (float) $candle['close'];
-            $candles[$index]['sma_7'] = count($closes) >= 7 ? array_sum(array_slice($closes, -7)) / 7 : null;
-            $candles[$index]['sma_20'] = count($closes) >= 20 ? array_sum(array_slice($closes, -20)) / 20 : null;
-            $candles[$index]['rsi_14'] = null;
+        $enrichedCandles = [];
 
-            if (count($closes) >= 15) {
+        foreach ($candles as $candle) {
+            $closes[] = (float) $candle['close'];
+            $closeCount = count($closes);
+
+            $candle['sma_7'] = $closeCount >= 7
+                ? array_sum(array_slice($closes, -7)) / 7
+                : null;
+            $candle['sma_20'] = $closeCount >= 20
+                ? array_sum(array_slice($closes, -20)) / 20
+                : null;
+            $candle['rsi_14'] = null;
+
+            if ($closeCount >= 15) {
                 $changes = [];
-                for ($i = count($closes) - 14; $i < count($closes); $i++) {
+                for ($i = $closeCount - 14; $i < $closeCount; $i++) {
                     $changes[] = $closes[$i] - $closes[$i - 1];
                 }
+
                 $gains = array_sum(array_map(fn ($change) => max(0, $change), $changes)) / 14;
                 $losses = array_sum(array_map(fn ($change) => max(0, -$change), $changes)) / 14;
-                $candles[$index]['rsi_14'] = $losses == 0 ? 100 : 100 - (100 / (1 + ($gains / $losses)));
+                $candle['rsi_14'] = $losses == 0
+                    ? 100
+                    : 100 - (100 / (1 + ($gains / $losses)));
             }
+
+            $enrichedCandles[] = $candle;
         }
+
+        $candles = collect($enrichedCandles);
 
         return Inertia::render('Advanced/Index', [
             'game' => $game,
