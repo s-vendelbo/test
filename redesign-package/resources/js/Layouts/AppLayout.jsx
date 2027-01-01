@@ -459,7 +459,7 @@ function AccountMenu({ user, selectedGame = 'cs2' }) {
     );
 }
 
-function NotificationDropdown({ game = 'cs2', alerts = [], unreadCount = 0, onClose }) {
+function NotificationDropdown({ game = 'cs2', alerts = [], unreadCount = 0, onClose, formatMoney }) {
     const dropdownRef = useRef(null);
 
     useEffect(() => {
@@ -884,6 +884,7 @@ const switchGame = (game) => {
                                     alerts={notificationAlerts}
                                     unreadCount={alertCount}
                                     onClose={closeNotifications}
+                                    formatMoney={formatMoney}
                                 />
                             )}
                         </div>
