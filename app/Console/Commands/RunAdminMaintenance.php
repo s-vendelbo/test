@@ -38,6 +38,7 @@ class RunAdminMaintenance extends Command
             ['label' => 'Market cache refresh', 'command' => 'market:warm-cache'],
             ['label' => 'Watchlist price alerts', 'command' => 'prices:check-alerts'],
             ['label' => 'Steam News external intelligence', 'command' => 'intelligence:sync-steam-news'],
+            ['label' => 'Evaluate 7/30/90-day investment forecasts', 'command' => 'investment:evaluate'],
         ];
 
         $status = Cache::get('admin.maintenance.status', []);
