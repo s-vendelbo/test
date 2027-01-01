@@ -347,8 +347,8 @@ export default function Dashboard({
                         </Link>
                     </div>
                     <div className="sb-dashboard-hero-foot">
-                        <span>{isSteam ? 'Inventory value is an estimate' : 'Market prices are indicative'}</span>
-                        <span>{isSteam ? 'Pricing coverage shown separately' : 'Forecasts are not guaranteed outcomes'}</span>
+                        <span>{isSteam ? 'Inventory value is an estimate' : 'Quotes require at least five active listings'}</span>
+                        <span>{isSteam ? 'Prices require five fresh Steam Market listings' : 'Forecasts are not guaranteed outcomes'}</span>
                     </div>
                 </header>
                 <div className="sb-dashboard-customize">
