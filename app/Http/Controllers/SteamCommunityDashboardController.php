@@ -25,7 +25,6 @@ class SteamCommunityDashboardController extends Controller
                 'quantity',
                 'market_price_dkk',
                 'market_price_updated_at',
-                'market_hash_name',
                 'type',
                 'tags',
             ])
