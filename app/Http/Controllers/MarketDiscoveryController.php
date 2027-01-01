@@ -92,8 +92,32 @@ class MarketDiscoveryController extends Controller
             $supplyChange = $supplyAverage > 0 && (int) $item->quantity > 0 ? (((int) $item->quantity / $supplyAverage) - 1) * 100 : null;
             $cross = $crossMarket[mb_strtolower($item->market_hash_name) . '|' . ($item->currency ?: '')] ?? null;
 
+            // Compare the current ask with the median of recent daily observations.
+            // A deviation is a review flag, not proof that the provider quote is wrong.
+            $baselinePrices = $daily
+                ->filter(fn ($row, $day) => $day >= now()->subDays(30)->toDateString())
+                ->pluck('price')->map(fn ($value) => (float) $value)->filter(fn ($value) => $value > 0)->values()->all();
+            $baselineMedian = count($baselinePrices) >= 5 ? $this->median($baselinePrices) : null;
+            $baselineDeviation = $baselineMedian > 0
+                ? (($current / $baselineMedian) - 1) * 100
+                : null;
+            $quoteAgeHours = $item->last_updated
+                ? round($item->last_updated->diffInMinutes(now()) / 60, 1)
+                : null;
+            $historyDays = $daily->count();
+            $quality = $historyDays >= 20 && $quoteAgeHours !== null && $quoteAgeHours <= 6
+                ? 'strong'
+                : ($historyDays >= 8 && $quoteAgeHours !== null && $quoteAgeHours <= 24 ? 'limited' : 'weak');
+
             $tags = [];
             $score = 0;
+            if ($baselineDeviation !== null && abs($baselineDeviation) >= 35) {
+                $tags[] = [
+                    'type' => 'price_anomaly',
+                    'label' => $baselineDeviation > 0 ? 'Quote far above recent median' : 'Quote far below recent median',
+                    'value' => round($baselineDeviation, 2),
+                ];
+            }
             if ($momentum7 !== null && abs($momentum7) >= 3) {
                 $tags[] = ['type' => 'momentum', 'label' => $momentum7 > 0 ? 'Positive momentum' : 'Negative momentum', 'value' => round($momentum7, 2)];
                 $score += min(25, abs($momentum7) * 0.8);
@@ -121,7 +145,12 @@ class MarketDiscoveryController extends Controller
                 'quantity' => $item->quantity,
                 'source' => $item->source,
                 'updated_at' => $item->last_updated,
-                'history_observations' => $daily->count(),
+                'history_observations' => $history->count(),
+                'history_days' => $historyDays,
+                'quote_age_hours' => $quoteAgeHours,
+                'data_quality' => $quality,
+                'baseline_median' => $baselineMedian === null ? null : round($baselineMedian, 4),
+                'baseline_deviation_percent' => $baselineDeviation === null ? null : round($baselineDeviation, 2),
                 'momentum_7d_percent' => $momentum7 === null ? null : round($momentum7, 2),
                 'history_high' => $high,
                 'history_low' => $low,
@@ -140,6 +169,9 @@ class MarketDiscoveryController extends Controller
             'momentum' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'momentum'))),
             'supply' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'supply'))),
             'divergence' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'divergence'))),
+            'price_anomalies' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'price_anomaly'))),
+            'strong_quality' => count(array_filter($signals, fn ($row) => $row['data_quality'] === 'strong')),
+            'weak_quality' => count(array_filter($signals, fn ($row) => $row['data_quality'] === 'weak')),
         ];
 
         $externalEvents = $game === 'cs2'
