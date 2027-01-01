@@ -79,6 +79,7 @@ class MarketIntelligenceController extends Controller
 
         $movementBase = MarketItem::query()
             ->where('market_items.game', $game)
+            ->where('market_items.quantity', '>=', 5)
             ->joinSub($latestHistory, 'history', function ($join) {
                 $join->on(
                     'history.market_item_id',
@@ -150,6 +151,7 @@ class MarketIntelligenceController extends Controller
             function () use ($oneDayAgo, $excludeSuspicious, $game) {
                 $query = MarketItem::query()
                     ->where('market_items.game', $game)
+                    ->where('market_items.quantity', '>=', 5)
                     ->join('market_price_histories', function ($join) {
                         $join->on(
                             'market_price_histories.market_item_id',
