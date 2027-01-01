@@ -196,6 +196,7 @@ export default function Portfolio({
     performers = {},
     history = [],
     activities = [],
+    steamAccount = {},
 }) {
     const { formatMoney, currency } = useCurrency();
 
@@ -1043,6 +1044,40 @@ const safeCollectionPage = Math.min(
                                         ? 'Explore your Community items, check available market prices and keep track of what is and is not priced.'
                                         : 'Track market value, invested capital and item performance in one place. Estimated resale value is kept separate from recorded profit and loss.'}
                                 </p>
+                                {skins.length === 0 && (
+                                    <div className="mt-6 rounded-2xl border border-[var(--sv-accent)]/20 bg-[var(--sv-accent-soft)] p-4">
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                            <div>
+                                                <p className="text-sm font-semibold sv-text">
+                                                    {steamAccount.connected
+                                                        ? 'No inventory items have been synced for this workspace yet.'
+                                                        : 'Connect your Steam account to load this inventory.'}
+                                                </p>
+                                                <p className="mt-1 max-w-2xl text-xs leading-5 sv-muted">
+                                                    {game === 'steam'
+                                                        ? 'This is your Steam Community inventory (app 753, context 6), separate from CS2, Rust and TF2 game inventories.'
+                                                        : `This workspace reads your ${game.toUpperCase()} Steam game inventory. Sync it after connecting Steam, and make sure the game inventory is public.`}
+                                                </p>
+                                            </div>
+                                            {steamAccount.connected ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => router.post(game === 'steam' ? '/steam/community-sync' : '/steam/sync', game === 'steam' ? {} : { game })}
+                                                    className="inline-flex shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+                                                >
+                                                    Sync {game === 'steam' ? 'Steam Community' : game.toUpperCase()} inventory
+                                                </button>
+                                            ) : (
+                                                <Link
+                                                    href="/steam"
+                                                    className="inline-flex shrink-0 items-center justify-center rounded-xl border sv-border bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+                                                >
+                                                    Connect Steam
+                                                </Link>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                                 <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium">
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{metrics.total_items ?? skins.length} items tracked</span>
                                     <span className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 sv-text">{number(pricedCoverage)}% priced coverage</span>
