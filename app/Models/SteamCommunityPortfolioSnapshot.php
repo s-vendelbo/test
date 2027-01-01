@@ -17,6 +17,7 @@ class SteamCommunityPortfolioSnapshot extends Model
         'unpriced_items',
         'pricing_coverage',
         'snapshot_at',
+        'pricing_version',
     ];
 
     protected $casts = [
@@ -28,6 +29,7 @@ class SteamCommunityPortfolioSnapshot extends Model
         'unpriced_items' => 'integer',
         'pricing_coverage' => 'decimal:1',
         'snapshot_at' => 'datetime',
+        'pricing_version' => 'integer',
     ];
 
     public function user(): BelongsTo
