@@ -17,6 +17,7 @@ class PortfolioSnapshot extends Model
         'realized_profit_dkk',
         'owned_items',
         'priced_items',
+        'pricing_version',
     ];
 
     protected function casts(): array
@@ -29,6 +30,7 @@ class PortfolioSnapshot extends Model
             'realized_profit_dkk' => 'decimal:2',
             'owned_items' => 'integer',
             'priced_items' => 'integer',
+            'pricing_version' => 'integer',
         ];
     }
 
