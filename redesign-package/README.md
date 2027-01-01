@@ -342,3 +342,9 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - New files include config/investment.php, the weekly-report migration, report models, research service, AI commentary service, controller, publish command, evaluation command and Inertia page.
 - Apply the new database migration with php artisan migrate. Publish the first report with php artisan investment:publish-weekly --game=cs2 (or --game=all). Laravel's scheduler must be running for weekly publication and daily evaluation to continue automatically.
 - The workspace is research support, not financial advice or a guarantee of future performance. The initial model is a transparent quantitative baseline; it must accumulate evaluated history before its predictive accuracy can be meaningfully assessed.
+
+
+### Forecast Accuracy Lab
+- The AI Investment Intelligence page now calculates 7-, 30- and 90-day forecast accuracy across the full archived report history for the selected game, rather than only the currently selected weekly report.
+- Displays evaluated sample counts, unavailable outcomes, average absolute forecast error, directional accuracy, average realised net ROI and the share of evaluated outcomes with positive net returns.
+- Metrics are historical sample statistics, not calibrated probabilities or guarantees. They mature as target dates pass and valid price observations become available.
