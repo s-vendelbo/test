@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExternalIntelligenceEvent;
 use App\Models\MarketItem;
 use App\Models\MarketPriceHistory;
 use Carbon\Carbon;
@@ -141,7 +142,20 @@ class MarketDiscoveryController extends Controller
             'divergence' => count(array_filter($signals, fn ($row) => collect($row['tags'])->contains('type', 'divergence'))),
         ];
 
+        $externalEvents = $game === 'cs2'
+            ? ExternalIntelligenceEvent::query()
+                ->where('game', 'cs2')
+                ->where('relevance_score', '>=', 35)
+                ->orderByDesc('published_at')
+                ->limit(40)
+                ->get([
+                    'id', 'source', 'category', 'title', 'url', 'summary',
+                    'matched_terms', 'relevance_score', 'published_at', 'captured_at',
+                ])
+            : collect();
+
         return Inertia::render('Market/Discovery', [
+            'externalEvents' => $externalEvents,
             'game' => $game,
             'signals' => array_slice($signals, 0, 60),
             'counts' => $counts,
