@@ -63,6 +63,30 @@ class AdminController extends Controller
                     ->get()
                 : [];
 
+            $gameBreakdown = $available && Schema::hasColumn($table, 'game')
+                ? DB::table($table)
+                    ->select('game')
+                    ->selectRaw('COUNT(*) as total')
+                    ->when($hasPrice, fn ($query) => $query->selectRaw('SUM(CASE WHEN min_price IS NOT NULL AND min_price > 0 THEN 1 ELSE 0 END) as priced'))
+                    ->when($hasUpdated, fn ($query) => $query->selectRaw('SUM(CASE WHEN last_updated IS NOT NULL AND last_updated >= ? THEN 1 ELSE 0 END) as fresh', [now()->subHours(24)]))
+                    ->when($hasUpdated, fn ($query) => $query->selectRaw('SUM(CASE WHEN last_updated IS NULL OR last_updated < ? THEN 1 ELSE 0 END) as stale', [now()->subHours(24)]))
+                    ->groupBy('game')
+                    ->orderBy('game')
+                    ->get()
+                : [];
+
+            $sourceFreshness = $available && Schema::hasColumn($table, 'source') && $hasUpdated
+                ? DB::table($table)
+                    ->select('source')
+                    ->selectRaw('COUNT(*) as total')
+                    ->selectRaw('MAX(last_updated) as latest_update')
+                    ->selectRaw('SUM(CASE WHEN last_updated IS NULL OR last_updated < ? THEN 1 ELSE 0 END) as stale', [now()->subHours(24)])
+                    ->groupBy('source')
+                    ->orderByDesc('total')
+                    ->limit(12)
+                    ->get()
+                : [];
+
             return [
                 'users' => $count('users'),
                 'market_items' => $count('market_items'),
@@ -79,6 +103,8 @@ class AdminController extends Controller
                 'steam_market_updated_at' => $latestTimestamp('steam_community_market_items', 'last_synced_at'),
                 'pricing' => $pricing,
                 'market_sources' => $sources,
+                'market_by_game' => $gameBreakdown,
+                'market_source_freshness' => $sourceFreshness,
                 'generated_at' => now()->toIso8601String(),
             ];
         });
