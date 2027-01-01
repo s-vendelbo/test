@@ -226,13 +226,89 @@ function ProductPreview({ variant, hero = false }) {
         opening: ['Opening research', 'Odds, costs and expected returns'],
         steam: ['Steam inventory', 'Your supported Community items'],
     };
+
     return (
         <div className={`sb-landing-product-preview is-${variant} ${hero ? 'is-hero' : ''}`}>
-            <div className="sb-landing-product-head"><div><small>SKINBUDDY / {variant.toUpperCase()}</small><strong>{titles[variant][0]}</strong><span>{titles[variant][1]}</span></div><i /></div>
-            {variant === 'portfolio' && <><div className="sb-landing-preview-metrics"><div><small>ESTIMATED VALUE</small><b>Portfolio value</b><span>Based on available quotes</span></div><div><small>INVESTED</small><b>Recorded cost</b><span>From your transactions</span></div><div><small>PERFORMANCE</small><b>Realised + unrealised</b><span>Shown separately</span></div></div><div className="sb-landing-preview-chart"><div className="sb-landing-preview-chart-label"><span>Portfolio history</span><span>Value / invested capital</span></div><svg viewBox="0 0 640 150" preserveAspectRatio="none" aria-hidden="true"><path className="chart-grid" d="M0 30H640M0 75H640M0 120H640" /><path className="chart-line-secondary" d="M0 118 C70 105 85 111 140 90 S225 99 275 75 S355 85 410 62 S500 72 550 44 S600 48 640 32" /><path className="chart-line" d="M0 132 C60 128 90 114 140 116 S220 96 275 100 S350 78 410 82 S485 60 550 65 S600 42 640 36" /></svg></div><div className="sb-landing-preview-foot"><span><i /> Market estimate</span><span><i /> Invested capital</span><span>Example layout · no live figures</span></div></>}
-            {variant === 'market' && <><div className="sb-landing-preview-toolbar"><span>Search items</span><span>Game: CS2</span><span>Filters</span></div><div className="sb-landing-preview-table"><div className="table-head"><span>ITEM</span><span>MARKET PRICE</span><span>24H</span><span>HISTORY</span></div>{['Browse item catalogue','Compare marketplace quotes','Review price history','Check quote freshness'].map((label, i) => <div className="table-row" key={label}><i className={`item-swatch swatch-${i}`} /><span>{label}</span><b>{i === 0 ? 'Available' : i === 1 ? 'Sources' : i === 2 ? 'Recorded' : 'Data quality'}</b><em>{i === 3 ? 'Coverage' : 'Explore'}</em></div>)}</div><div className="sb-landing-preview-foot"><span>Listings are not completed sales</span><span>Illustrative interface</span></div></>}
-            {variant === 'opening' && <><div className="sb-landing-preview-tabs"><span className="active">Cases</span><span>Armory</span><span>Capsules</span><span>Souvenir</span></div><div className="sb-landing-opening-card"><div className="opening-art"><PackageOpen size={30} /></div><div><small>CS2 OPENING MODEL</small><strong>Expected return analysis</strong><span>Opening cost · Drop probabilities · Market prices</span></div><div className="opening-status">Coverage check</div></div><div className="sb-landing-opening-bars"><div><span>Probability model</span><b>Odds source and assumptions</b><i><em style={{ width: '84%' }} /></i></div><div><span>Price coverage</span><b>Exact item and wear variants</b><i><em style={{ width: '68%' }} /></i></div></div><div className="sb-landing-preview-foot"><span>Returns withheld when inputs are incomplete</span><span>Illustrative interface</span></div></>}
-            {variant === 'steam' && <><div className="sb-landing-preview-toolbar"><span>Steam Community</span><span>Inventory</span><span>Transactions</span></div><div className="sb-landing-steam-grid">{['Inventory items','Market information','Purchase records','Sale history'].map((label, i) => <div key={label}><span className={`steam-tile steam-tile-${i}`}><Boxes size={18} /></span><b>{label}</b><small>Separate Steam workspace</small></div>)}</div><div className="sb-landing-preview-foot"><span>Supported items only</span><span>Illustrative interface</span></div></>}
+            <div className="sb-landing-product-head">
+                <div>
+                    <small>SKINBUDDY / {variant.toUpperCase()}</small>
+                    <strong>{titles[variant][0]}</strong>
+                    <span>{titles[variant][1]}</span>
+                </div>
+                <span className="sb-landing-demo-badge">SAMPLE DATA</span>
+            </div>
+
+            {variant === 'portfolio' && <>
+                <div className="sb-landing-preview-metrics">
+                    <div><small>ESTIMATED VALUE</small><b>€4,286.70</b><span>Current market estimate</span></div>
+                    <div><small>INVESTED</small><b>€3,740.00</b><span>Recorded purchase cost</span></div>
+                    <div><small>TOTAL RETURN</small><b className="demo-positive">+€546.70 <em>(+14.6%)</em></b><span>Realised + unrealised</span></div>
+                </div>
+                <div className="sb-landing-preview-chart">
+                    <div className="sb-landing-preview-chart-label"><span>Portfolio performance</span><span>Last 30 days · EUR</span></div>
+                    <svg viewBox="0 0 640 150" preserveAspectRatio="none" aria-hidden="true">
+                        <path className="chart-grid" d="M0 30H640M0 75H640M0 120H640" />
+                        <path className="chart-line-secondary" d="M0 118 C70 105 85 111 140 90 S225 99 275 75 S355 85 410 62 S500 72 550 44 S600 48 640 32" />
+                        <path className="chart-line" d="M0 132 C60 128 90 114 140 116 S220 96 275 100 S350 78 410 82 S485 60 550 65 S600 42 640 36" />
+                    </svg>
+                    <div className="sb-landing-chart-axis"><span>1 Dec</span><span>8 Dec</span><span>15 Dec</span><span>22 Dec</span><span>Today</span></div>
+                </div>
+                <div className="sb-landing-preview-foot"><span><i /> Market value</span><span><i /> Invested capital</span><span>Example portfolio · not live data</span></div>
+            </>}
+
+            {variant === 'market' && <>
+                <div className="sb-landing-preview-toolbar"><span>⌕ &nbsp; Search skins...</span><span>CS2 <b>⌄</b></span><span>Filters <b>＋</b></span></div>
+                <div className="sb-landing-preview-table">
+                    <div className="table-head"><span>ITEM</span><span>LOWEST ASK</span><span>24H</span><span>HISTORY</span></div>
+                    {[
+                        ['AK-47 | Redline', '€14.20', '+2.4%', 'View'],
+                        ['AWP | Neo-Noir', '€26.85', '−1.2%', 'View'],
+                        ['USP-S | Printstream', '€48.10', '+4.8%', 'View'],
+                        ['M4A1-S | Decimator', '€9.64', '−0.6%', 'View'],
+                    ].map(([name, price, change, history], i) => <div className="table-row" key={name}>
+                        <i className={`item-swatch swatch-${i}`} />
+                        <span>{name}<small>{['Field-Tested', 'Minimal Wear', 'Field-Tested', 'Minimal Wear'][i]}</small></span>
+                        <b>{price}</b>
+                        <em className={change.startsWith('+') ? 'demo-positive' : 'demo-negative'}>{change}</em>
+                    </div>)}
+                </div>
+                <div className="sb-landing-preview-foot"><span>Example listings · prices are illustrative</span><span>Not completed sale prices</span></div>
+            </>}
+
+            {variant === 'opening' && <>
+                <div className="sb-landing-preview-tabs"><span className="active">Cases</span><span>Armory</span><span>Capsules</span><span>Souvenir</span></div>
+                <div className="sb-landing-opening-card">
+                    <div className="opening-art"><PackageOpen size={30} /></div>
+                    <div><small>CASE ANALYSIS / CS2</small><strong>Revolution Case</strong><span>Case + key · Estimated outcome value</span></div>
+                    <div className="opening-status">Sample model</div>
+                </div>
+                <div className="sb-landing-opening-summary">
+                    <div><span>Opening cost</span><b>€2.89</b></div>
+                    <div><span>Modelled expected value</span><b>€2.54</b></div>
+                    <div><span>Estimated difference</span><b className="demo-negative">−€0.35</b></div>
+                </div>
+                <div className="sb-landing-opening-bars">
+                    <div><span>Drop odds</span><b>Rarity-weighted outcomes</b><i><em style={{ width: '84%' }} /></i></div>
+                    <div><span>Price coverage</span><b>Exact item and wear variants</b><i><em style={{ width: '68%' }} /></i></div>
+                </div>
+                <div className="sb-landing-preview-foot"><span>Illustrative figures, not a live recommendation</span><span>Odds and prices can vary</span></div>
+            </>}
+
+            {variant === 'steam' && <>
+                <div className="sb-landing-preview-toolbar"><span>Steam Community</span><span>Inventory</span><span>Transactions</span></div>
+                <div className="sb-landing-steam-list">
+                    {[
+                        ['★', '★', 'Community item', 'Marketable', '€3.42'],
+                        ['TF', 'Team Fortress 2 item', 'Craftable', 'Marketable', '€1.18'],
+                        ['CS', 'CS2 item', 'Tradable', 'Marketable', '€0.76'],
+                    ].map(([symbol, name, status, marketable, price], i) => <div className="sb-landing-steam-row" key={i}>
+                        <span className={`steam-item-icon steam-item-icon-${i}`}>{symbol}</span>
+                        <div><b>{name}</b><small>{status} · {marketable}</small></div>
+                        <strong>{price}</strong>
+                    </div>)}
+                </div>
+                <div className="sb-landing-preview-foot"><span>Example inventory items</span><span>Separate Steam workspace</span></div>
+            </>}
         </div>
     );
 }
