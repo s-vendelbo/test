@@ -43,7 +43,13 @@ class ImportCs2Collections extends Command
 
             foreach ($collections as $data) {
                 $name = $data['name'] ?? null;
-                $image = $data['image'] ?? null;
+                $image = collect([
+                    $data['image_url'] ?? null,
+                    $data['image'] ?? null,
+                    $data['crates'][0]['image'] ?? null,
+                    $data['crates'][0]['image_url'] ?? null,
+                    $data['crates'][0]['icon_url'] ?? null,
+                ])->first(fn ($value) => is_string($value) && trim($value) !== '');
                 $contains = $data['contains'] ?? [];
 
                 if (!is_string($name) || !is_array($contains)) {
@@ -58,12 +64,17 @@ class ImportCs2Collections extends Command
                     &$matched,
                     &$unmatched
                 ) {
+                    $values = ['slug' => Str::slug($name)];
+
+                    // Do not erase a previously imported image when a source
+                    // record omits artwork or uses a different JSON shape.
+                    if (is_string($image) && trim($image) !== '') {
+                        $values['image_url'] = trim($image);
+                    }
+
                     $collection = Collection::updateOrCreate(
                         ['name' => $name],
-                        [
-                            'slug' => Str::slug($name),
-                            'image_url' => is_string($image) ? $image : null,
-                        ]
+                        $values
                     );
 
                     $ids = [];
