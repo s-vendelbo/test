@@ -256,19 +256,23 @@ class MarketDiscoveryController extends Controller
                         $dayRows->pluck('price')->map(fn ($price) => (float) $price)->all()
                     ));
 
-                $before = $daily->filter(fn ($price, $day) => $day >= $beforeStart && $day <= $beforeEnd)->avg();
+                $beforePrices = $daily->filter(fn ($price, $day) => $day >= $beforeStart && $day <= $beforeEnd);
+                if ($beforePrices->count() < 2) {
+                    continue;
+                }
+                $before = $beforePrices->avg();
                 if (!$before || $before <= 0) {
                     continue;
                 }
 
-                $reaction = $daily->filter(fn ($price, $day) => $day >= $reactionStart && $day <= $reactionEnd)->avg();
-                if ($reaction && $reaction > 0) {
-                    $reactionReturns[] = (($reaction / $before) - 1) * 100;
+                $reactionPrices = $daily->filter(fn ($price, $day) => $day >= $reactionStart && $day <= $reactionEnd);
+                if ($reactionPrices->count() >= 2 && $reactionPrices->avg() > 0) {
+                    $reactionReturns[] = (($reactionPrices->avg() / $before) - 1) * 100;
                 }
 
-                $follow = $daily->filter(fn ($price, $day) => $day >= $followStart && $day <= $followEnd)->avg();
-                if ($follow && $follow > 0) {
-                    $followReturns[] = (($follow / $before) - 1) * 100;
+                $followPrices = $daily->filter(fn ($price, $day) => $day >= $followStart && $day <= $followEnd);
+                if ($followPrices->count() >= 2 && $followPrices->avg() > 0) {
+                    $followReturns[] = (($followPrices->avg() / $before) - 1) * 100;
                 }
             }
 
