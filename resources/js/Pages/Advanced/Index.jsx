@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import useCurrency from '@/hooks/useCurrency';
-import { Activity, BarChart3, CandlestickChart, Clock3, Gauge, Info, Layers3, Search } from 'lucide-react';
+import { Activity, BarChart3, CandlestickChart, Clock3, Gauge, Info, Layers3, Search, TrendingDown } from 'lucide-react';
 
 const periods = [
     { value: '1d', label: '1D' },
@@ -100,6 +100,33 @@ export default function Index({ game = 'cs2', items = [], selectedItem, period =
     const latestRsi = [...candles].reverse().find(candle => candle.rsi_14 != null)?.rsi_14;
     const sma7 = last?.sma_7;
     const sma20 = last?.sma_20;
+    const riskStats = useMemo(() => {
+        if (!candles.length) return { volatility: null, maxDrawdown: null, rangeLow: null, rangeHigh: null };
+
+        const closes = candles.map(candle => Number(candle.close)).filter(value => Number.isFinite(value) && value > 0);
+        const returns = closes.slice(1).map((value, index) => ((value / closes[index]) - 1) * 100);
+        const average = returns.length ? returns.reduce((sum, value) => sum + value, 0) / returns.length : null;
+        const volatility = returns.length > 1
+            ? Math.sqrt(returns.reduce((sum, value) => sum + Math.pow(value - average, 2), 0) / (returns.length - 1))
+            : null;
+
+        let peak = 0;
+        let maxDrawdown = 0;
+        closes.forEach(value => {
+            peak = Math.max(peak, value);
+            if (peak > 0) maxDrawdown = Math.max(maxDrawdown, ((peak - value) / peak) * 100);
+        });
+
+        const lows = candles.map(candle => Number(candle.low)).filter(Number.isFinite);
+        const highs = candles.map(candle => Number(candle.high)).filter(Number.isFinite);
+
+        return {
+            volatility,
+            maxDrawdown: closes.length > 1 ? maxDrawdown : null,
+            rangeLow: lows.length ? Math.min(...lows) : null,
+            rangeHigh: highs.length ? Math.max(...highs) : null,
+        };
+    }, [candles]);
     const lastUpdated = selectedItem?.last_updated ? new Date(selectedItem.last_updated).toLocaleString() : 'Unavailable';
 
     const selectItem = event => {
@@ -147,9 +174,13 @@ export default function Index({ game = 'cs2', items = [], selectedItem, period =
                     <>
                         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <Metric label="Period change" value={change == null ? '—' : (change > 0 ? '+' : '') + change.toFixed(2) + '%'} detail="First candle open to latest candle close" icon={Activity} />
-                            <Metric label="Latest RSI (14)" value={latestRsi == null ? '—' : latestRsi.toFixed(1)} detail="Momentum gauge · below 30 / above 70 are common watch levels" icon={Gauge} />
+                            <Metric label="Latest RSI (14)" value={latestRsi == null ? '—' : latestRsi.toFixed(1)} detail="Momentum gauge · common watch levels are below 30 / above 70" icon={Gauge} />
                             <Metric label="SMA (7)" value={sma7 == null ? '—' : formatMoney(sma7)} detail="Seven-candle simple moving average" icon={BarChart3} />
                             <Metric label="SMA (20)" value={sma20 == null ? '—' : formatMoney(sma20)} detail="Twenty-candle simple moving average" icon={Layers3} />
+                            <Metric label="Return volatility" value={riskStats.volatility == null ? '—' : riskStats.volatility.toFixed(2) + '%'} detail="Sample standard deviation of candle-to-candle returns; not annualised" icon={Activity} />
+                            <Metric label="Maximum drawdown" value={riskStats.maxDrawdown == null ? '—' : riskStats.maxDrawdown.toFixed(2) + '%'} detail="Largest peak-to-trough decline in observed candle closes" icon={TrendingDown} />
+                            <Metric label="Observed price range" value={riskStats.rangeLow == null || riskStats.rangeHigh == null ? '—' : formatMoney(riskStats.rangeLow) + ' – ' + formatMoney(riskStats.rangeHigh)} detail="Lowest recorded low to highest recorded high in this period" icon={BarChart3} />
+                            <Metric label="Recorded candles" value={candles.length.toLocaleString()} detail="Aggregated historical observation buckets" icon={CandlestickChart} />
                         </section>
 
                         <section className="sv-surface min-w-0 rounded-2xl p-4 sm:p-6">
