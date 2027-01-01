@@ -25,7 +25,9 @@ class DashboardMarketController extends Controller
                     ->where('game', $game)
                     ->whereNotNull('min_price')
                     ->where('min_price', '>', 0)
-                    ->where('currency', 'DKK');
+                    ->where('currency', 'DKK')
+                    ->whereNotNull('last_updated')
+                    ->where('last_updated', '>=', now()->subDay());
 
                 $mostListed = (clone $items)
                     ->whereNotNull('quantity')
@@ -53,6 +55,8 @@ class DashboardMarketController extends Controller
                     ->whereHas('marketItem', function ($query) use ($game) {
                         $query->where('game', $game)
                             ->where('quantity', '>=', 5)
+                            ->whereNotNull('last_updated')
+                            ->where('last_updated', '>=', now()->subDay())
                             ->where('currency', 'DKK')
                             ->whereNotNull('min_price')
                             ->where('min_price', '>', 0);
@@ -152,6 +156,8 @@ class DashboardMarketController extends Controller
             ->where('items.currency', 'DKK')
             ->where('items.source', 'Skinport')
             ->where('items.quantity', '>=', 5)
+            ->whereNotNull('items.last_updated')
+            ->where('items.last_updated', '>=', now()->subDay())
             ->whereNotNull('items.min_price')
             ->where('items.min_price', '>', 0)
             ->where('history.price', '>', 0)
