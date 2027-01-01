@@ -26,6 +26,7 @@ use App\Http\Controllers\OpeningController;
 use App\Http\Controllers\AdvancedController;
 use App\Http\Controllers\InvestmentIntelligenceController;
 use App\Http\Controllers\MarketDiscoveryController;
+use App\Http\Controllers\PortfolioStrategyController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -167,6 +168,16 @@ Route::post('/steam-community/snapshots', [SteamCommunitySnapshotController::cla
         // Weekly AI investment intelligence and report archive
         Route::get('/investment-intelligence', [InvestmentIntelligenceController::class, 'index'])
             ->name('investment-intelligence.index');
+
+        // Portfolio risk, scenario simulation and saved strategy plans
+        Route::get('/strategy-lab', [PortfolioStrategyController::class, 'index'])
+            ->name('strategy-lab.index');
+        Route::post('/strategy-lab/plans', [PortfolioStrategyController::class, 'store'])
+            ->name('strategy-lab.plans.store');
+        Route::patch('/strategy-lab/plans/{plan}', [PortfolioStrategyController::class, 'update'])
+            ->name('strategy-lab.plans.update');
+        Route::delete('/strategy-lab/plans/{plan}', [PortfolioStrategyController::class, 'destroy'])
+            ->name('strategy-lab.plans.destroy');
 
         // Advanced market terminal
         Route::get('/advanced', [AdvancedController::class, 'index'])
