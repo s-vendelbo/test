@@ -57,20 +57,20 @@ Schedule::command('prices:check-alerts')
 
 // Lower-frequency research and snapshot tasks run outside the hourly import slots.
 Schedule::command('market:evaluate-predictions')
-    ->dailyAt('01:05')
+    ->dailyAt('04:08')
     ->withoutOverlapping();
 
 Schedule::command('market:generate-predictions --limit=100')
-    ->dailyAt('01:25')
+    ->dailyAt('04:18')
     ->withoutOverlapping();
 
 Schedule::command('investment:evaluate')
-    ->dailyAt('02:05')
+    ->dailyAt('04:28')
     ->withoutOverlapping();
 
 // Keep a daily portfolio history point rather than recalculating it every hour.
 Schedule::command('portfolio:capture-snapshots')
-    ->dailyAt('02:25')
+    ->dailyAt('04:38')
     ->withoutOverlapping();
 
 Schedule::command('intelligence:sync-steam-news')
@@ -78,5 +78,5 @@ Schedule::command('intelligence:sync-steam-news')
     ->withoutOverlapping();
 
 Schedule::command('investment:publish-weekly --game=all')
-    ->weeklyOn(1, '02:45')
+    ->weeklyOn(1, '04:48')
     ->withoutOverlapping();
