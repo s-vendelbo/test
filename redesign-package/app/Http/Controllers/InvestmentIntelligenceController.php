@@ -12,6 +12,7 @@ class InvestmentIntelligenceController extends Controller
     {
         abort_unless(in_array($game, ['cs2', 'rust', 'tf2'], true), 404);
 
+        $reportsTotal = InvestmentReport::query()->where('game', $game)->count();
         $reports = InvestmentReport::query()
             ->where('game', $game)
             ->withCount('opportunities')
@@ -32,7 +33,7 @@ class InvestmentIntelligenceController extends Controller
         })->filter(fn ($row) => ($row['status'] ?? null) === 'evaluated');
 
         $summary = [
-            'reports_available' => $reports->count(),
+            'reports_available' => $reportsTotal,
             'opportunities' => $opportunities->count(),
             'evaluated_horizons' => $evaluated->count(),
             'average_actual_net_roi' => $evaluated->isNotEmpty()
