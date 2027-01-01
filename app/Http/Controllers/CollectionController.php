@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class CollectionController extends Controller
@@ -29,17 +30,6 @@ class CollectionController extends Controller
                 });
             })
             ->orderBy('name')
-            ->addSelect([
-                'fallback_image_url' => DB::table('market_items')
-                    ->join('collection_market_item', 'collection_market_item.market_item_id', '=', 'market_items.id')
-                    ->select('market_items.image_url')
-                    ->whereColumn('collection_market_item.collection_id', 'collections.id')
-                    ->where('market_items.game', $game)
-                    ->whereNotNull('market_items.image_url')
-                    ->where('market_items.image_url', '<>', '')
-                    ->orderBy('market_items.id')
-                    ->limit(1),
-            ])
             ->select([
                 'id',
                 'name',
