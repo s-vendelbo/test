@@ -258,14 +258,14 @@ export default function Dashboard({
     const [showAddMenu, setShowAddMenu] = useState(false);
     const [hiddenByGame, setHiddenByGame] = useState(() => {
         try {
-            return typeof window !== 'undefined'
-                ? JSON.parse(window.localStorage.getItem('skinbuddy-dashboard-layouts') || '{}')
-                : {};
+            if (typeof window === 'undefined') return {};
+            const saved = JSON.parse(window.localStorage.getItem('skinbuddy-dashboard-layouts') || '{}');
+            return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
         } catch {
             return {};
         }
     });
-    const hiddenBlocks = hiddenByGame[game] || [];
+    const hiddenBlocks = Array.isArray(hiddenByGame[game]) ? hiddenByGame[game] : [];
     const blockCatalog = isSteam ? dashboardBlockCatalog.steam : dashboardBlockCatalog.market;
     const availableBlocks = blockCatalog.filter(block => hiddenBlocks.includes(block.id));
 
