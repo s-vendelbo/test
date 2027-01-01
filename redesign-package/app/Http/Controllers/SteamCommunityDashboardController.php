@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SteamCommunityMarketItem;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -23,17 +24,30 @@ class SteamCommunityDashboardController extends Controller
                 'icon_url',
                 'quantity',
                 'market_price_dkk',
+                'market_price_updated_at',
                 'type',
                 'tags',
             ])
             ->get();
 
-        $pricedItems = $items->filter(
-            fn ($item) => $item->market_price_dkk !== null
-        );
+        $trustedMarketNames = SteamCommunityMarketItem::query()
+            ->where('app_id', '753')
+            ->whereIn('market_hash_name', $items->pluck('market_hash_name')->filter()->unique())
+            ->where('sell_listings', '>=', 5)
+            ->where('last_synced_at', '>=', now()->subDay())
+            ->pluck('market_hash_name')
+            ->flip();
+
+        $hasTrustedPrice = fn ($item) =>
+            $item->market_price_dkk !== null
+            && $item->market_price_updated_at !== null
+            && $item->market_price_updated_at->greaterThanOrEqualTo(now()->subDay())
+            && $trustedMarketNames->has($item->market_hash_name);
+
+        $pricedItems = $items->filter($hasTrustedPrice);
 
         $collectionValue = $items->sum(
-            fn ($item) => (float) ($item->market_price_dkk ?? 0)
+            fn ($item) => ($hasTrustedPrice($item) ? (float) $item->market_price_dkk : 0)
                 * (int) $item->quantity
         );
 
@@ -60,7 +74,7 @@ class SteamCommunityDashboardController extends Controller
                 'unique_items' => $group->count(),
                 'quantity' => $group->sum(fn ($item) => (int) $item->quantity),
                 'value_dkk' => round($group->sum(
-                    fn ($item) => (float) ($item->market_price_dkk ?? 0)
+                    fn ($item) => ($hasTrustedPrice($item) ? (float) $item->market_price_dkk : 0)
                         * (int) $item->quantity
                 ), 2),
             ])
@@ -68,7 +82,7 @@ class SteamCommunityDashboardController extends Controller
             ->values();
 
         $gameBreakdown = $items
-            ->map(function ($item) {
+            ->map(function ($item) use ($hasTrustedPrice) {
                 $gameTag = collect($item->tags ?? [])->first(
                     fn ($tag) => ($tag['category'] ?? null) === 'Game'
                 );
@@ -76,7 +90,7 @@ class SteamCommunityDashboardController extends Controller
                 return [
                     'game' => $gameTag['localized_tag_name'] ?? 'Steam',
                     'quantity' => (int) $item->quantity,
-                    'value_dkk' => (float) ($item->market_price_dkk ?? 0)
+                    'value_dkk' => ($hasTrustedPrice($item) ? (float) $item->market_price_dkk : 0)
                         * (int) $item->quantity,
                 ];
             })
