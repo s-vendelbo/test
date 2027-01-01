@@ -431,3 +431,14 @@ Only matured horizons with valid price observations count as evaluated. If the e
 - Empty Rust, TF2, and Steam Community portfolios now explain which inventory is expected and provide the relevant sync action when Steam is connected.
 
 After copying the files, run `php artisan app:import-cs2-collections` to refresh collection artwork and links. Then use the portfolio's sync action for Rust, TF2, or Steam Community as needed. No database migration is required for these changes.
+
+
+## Laravel Cloud scheduler memory tuning
+
+- Heavy catalogue and price synchronisations are staggered through the hour rather than scheduled together.
+- Admin Centre's Update Everything sequence now runs exactly one Artisan step per scheduler tick. It persists progress between ticks and exits between imports, allowing PHP memory to be reclaimed instead of retaining memory across a dozen large commands.
+- The admin sequence advances every ten minutes (12 steps, roughly two hours). A failed step is recorded and the next step can still run.
+- Market cache warming runs separately twice an hour. Forecast evaluation, report generation and portfolio snapshots are moved to quieter daily time slots.
+- Portfolio snapshots are now captured daily rather than hourly to reduce repeated full-accounting work. Historical charts will therefore add one point per day.
+- No migration is required. The Laravel Cloud scheduler must still invoke Laravel's scheduler every minute; the schedule itself decides which jobs are due.
+- This reduces peak memory pressure caused by long chained maintenance runs and simultaneous scheduled imports. It does not fix a single command that independently exceeds the instance memory limit; if that persists, inspect the failed job/command and reduce its batch size or process its records in chunks.
