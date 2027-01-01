@@ -10,7 +10,7 @@ function Stat({ label, value, detail, icon: Icon }) {
     return <div className="sv-surface rounded-2xl p-4"><div className="flex items-center justify-between"><span className="text-[10px] font-semibold uppercase tracking-wider sv-muted">{label}</span><Icon size={16} className="sv-accent" /></div><p className="mt-3 text-2xl font-semibold tabular-nums sv-text">{value}</p><p className="mt-1 text-[10px] sv-muted">{detail}</p></div>;
 }
 
-export default function Discovery({ game = 'cs2', signals = [], counts = {}, sources = [], generatedAt, externalEvents = [] }) {
+export default function Discovery({ game = 'cs2', signals = [], counts = {}, sources = [], generatedAt, externalEvents = [], eventStudies = [] }) {
     const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState('score');
@@ -54,6 +54,45 @@ export default function Discovery({ game = 'cs2', signals = [], counts = {}, sou
                     </article>) : <div className="rounded-xl border border-dashed sv-border p-7 text-center lg:col-span-2"><p className="text-sm font-semibold sv-text">No relevant Steam announcements stored yet</p><p className="mt-1 text-xs sv-muted">Run the Steam news sync command once, or wait for the scheduled collector.</p></div>}
                 </div>
                 <p className="mt-3 text-[10px] leading-5 sv-muted">Relevance is assigned by transparent keyword matching, not AI fact-checking. These posts are potential context, not proof of an item-price catalyst.</p>
+            </section>}
+
+            {game === 'cs2' && <section className="sv-surface rounded-2xl p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                    <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] sv-accent">Historical event study</p>
+                        <h2 className="mt-1 text-lg font-semibold sv-text">What happened after the announcement?</h2>
+                        <p className="mt-1 max-w-3xl text-xs leading-5 sv-muted">Compares median daily Skinport listing prices for the same items before and after each Steam announcement. The 3-day reaction uses days 1–3; the 7-day follow-through uses days 4–7.</p>
+                    </div>
+                    <span className="text-[10px] sv-muted">{eventStudies.length} events analysed · up to 300 liquid listings</span>
+                </div>
+                <div className="mt-4 space-y-2">
+                    {eventStudies.length ? eventStudies.map(study => <article key={study.event_id} className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-3 sm:p-4">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                            <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2 text-[9px] uppercase tracking-wider sv-muted">
+                                    <span className="rounded-md border sv-border px-2 py-1">{String(study.category || 'event').replaceAll('_', ' ')}</span>
+                                    <span>{study.published_at ? new Date(study.published_at).toLocaleDateString() : 'Date unavailable'}</span>
+                                    <span>{study.reaction_sample} matched items</span>
+                                </div>
+                                <h3 className="mt-2 text-sm font-semibold sv-text">{study.title}</h3>
+                                {study.url && <a href={study.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold sv-accent">Original announcement <ArrowUpRight size={11} /></a>}
+                            </div>
+                            <div className="grid grid-cols-2 gap-3 lg:w-[42%]">
+                                <div>
+                                    <p className="text-[9px] sv-muted">Median 3-day price change</p>
+                                    <p className={'mt-1 text-lg font-semibold tabular-nums ' + (study.median_3d_change_percent > 0 ? 'text-emerald-500' : study.median_3d_change_percent < 0 ? 'text-rose-500' : 'sv-text')}>{pct(study.median_3d_change_percent)}</p>
+                                    <p className="text-[9px] sv-muted">{study.positive_3d_share_percent == null ? 'Insufficient matched items' : study.positive_3d_share_percent + '% of matched items rose'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-[9px] sv-muted">Days 4–7 follow-through</p>
+                                    <p className={'mt-1 text-lg font-semibold tabular-nums ' + (study.median_7d_change_percent > 0 ? 'text-emerald-500' : study.median_7d_change_percent < 0 ? 'text-rose-500' : 'sv-text')}>{pct(study.median_7d_change_percent)}</p>
+                                    <p className="text-[9px] sv-muted">{study.follow_sample} matched items</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>) : <div className="rounded-xl border border-dashed sv-border p-6 text-center"><p className="text-sm font-semibold sv-text">Not enough event history yet</p><p className="mt-1 text-xs sv-muted">As SkinBuddy collects more daily price snapshots after announcements, this panel will begin reporting matched-item reactions.</p></div>}
+                </div>
+                <p className="mt-3 text-[10px] leading-5 sv-muted">Minimum five matched items are required before a median reaction is shown. These are observational listing-price changes, not completed-sale returns or proof that an announcement caused the movement. Newer events naturally have incomplete follow-through windows.</p>
             </section>}
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
