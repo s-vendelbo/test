@@ -70,6 +70,7 @@ class GlobalMarketController extends Controller
          */
         $query = MarketItem::query()
             ->where('game', $game)
+            ->where('quantity', '>=', 5)
             ->whereNotNull('min_price')
             ->where('min_price', '>', 0);
 
@@ -185,6 +186,7 @@ class GlobalMarketController extends Controller
                         );
                     })
                     ->where('market_items.game', $game)
+                    ->where('market_items.quantity', '>=', 5)
                     ->whereNotNull('market_items.min_price')
                     ->where('market_items.min_price', '>', 0)
                     ->where('movement_history.price', '>', 0)
