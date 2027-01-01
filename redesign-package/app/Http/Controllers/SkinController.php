@@ -579,6 +579,15 @@ $activities = $user->portfolioActivities()
     ->values();
         return Inertia::render('Portfolio/Index', [
             'game' => $game,
+            'steamAccount' => [
+                'connected' => (bool) $user->steam_id,
+                'name' => $user->steam_name,
+                'avatar' => $user->steam_avatar,
+                'inventory_items' => $user->skins()
+                    ->where('game', $game)
+                    ->where('status', 'owned')
+                    ->count(),
+            ],
             'skins' => $skins,
             'metrics' => [
                 'total_items' => $metrics['total_items'],
