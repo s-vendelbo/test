@@ -558,6 +558,8 @@ if ($hasCurrentPrice) {
             ->where('currency', 'DKK')
             ->whereNotNull('quantity')
             ->where('quantity', '>=', 5)
+            ->whereNotNull('last_updated')
+            ->where('last_updated', '>=', now()->subDay())
             ->whereNotNull('min_price')
             ->where('min_price', '>', 0)
             ->get(['game', 'market_hash_name', 'quantity'])
