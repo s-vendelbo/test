@@ -57,6 +57,7 @@ const navigation = [
             { label: 'Advanced terminal', href: '/advanced', icon: CandlestickChart },
             { label: 'Market Discovery', href: '/market-discovery', icon: Compass },
             { label: 'AI Investment Intelligence', href: '/investment-intelligence', icon: BrainCircuit },
+            { label: 'Portfolio Strategy Lab', href: '/strategy-lab', icon: BriefcaseBusiness },
         ],
     },
     {
