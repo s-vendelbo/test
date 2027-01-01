@@ -63,7 +63,7 @@ class SteamCommunityPortfolioController extends Controller
 
         $now = now();
 
-        $skins = $items->map(function ($item) use ($now) {
+        $skins = $items->map(function ($item) use ($now, $hasTrustedPrice) {
             $updatedAt = $item->market_price_updated_at;
             $hasPrice = $hasTrustedPrice($item);
 
@@ -116,26 +116,8 @@ class SteamCommunityPortfolioController extends Controller
             ];
         })->values();
 
-        $snapshots = $user->steamCommunityPortfolioSnapshots()
-            ->where('snapshot_at', '>=', now()->subYear())
-            ->select([
-                'snapshot_at',
-                'collection_value_dkk',
-                'total_quantity',
-                'priced_items',
-            ])
-            ->orderBy('snapshot_at')
-            ->get()
-            ->map(fn ($snapshot) => [
-                'date' => $snapshot->snapshot_at->format('Y-m-d'),
-                'portfolio_value' => (float) $snapshot->collection_value_dkk,
-                'invested_capital' => null,
-                'unrealized_profit' => null,
-                'realized_profit' => null,
-                'owned_items' => (int) $snapshot->total_quantity,
-                'priced_items' => (int) $snapshot->priced_items,
-            ])
-            ->values();
+        // Legacy snapshots were recorded before listing-depth validation; withhold them until rebuilt under the new rule.
+        $snapshots = collect();
 
         return Inertia::render('Portfolio/Index', [
             'game' => 'steam',
