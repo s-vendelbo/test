@@ -266,6 +266,7 @@ class MarketIntelligenceController extends Controller
 
                 return MarketItem::query()
                     ->where('market_items.game', $game)
+                    ->where('market_items.quantity', '>=', 5)
                     ->joinSub(
                         $medianPrices,
                         'history_stats',
