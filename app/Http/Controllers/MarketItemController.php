@@ -50,7 +50,9 @@ class MarketItemController extends Controller
                 'rarity' => $marketItem->rarity,
                 'category' => $marketItem->category,
                 'image_url' => $marketItem->image_url,
-                'price' => (float) ($marketItem->min_price ?? 0),
+                'price' => (int) ($marketItem->quantity ?? 0) >= 5 && $marketItem->min_price !== null
+                    ? (float) $marketItem->min_price
+                    : null,
                 'currency' => $marketItem->currency,
                 'quantity' => $marketItem->quantity,
                 'source' => $marketItem->source,
