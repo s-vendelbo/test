@@ -90,14 +90,19 @@ class EvaluateInvestmentReports extends Command
                     : null;
 
                 $actualPriceChange = $actualPrice - $entry;
-                $targetGap = $actualPrice - $expected;
+                $forecastDirection = $expected <=> $entry;
+                $targetGap = $forecastDirection < 0
+                    ? $expected - $actualPrice
+                    : $actualPrice - $expected;
                 $forecastError = $expected > 0
                     ? abs(($actualPrice - $expected) / $expected) * 100
                     : null;
                 $baselineError = $entry > 0
                     ? abs(($actualPrice - $entry) / $entry) * 100
                     : null;
-                $targetHit = $expected > 0 ? $actualPrice >= $expected : null;
+                $targetHit = $expected > 0
+                    ? ($forecastDirection < 0 ? $actualPrice <= $expected : $actualPrice >= $expected)
+                    : null;
                 $actualNetProfit = $fee !== null ? ($actualPrice * (1 - $fee)) - $entry : null;
 
                 $tracking[$key] = [
