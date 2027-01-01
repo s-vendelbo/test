@@ -81,9 +81,9 @@ class AdminMaintenanceController extends Controller
             'finished_at' => null,
             'current_step' => null,
             'completed_steps' => 0,
-            'total_steps' => 10,
+            'total_steps' => 12,
             'results' => [],
-            'message' => 'Waiting for the Laravel scheduler to start the maintenance run.',
+            'message' => 'Waiting for the next maintenance tick. Updates run one step at a time to limit memory use.',
         ];
 
         Cache::put('admin.maintenance.status', $status, now()->addHours(6));
