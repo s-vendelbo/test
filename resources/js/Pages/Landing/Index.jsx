@@ -33,27 +33,6 @@ const games = [
     },
 ];
 
-const pillars = [
-    {
-        number: '01',
-        title: 'Know what you own',
-        description: 'Bring supported inventories together and get a clearer view of the items in your collection.',
-        detail: 'Inventory',
-    },
-    {
-        number: '02',
-        title: 'Understand the market',
-        description: 'Explore available prices, price history and market movement without treating estimates as guarantees.',
-        detail: 'Market data',
-    },
-    {
-        number: '03',
-        title: 'Follow your performance',
-        description: 'Keep track of portfolio value, purchases and sales as your collection changes over time.',
-        detail: 'Portfolio',
-    },
-];
-
 const questions = [
     {
         question: 'Which games does SkinBuddy support?',
