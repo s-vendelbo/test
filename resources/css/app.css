@@ -1929,11 +1929,11 @@ html, body, #app { overflow-x: clip; }
     transform:translateY(-3px);
     box-shadow:0 30px 82px rgba(0,0,0,.24),0 0 0 5px color-mix(in srgb,var(--sv-accent) 7%,transparent);
 }
-.sb-landing-v2-feature-card,
+.sb-landing-showcase,
 .sb-landing-v2-faq-grid article {
     transition:border-color .18s ease,background .18s ease,transform .18s ease;
 }
-.sb-landing-v2-feature-card:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--sv-accent) 42%,var(--sv-border)); }
+.sb-landing-showcase:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--sv-accent) 42%,var(--sv-border)); }
 .sb-landing-v2-faq-grid article:hover { border-color:color-mix(in srgb,var(--sv-accent) 35%,var(--sv-border)); }
 .sb-landing-v2 .sb-landing-button { box-shadow:0 8px 26px color-mix(in srgb,var(--sv-accent) 14%,transparent); }
 .sb-landing-v2 .sb-landing-button:active { transform:translateY(1px); }
@@ -1942,5 +1942,9 @@ html, body, #app { overflow-x: clip; }
     .sb-landing-v2 .sb-landing-button,
     .sb-landing-v2 .sb-brand { transition:none; }
     .sb-landing-v2 .sb-landing-product-preview:hover,
-    .sb-landing-v2 .sb-landing-v2-feature-card:hover { transform:none; }
+    .sb-landing-v2 .sb-landing-showcase:hover { transform:none; }
 }
+
+.sb-landing-game-card { transition:transform .2s ease,border-color .2s ease; }
+.sb-landing-game-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--sv-accent) 42%,var(--sv-border)); }
+@media(prefers-reduced-motion:reduce) { .sb-landing-game-card { transition:none; } .sb-landing-game-card:hover { transform:none; } }
