@@ -46,12 +46,24 @@ class SyncCollections extends Command
                 &$linked,
                 &$missing
             ) {
+                $image = collect([
+                    $entry['image_url'] ?? null,
+                    $entry['image'] ?? null,
+                    $entry['crates'][0]['image'] ?? null,
+                    $entry['crates'][0]['image_url'] ?? null,
+                    $entry['crates'][0]['icon_url'] ?? null,
+                ])->first(fn ($value) => is_string($value) && trim($value) !== '');
+
+                $values = ['name' => $entry['name']];
+
+                // Preserve existing artwork when this source record has none.
+                if (is_string($image) && trim($image) !== '') {
+                    $values['image_url'] = trim($image);
+                }
+
                 $collection = Collection::updateOrCreate(
                     ['slug' => Str::slug($entry['name'])],
-                    [
-                        'name' => $entry['name'],
-                        'image_url' => $entry['crates'][0]['image'] ?? null,
-                    ]
+                    $values
                 );
 
                 if ($collection->wasRecentlyCreated) {
