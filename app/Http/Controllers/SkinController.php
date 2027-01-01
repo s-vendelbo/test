@@ -160,21 +160,8 @@ if ($pricingHealth['total_items'] > 0) {
     $bestPerformers = array_slice($performers, 0, 5);
     $worstPerformers = array_slice(array_reverse($performers), 0, 5);
 
-    $portfolioSnapshots = PortfolioSnapshot::query()
-        ->where('user_id', $user->id)
-        ->where('snapshot_date', '>=', now()->subYear()->toDateString())
-        ->orderBy('snapshot_date')
-        ->get()
-        ->map(fn ($snapshot) => [
-            'date' => $snapshot->snapshot_date->format('Y-m-d'),
-            'portfolio_value' => (float) $snapshot->portfolio_value_dkk,
-            'invested_capital' => (float) $snapshot->invested_capital_dkk,
-            'unrealized_profit' => (float) $snapshot->unrealized_profit_dkk,
-            'realized_profit' => (float) $snapshot->realized_profit_dkk,
-            'owned_items' => (int) $snapshot->owned_items,
-            'priced_items' => (int) $snapshot->priced_items,
-        ])
-        ->values();
+    // Legacy snapshots predate the five-listing rule; wait for fresh snapshots from the updated accounting service.
+    $portfolioSnapshots = collect();
 
     // Search across the entire inventory.
     $search = trim((string) $request->input('search', ''));
