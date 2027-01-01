@@ -154,7 +154,12 @@ class MarketDiscoveryController extends Controller
                 ])
             : collect();
 
+        $eventStudies = $game === 'cs2'
+            ? $this->buildEventImpactStudies($externalEvents)
+            : [];
+
         return Inertia::render('Market/Discovery', [
+            'eventStudies' => $eventStudies,
             'externalEvents' => $externalEvents,
             'game' => $game,
             'signals' => array_slice($signals, 0, 60),
@@ -162,6 +167,124 @@ class MarketDiscoveryController extends Controller
             'sources' => $items->pluck('source')->filter()->unique()->values(),
             'generatedAt' => now()->toIso8601String(),
         ]);
+    }
+
+    /**
+     * Measures observed CS2 listing-price movement around official announcements.
+     * This is an event study, not a causal attribution or a trading signal.
+     */
+    private function buildEventImpactStudies($events): array
+    {
+        $events = $events
+            ->filter(fn ($event) => $event->published_at !== null)
+            ->take(20)
+            ->values();
+
+        if ($events->isEmpty()) {
+            return [];
+        }
+
+        $items = MarketItem::query()
+            ->where('game', 'cs2')
+            ->where('source', 'Skinport')
+            ->whereNotNull('min_price')
+            ->where('min_price', '>', 0)
+            ->whereNotNull('last_updated')
+            ->where('last_updated', '>=', now()->subHours(24))
+            ->orderByDesc('quantity')
+            ->limit(300)
+            ->get(['id', 'currency']);
+
+        if ($items->isEmpty()) {
+            return [];
+        }
+
+        $firstEvent = $events->min(fn ($event) => $event->published_at->copy()->startOfDay());
+        $lastEvent = $events->max(fn ($event) => $event->published_at->copy()->startOfDay());
+
+        $history = MarketPriceHistory::query()
+            ->whereIn('market_item_id', $items->pluck('id'))
+            ->where('provider', 'Skinport')
+            ->where('recorded_at', '>=', $firstEvent->copy()->subDays(3))
+            ->where('recorded_at', '<=', min($lastEvent->copy()->addDays(7)->endOfDay(), now()))
+            ->where('price', '>', 0)
+            ->whereNotExists(function ($flags) {
+                $flags->selectRaw('1')->from('market_price_flags as flags')
+                    ->whereColumn('flags.market_item_id', 'market_price_histories.market_item_id')
+                    ->whereColumn('flags.provider', 'market_price_histories.provider')
+                    ->whereColumn('flags.currency', 'market_price_histories.currency')
+                    ->where('flags.status', 'suspicious')
+                    ->whereNull('flags.reviewed_at')
+                    ->whereRaw('ABS(market_price_histories.price - flags.observed_price) <= GREATEST(ABS(flags.observed_price) * 0.01, 0.01)');
+            })
+            ->orderBy('recorded_at')
+            ->get(['market_item_id', 'currency', 'price', 'recorded_at'])
+            ->groupBy('market_item_id');
+
+        $itemCurrencies = $items->pluck('currency', 'id');
+        $studies = [];
+
+        foreach ($events as $event) {
+            $eventDay = $event->published_at->copy()->startOfDay();
+            $beforeStart = $eventDay->copy()->subDays(3)->toDateString();
+            $beforeEnd = $eventDay->copy()->subDay()->toDateString();
+            $reactionStart = $eventDay->copy()->addDay()->toDateString();
+            $reactionEnd = $eventDay->copy()->addDays(3)->toDateString();
+            $followStart = $eventDay->copy()->addDays(4)->toDateString();
+            $followEnd = $eventDay->copy()->addDays(7)->toDateString();
+
+            $reactionReturns = [];
+            $followReturns = [];
+
+            foreach ($history as $itemId => $rows) {
+                $currency = $itemCurrencies->get($itemId);
+                $matchingRows = $rows->filter(fn ($row) => $row->currency === $currency);
+                if ($matchingRows->isEmpty()) {
+                    continue;
+                }
+
+                $daily = $matchingRows
+                    ->groupBy(fn ($row) => Carbon::parse($row->recorded_at)->toDateString())
+                    ->map(fn ($dayRows) => $this->median(
+                        $dayRows->pluck('price')->map(fn ($price) => (float) $price)->all()
+                    ));
+
+                $before = $daily->filter(fn ($price, $day) => $day >= $beforeStart && $day <= $beforeEnd)->avg();
+                if (!$before || $before <= 0) {
+                    continue;
+                }
+
+                $reaction = $daily->filter(fn ($price, $day) => $day >= $reactionStart && $day <= $reactionEnd)->avg();
+                if ($reaction && $reaction > 0) {
+                    $reactionReturns[] = (($reaction / $before) - 1) * 100;
+                }
+
+                $follow = $daily->filter(fn ($price, $day) => $day >= $followStart && $day <= $followEnd)->avg();
+                if ($follow && $follow > 0) {
+                    $followReturns[] = (($follow / $before) - 1) * 100;
+                }
+            }
+
+            $reactionCount = count($reactionReturns);
+            $followCount = count($followReturns);
+            $studies[] = [
+                'event_id' => $event->id,
+                'title' => $event->title,
+                'category' => $event->category,
+                'published_at' => $event->published_at,
+                'url' => $event->url,
+                'reaction_sample' => $reactionCount,
+                'median_3d_change_percent' => $reactionCount >= 5 ? round($this->median($reactionReturns), 2) : null,
+                'positive_3d_share_percent' => $reactionCount >= 5
+                    ? round((count(array_filter($reactionReturns, fn ($value) => $value > 0)) / $reactionCount) * 100, 1)
+                    : null,
+                'follow_sample' => $followCount,
+                'median_7d_change_percent' => $followCount >= 5 ? round($this->median($followReturns), 2) : null,
+                'measured_at' => now()->toIso8601String(),
+            ];
+        }
+
+        return $studies;
     }
 
     private function median(array $values): float
