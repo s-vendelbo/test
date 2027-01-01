@@ -298,9 +298,9 @@ function ProductPreview({ variant, hero = false }) {
                 <div className="sb-landing-preview-toolbar"><span>Steam Community</span><span>Inventory</span><span>Transactions</span></div>
                 <div className="sb-landing-steam-list">
                     {[
-                        ['★', '★', 'Community item', 'Marketable', '€3.42'],
-                        ['TF', 'Team Fortress 2 item', 'Craftable', 'Marketable', '€1.18'],
-                        ['CS', 'CS2 item', 'Tradable', 'Marketable', '€0.76'],
+                        ['TF2', 'Mann Co. Supply Crate Key', 'Team Fortress 2', 'Marketable', '€3.42'],
+                        ['CS2', 'Sticker Capsule', 'Counter-Strike 2', 'Tradable', '€1.18'],
+                        ['DOTA', 'Treasure item', 'Dota 2', 'Marketable', '€0.76'],
                     ].map(([symbol, name, status, marketable, price], i) => <div className="sb-landing-steam-row" key={i}>
                         <span className={`steam-item-icon steam-item-icon-${i}`}>{symbol}</span>
                         <div><b>{name}</b><small>{status} · {marketable}</small></div>
