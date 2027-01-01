@@ -1,8 +1,7 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import {
-    Activity, ArrowRight, BarChart3, Bell, Boxes, ChartNoAxesCombined,
-    Check, ChevronRight, CircleDollarSign, PackageOpen, ShieldCheck, Wallet,
+    Activity, ArrowRight, Boxes, Check, ChevronRight, PackageOpen, ShieldCheck,
 } from 'lucide-react';
 
 const features = [
