@@ -307,7 +307,7 @@ if ($hasCurrentPrice) {
 'price_verified_at',
 'current_price_currency',
             ])
-            ->orderBy('id')->get()->reject(fn ($skin) => $skin->tradable === false && $skin->marketable === false && $skin->trade_protected !== true)->values();
+            ->orderBy('id')->get();
 
         $trustedListings = $this->trustedListingCounts($skins);
 
