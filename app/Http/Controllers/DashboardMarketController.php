@@ -18,7 +18,7 @@ class DashboardMarketController extends Controller
         abort_unless(in_array($game, ['cs2', 'rust', 'tf2'], true), 404);
 
         $marketOverview = Cache::remember(
-            "dashboard:market-overview:" . $game . ":v4",
+            "dashboard:market-overview:" . $game . ":v5",
             now()->addMinutes(5),
             function () use ($game) {
                 $items = MarketItem::query()
