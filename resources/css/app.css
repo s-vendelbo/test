@@ -1802,3 +1802,8 @@ html, body, #app { overflow-x: clip; }
  .sb-landing-preview-table .table-head,.sb-landing-preview-table .table-row { grid-template-columns:22px minmax(0,1fr) minmax(55px,.7fr); }
  .sb-landing-preview-table .table-head span:nth-child(4),.sb-landing-preview-table .table-row>*:nth-child(4) { display:none; }
 }
+
+@media(max-width:650px) {
+ .sb-landing-preview-table .table-head span:nth-child(3) { display:block; }
+ .sb-landing-preview-table .table-row>*:nth-child(4) { display:none; }
+}
