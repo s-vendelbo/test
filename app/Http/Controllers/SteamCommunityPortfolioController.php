@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SteamCommunityMarketItem;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -33,16 +34,30 @@ class SteamCommunityPortfolioController extends Controller
             ->orderBy('name')
             ->get();
 
+        $trustedMarketNames = SteamCommunityMarketItem::query()
+            ->where('app_id', '753')
+            ->whereIn('market_hash_name', $items->pluck('market_hash_name')->filter()->unique())
+            ->where('sell_listings', '>=', 5)
+            ->where('last_synced_at', '>=', now()->subDay())
+            ->pluck('market_hash_name')
+            ->flip();
+
+        $hasTrustedPrice = fn ($item) =>
+            $item->market_price_dkk !== null
+            && $item->market_price_updated_at !== null
+            && $item->market_price_updated_at->greaterThanOrEqualTo(now()->subDay())
+            && $trustedMarketNames->has($item->market_hash_name);
+
         $totalQuantity = (int) $items->sum(
             fn ($item) => max(0, (int) $item->quantity)
         );
 
         $pricedQuantity = (int) $items
-            ->filter(fn ($item) => $item->market_price_dkk !== null)
+            ->filter($hasTrustedPrice)
             ->sum(fn ($item) => max(0, (int) $item->quantity));
 
         $collectionValue = $items->sum(
-            fn ($item) => (float) ($item->market_price_dkk ?? 0)
+            fn ($item) => ($hasTrustedPrice($item) ? (float) $item->market_price_dkk : 0)
                 * max(0, (int) $item->quantity)
         );
 
@@ -50,7 +65,7 @@ class SteamCommunityPortfolioController extends Controller
 
         $skins = $items->map(function ($item) use ($now) {
             $updatedAt = $item->market_price_updated_at;
-            $hasPrice = $item->market_price_dkk !== null;
+            $hasPrice = $hasTrustedPrice($item);
 
             $freshness = !$hasPrice || !$updatedAt
                 ? 'missing'
@@ -78,6 +93,7 @@ class SteamCommunityPortfolioController extends Controller
                 'current_price_currency' => 'DKK',
                 'price_updated_at' => $updatedAt?->toIso8601String(),
                 'price_freshness' => $freshness,
+                'price_trust_reason' => $hasPrice ? null : 'Price hidden until at least five active Steam Market listings and a fresh quote are available.',
                 'price_change_24h_percent' => null,
                 'price_change_7d_percent' => null,
                 'purchase_price' => null,
