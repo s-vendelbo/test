@@ -37,6 +37,7 @@ class PriceValidationService
                 ->where('provider', $provider)
                 ->where('currency', $currency)
                 ->where('price', '>', 0)
+                ->where('quantity', '>=', 5)
                 ->where('recorded_at', '>=', now()->subDays(30))
                 ->whereNotExists(function ($flags) use ($provider, $currency) {
                     $flags->selectRaw('1')
@@ -147,6 +148,7 @@ class PriceValidationService
                 ->where('provider', $provider)
                 ->where('currency', $currency)
                 ->where('price', '>', 0)
+                ->where('quantity', '>=', 5)
                 ->where('recorded_at', '>=', now()->subDays(30))
                 ->whereNotExists(function ($flags) use ($provider, $currency) {
                     $flags->selectRaw('1')
