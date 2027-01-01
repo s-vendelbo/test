@@ -66,6 +66,7 @@ class SteamCommunityPortfolioSnapshotService
                     ? round(($pricedItems->count() / $items->count()) * 100, 1)
                     : 0,
                 'snapshot_at' => now(),
+                'pricing_version' => 2,
             ]);
 
             $snapshotItems = $items->map(fn ($item) => [
