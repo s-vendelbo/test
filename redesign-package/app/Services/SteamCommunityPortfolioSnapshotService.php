@@ -73,7 +73,7 @@ class SteamCommunityPortfolioSnapshotService
                 'market_hash_name' => $item->market_hash_name,
                 'name' => $item->name,
                 'app_id' => $item->app_id,
-                'price_dkk' => $item->market_price_dkk,
+                'price_dkk' => $hasTrustedPrice($item) ? $item->market_price_dkk : null,
                 'quantity' => (int) $item->quantity,
                 'created_at' => now(),
                 'updated_at' => now(),
