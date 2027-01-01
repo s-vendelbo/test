@@ -79,7 +79,7 @@ function OpportunityCard({ item, index }) {
     </article>;
 }
 
-export default function Index({ game = 'cs2', reports = [], selectedReport, opportunities = [], summary = {} }) {
+export default function Index({ game = 'cs2', reports = [], selectedReport, opportunities = [], summary = {}, accuracy = {} }) {
     const [showMethodology, setShowMethodology] = useState(false);
     const [horizonSort, setHorizonSort] = useState('30');
     const selectReport = id => router.get('/' + game + '/investment-intelligence', { report: id }, { preserveScroll: true, preserveState: true });
@@ -100,6 +100,29 @@ export default function Index({ game = 'cs2', reports = [], selectedReport, oppo
                 <Metric label="Average forecast error" value={summary.average_forecast_error == null ? '—' : summary.average_forecast_error.toFixed(2) + '%'} detail="Absolute error on evaluated prices" icon={Gauge} />
                 <Metric label="Directional accuracy" value={summary.directional_accuracy_percent == null ? "—" : summary.directional_accuracy_percent.toFixed(1) + "%"} detail="Correct up / down calls on evaluated forecasts" icon={Target} />
                 <Metric label="Average actual net ROI" value={summary.average_actual_net_roi == null ? "—" : percent(summary.average_actual_net_roi)} detail="Evaluated forecast outcomes after configured seller fee" icon={Target} />
+            </section>
+
+            <section className="sv-surface rounded-2xl p-4 sm:p-5">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <div><div className="flex items-center gap-2"><Target size={17} className="sv-accent" /><h2 className="text-sm font-semibold sv-text">Forecast accuracy lab</h2></div><p className="mt-1 text-xs sv-muted">Measured across all archived reports for {game.toUpperCase()}, not only the selected week. Results update as target dates mature.</p></div>
+                    <span className="text-[10px] sv-muted">Historical outcomes · not a guarantee of future performance</span>
+                </div>
+                <div className="mt-4 grid gap-3 lg:grid-cols-3">
+                    {['7','30','90'].map(days => {
+                        const row = accuracy[days] || {};
+                        return <div key={days} className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-4">
+                            <div className="flex items-center justify-between"><h3 className="text-sm font-semibold sv-text">{days}-day horizon</h3><span className="text-[10px] sv-muted">{row.evaluated || 0} evaluated</span></div>
+                            <div className="mt-3 grid grid-cols-2 gap-3">
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Avg. forecast error</p><p className="mt-1 text-xl font-semibold tabular-nums sv-text">{row.average_absolute_error == null ? '—' : row.average_absolute_error.toFixed(2) + '%'}</p></div>
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Direction correct</p><p className="mt-1 text-xl font-semibold tabular-nums sv-text">{row.directional_accuracy_percent == null ? '—' : row.directional_accuracy_percent.toFixed(1) + '%'}</p></div>
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Avg. actual net ROI</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{percent(row.average_actual_net_roi)}</p></div>
+                                <div><p className="text-[9px] uppercase tracking-wide sv-muted">Positive outcomes</p><p className="mt-1 text-sm font-semibold tabular-nums sv-text">{row.positive_net_return_percent == null ? '—' : row.positive_net_return_percent.toFixed(1) + '%'}</p></div>
+                            </div>
+                            <p className="mt-3 border-t sv-border pt-2 text-[10px] sv-muted">{row.unavailable || 0} outcomes unavailable · based on available evaluation snapshots</p>
+                        </div>;
+                    })}
+                </div>
+                <p className="mt-3 text-[10px] leading-5 sv-muted">Directional accuracy measures whether the forecast and observed price moved in the same direction from the entry snapshot. Average error is absolute price forecast error. Positive outcomes are calculated after the configured Skinport seller fee; these are historical sample statistics, not calibrated success probabilities.</p>
             </section>
 
             <section className="sv-surface rounded-2xl p-4 sm:p-5">
