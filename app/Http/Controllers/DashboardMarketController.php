@@ -29,6 +29,7 @@ class DashboardMarketController extends Controller
 
                 $mostListed = (clone $items)
                     ->whereNotNull('quantity')
+                    ->where('quantity', '>=', 5)
                     ->orderByDesc('quantity')
                     ->limit(10)
                     ->get([
@@ -51,7 +52,8 @@ class DashboardMarketController extends Controller
                     ->where('expected_net_profit', '>', 0)
                     ->whereHas('marketItem', function ($query) use ($game) {
                         $query->where('game', $game)
-                    ->where('currency', 'DKK')
+                            ->where('quantity', '>=', 5)
+                            ->where('currency', 'DKK')
                             ->whereNotNull('min_price')
                             ->where('min_price', '>', 0);
                     })
@@ -149,6 +151,7 @@ class DashboardMarketController extends Controller
             ->where('items.game', $game)
             ->where('items.currency', 'DKK')
             ->where('items.source', 'Skinport')
+            ->where('items.quantity', '>=', 5)
             ->whereNotNull('items.min_price')
             ->where('items.min_price', '>', 0)
             ->where('history.price', '>', 0)
