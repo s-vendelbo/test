@@ -91,6 +91,8 @@ class SteamCommunityMarketController extends Controller
             'total' => SteamCommunityMarketItem::where('app_id', '753')->count(),
             'priced' => SteamCommunityMarketItem::where('app_id', '753')
                 ->whereNotNull('lowest_price_dkk')
+                ->where('sell_listings', '>=', 5)
+                ->where('last_synced_at', '>=', now()->subDay())
                 ->count(),
             'history' => 0,
             'last_synced_at' => SteamCommunityMarketItem::where('app_id', '753')
