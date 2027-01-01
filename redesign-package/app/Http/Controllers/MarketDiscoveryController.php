@@ -199,14 +199,21 @@ class MarketDiscoveryController extends Controller
             return [];
         }
 
-        $firstEvent = $events->min(fn ($event) => $event->published_at->copy()->startOfDay());
-        $lastEvent = $events->max(fn ($event) => $event->published_at->copy()->startOfDay());
+        $orderedEvents = $events
+            ->sortBy(fn ($event) => $event->published_at->timestamp)
+            ->values();
+        $firstEvent = $orderedEvents->first()->published_at->copy()->startOfDay();
+        $lastEvent = $orderedEvents->last()->published_at->copy()->startOfDay();
+        $historyEnd = $lastEvent->copy()->addDays(7)->endOfDay();
+        if ($historyEnd->greaterThan(now())) {
+            $historyEnd = now();
+        }
 
         $history = MarketPriceHistory::query()
             ->whereIn('market_item_id', $items->pluck('id'))
             ->where('provider', 'Skinport')
             ->where('recorded_at', '>=', $firstEvent->copy()->subDays(3))
-            ->where('recorded_at', '<=', min($lastEvent->copy()->addDays(7)->endOfDay(), now()))
+            ->where('recorded_at', '<=', $historyEnd)
             ->where('price', '>', 0)
             ->whereNotExists(function ($flags) {
                 $flags->selectRaw('1')->from('market_price_flags as flags')
