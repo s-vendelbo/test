@@ -159,6 +159,10 @@ Route::post('/steam-community/snapshots', [SteamCommunitySnapshotController::cla
         Route::delete('/watchlist/{marketItem}', [WatchlistController::class, 'destroy'])
             ->name('watchlist.destroy');
 
+        // Stored-data market discovery and cross-market signals
+        Route::get('/market-discovery', [MarketDiscoveryController::class, 'index'])
+            ->name('market-discovery.index');
+
         // Weekly AI investment intelligence and report archive
         Route::get('/investment-intelligence', [InvestmentIntelligenceController::class, 'index'])
             ->name('investment-intelligence.index');
