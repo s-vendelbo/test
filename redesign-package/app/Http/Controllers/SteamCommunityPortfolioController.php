@@ -140,6 +140,12 @@ class SteamCommunityPortfolioController extends Controller
 
         return Inertia::render('Portfolio/Index', [
             'game' => 'steam',
+            'steamAccount' => [
+                'connected' => (bool) $user->steam_id,
+                'name' => $user->steam_name,
+                'avatar' => $user->steam_avatar,
+                'inventory_items' => $items->count(),
+            ],
             'skins' => $skins,
             'metrics' => [
                 'total_items' => $totalQuantity,
