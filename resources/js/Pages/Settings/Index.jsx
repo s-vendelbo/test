@@ -137,7 +137,7 @@ export default function SettingsIndex() {
         if (!window.confirm('Reset your SkinBuddy preferences to their defaults?')) return;
 
         setSettings(resetAppSettings());
-        const defaultTheme = { theme: 'dark', accent: 'emerald' };
+        const defaultTheme = { theme: 'dark', accent: 'violet' };
         setTheme(defaultTheme);
         applyThemePreferences(defaultTheme);
         updateHideUntradables(false);
