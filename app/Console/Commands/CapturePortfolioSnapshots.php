@@ -69,6 +69,7 @@ class CapturePortfolioSnapshots extends Command
                                     'realized_profit_dkk' => $metrics['realized_profit'],
                                     'owned_items' => $metrics['total_items'],
                                     'priced_items' => $metrics['priced_items'],
+                                    'pricing_version' => 2,
                                 ]
                             );
 
