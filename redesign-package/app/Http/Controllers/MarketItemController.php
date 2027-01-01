@@ -52,6 +52,8 @@ class MarketItemController extends Controller
                 'category' => $marketItem->category,
                 'image_url' => $marketItem->image_url,
                 'price' => (int) ($marketItem->quantity ?? 0) >= 5 && $marketItem->min_price !== null
+                    && $marketItem->last_updated !== null
+                    && $marketItem->last_updated->greaterThanOrEqualTo(now()->subDay())
                     ? (float) $marketItem->min_price
                     : null,
                 'currency' => $marketItem->currency,
