@@ -83,15 +83,36 @@ class EvaluateInvestmentReports extends Command
                     ? ((($actualPrice * (1 - $fee)) - $entry) / $entry) * 100
                     : null;
 
+                $actualPriceChange = $actualPrice - $entry;
+                $targetGap = $actualPrice - $expected;
+                $forecastError = $expected > 0
+                    ? abs(($actualPrice - $expected) / $expected) * 100
+                    : null;
+                $baselineError = $entry > 0
+                    ? abs(($actualPrice - $entry) / $entry) * 100
+                    : null;
+                $targetHit = $expected > 0 ? $actualPrice >= $expected : null;
+                $actualNetProfit = $fee !== null ? ($actualPrice * (1 - $fee)) - $entry : null;
+
                 $tracking[$key] = [
                     'status' => 'evaluated',
                     'target_at' => $target->toIso8601String(),
                     'observed_at' => Carbon::parse($actual->recorded_at)->toIso8601String(),
-                    'actual_price' => $actualPrice,
+                    'actual_price' => round($actualPrice, 4),
+                    'actual_price_change' => round($actualPriceChange, 4),
+                    'actual_price_change_percent' => $entry > 0 ? round(($actualPriceChange / $entry) * 100, 3) : null,
                     'actual_gross_roi_percent' => $entry > 0 ? (($actualPrice / $entry) - 1) * 100 : null,
                     'actual_net_roi_percent' => $actualNetRoi,
+                    'actual_net_profit_per_item' => $actualNetProfit !== null ? round($actualNetProfit, 4) : null,
                     'expected_price' => $expected,
-                    'absolute_forecast_error_percent' => $expected > 0 ? abs(($actualPrice - $expected) / $expected) * 100 : null,
+                    'target_gap_amount' => round($targetGap, 4),
+                    'target_gap_percent' => $expected > 0 ? round(($targetGap / $expected) * 100, 3) : null,
+                    'target_hit' => $targetHit,
+                    'absolute_forecast_error_percent' => $forecastError,
+                    'baseline_absolute_error_percent' => $baselineError,
+                    'model_beats_entry_price_baseline' => $forecastError !== null && $baselineError !== null
+                        ? $forecastError < $baselineError
+                        : null,
                     'direction_correct' => $expected > 0 ? (($expected <=> $entry) === ($actualPrice <=> $entry)) : null,
                     'evaluated_at' => now()->toIso8601String(),
                 ];
