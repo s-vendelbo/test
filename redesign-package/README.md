@@ -364,3 +364,12 @@ The Watchlist menu now links to the current game's route. The legacy `/watchlist
 - This integration does not yet ingest social media, Reddit, third-party esports feeds or external marketplace APIs.
 
 - The next CS2 weekly investment report can include a frozen snapshot of up to 12 recent official Steam News posts (published within the previous 30 days). If optional AI commentary is enabled, those posts are supplied as broad context only; the model is instructed not to treat an announcement as an item-specific catalyst without direct evidence. Existing published reports are not rewritten.
+
+
+### Event Impact Lab
+- Market Discovery now includes a historical event study for recent official CS2 Steam announcements.
+- For each event, SkinBuddy compares the average of each matched item's daily median Skinport listing price during the three days before publication with the days 1–3 after publication, then separately measures days 4–7.
+- The study uses up to 300 currently fresh, higher-supply CS2 Skinport items, requires matching item currency, excludes unresolved suspicious price observations and reports the matched-item sample size.
+- Median market reaction and share of items rising are withheld unless at least five items have observations in both windows. Newer events can have incomplete follow-through data.
+- This is observational event research, not causal attribution, completed-sale return, or a trading signal. Steam announcements can coincide with unrelated market movements; the tool does not claim that they caused the observed changes.
+- No new migration or external API key is required. The panel becomes more informative as daily Skinport price snapshots accumulate after announcements.
