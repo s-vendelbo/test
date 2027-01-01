@@ -18,7 +18,7 @@ This folder contains complete frontend replacement files for the SkinBuddy redes
 12. To publish the first report immediately, run `php artisan investment:publish-weekly --game=cs2`. Use `--game=all` for CS2, Rust and TF2. The Laravel scheduler must be running for weekly publication and daily evaluation to continue automatically.
 13. Let Vite reload, then run `npm run build` and review the changed files before deploying.
 
-The weekly investment archive adds a database migration. Existing Steam authentication and login routes are retained.
+The weekly investment archive and user-email cleanup add database migrations. The email cleanup makes `users.email` nullable and sets `s-vendelbo@outlook.com` and `s@s.dk` to `NULL`; it does not delete either account. Existing Steam authentication and login routes are retained.
 
 ## What changed in this pass
 
