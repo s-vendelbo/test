@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, ArrowRight, BarChart3, Bell, Boxes, ChartNoAxesCombined, CircleDollarSign, Clock3, Layers3, PackageOpen, ShieldCheck, Wallet } from 'lucide-react';
+import { Activity, ArrowRight, BarChart3, Bell, Boxes, ChartNoAxesCombined, Clock3, Layers3, PackageOpen, ShieldCheck, Wallet } from 'lucide-react';
 import { Head, Link } from '@inertiajs/react';
 
 const games = [
