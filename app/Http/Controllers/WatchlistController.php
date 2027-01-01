@@ -25,7 +25,7 @@ class WatchlistController extends Controller
             : 'cs2';
 
         $watchlistForTotal = WatchlistItem::query()
-            ->with('marketItem:id,min_price,currency')
+            ->with('marketItem:id,min_price,currency,quantity')
             ->where('user_id', $userId)
             ->whereHas('marketItem', fn ($query) => $query->where('game', $game))
             ->get();
@@ -37,7 +37,7 @@ class WatchlistController extends Controller
         foreach ($watchlistForTotal as $watchlistItem) {
             $marketItem = $watchlistItem->marketItem;
 
-            if (!$marketItem || $marketItem->min_price === null) {
+            if (!$marketItem || $marketItem->min_price === null || (int) ($marketItem->quantity ?? 0) < 5) {
                 $unconvertedWatchlistItems++;
                 continue;
             }
@@ -79,7 +79,8 @@ class WatchlistController extends Controller
         foreach ($items as $watchlistItem) {
             $marketItem = $watchlistItem->marketItem;
 
-            if (!$marketItem || $marketItem->min_price === null) {
+            if (!$marketItem || $marketItem->min_price === null || (int) ($marketItem->quantity ?? 0) < 5) {
+                $marketItem?->setAttribute('min_price', null);
                 $marketItem?->setAttribute('current_price_dkk', null);
                 continue;
             }
