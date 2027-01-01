@@ -18,6 +18,7 @@ class MarketDiscoveryController extends Controller
 
         $items = MarketItem::query()
             ->where('game', $game)
+            ->where('quantity', '>=', 5)
             ->whereNotNull('min_price')->where('min_price', '>', 0)
             ->whereNotNull('last_updated')->where('last_updated', '>=', now()->subHours(24))
             ->orderByDesc('quantity')->limit(1800)
