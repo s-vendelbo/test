@@ -24,6 +24,21 @@ function Horizon({ days, roi, price, currency, tracking }) {
     </div>;
 }
 
+function evaluationVerdict(row) {
+    const count = Number(row?.evaluated || 0);
+    if (count < 30) return { label: 'Not enough evidence yet', detail: 'At least 30 completed outcomes are required for a preliminary assessment.', tone: 'sv-muted' };
+    const baseline = Number(row?.model_beats_baseline_percent);
+    const net = Number(row?.average_actual_net_roi);
+    const direction = Number(row?.directional_accuracy_percent);
+    if (Number.isFinite(baseline) && Number.isFinite(net) && baseline >= 55 && net > 0 && direction >= 50) {
+        return { label: 'Promising historical evidence', detail: 'The model has beaten a no-change baseline in a majority of cases and average realised net return is positive.', tone: 'sv-positive' };
+    }
+    if ((Number.isFinite(baseline) && baseline < 45) || (Number.isFinite(net) && net < 0)) {
+        return { label: 'Needs recalibration', detail: 'Recent matured outcomes are not consistently beating the simple baseline or are negative after fees.', tone: 'sv-negative' };
+    }
+    return { label: 'Mixed evidence', detail: 'Results are not strong or consistent enough to call the model reliable.', tone: 'text-amber-500' };
+}
+
 function OpportunityCard({ item, index }) {
     const [expanded, setExpanded] = useState(false);
     const forecast = item.forecast || {};
@@ -116,6 +131,7 @@ export default function Index({ game = 'cs2', reports = [], selectedReport, oppo
                         const row = accuracy[days] || {};
                         return <div key={days} className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-4">
                             <div className="flex items-center justify-between"><h3 className="text-sm font-semibold sv-text">{days}-day horizon</h3><span className="text-[10px] sv-muted">{row.evaluated || 0} evaluated</span></div>
+                            {(() => { const verdict = evaluationVerdict(row); return <div className="mt-3 rounded-lg border sv-border bg-[var(--sv-surface)] p-3"><p className={'text-xs font-semibold ' + verdict.tone}>{verdict.label}</p><p className="mt-1 text-[10px] leading-4 sv-muted">{verdict.detail}</p></div>; })()}
                             <div className="mt-3 grid grid-cols-2 gap-3">
                                 <div><p className="text-[9px] uppercase tracking-wide sv-muted">Avg. forecast error</p><p className="mt-1 text-xl font-semibold tabular-nums sv-text">{row.average_absolute_error == null ? '—' : row.average_absolute_error.toFixed(2) + '%'}</p></div>
                                 <div><p className="text-[9px] uppercase tracking-wide sv-muted">Direction correct</p><p className="mt-1 text-xl font-semibold tabular-nums sv-text">{row.directional_accuracy_percent == null ? '—' : row.directional_accuracy_percent.toFixed(1) + '%'}</p></div>
