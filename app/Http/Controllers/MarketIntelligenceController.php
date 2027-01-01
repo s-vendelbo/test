@@ -80,6 +80,8 @@ class MarketIntelligenceController extends Controller
         $movementBase = MarketItem::query()
             ->where('market_items.game', $game)
             ->where('market_items.quantity', '>=', 5)
+            ->whereNotNull('market_items.last_updated')
+            ->where('market_items.last_updated', '>=', now()->subDay())
             ->joinSub($latestHistory, 'history', function ($join) {
                 $join->on(
                     'history.market_item_id',
@@ -152,6 +154,8 @@ class MarketIntelligenceController extends Controller
                 $query = MarketItem::query()
                     ->where('market_items.game', $game)
                     ->where('market_items.quantity', '>=', 5)
+                    ->whereNotNull('market_items.last_updated')
+                    ->where('market_items.last_updated', '>=', now()->subDay())
                     ->join('market_price_histories', function ($join) {
                         $join->on(
                             'market_price_histories.market_item_id',
@@ -267,6 +271,8 @@ class MarketIntelligenceController extends Controller
                 return MarketItem::query()
                     ->where('market_items.game', $game)
                     ->where('market_items.quantity', '>=', 5)
+                    ->whereNotNull('market_items.last_updated')
+                    ->where('market_items.last_updated', '>=', now()->subDay())
                     ->joinSub(
                         $medianPrices,
                         'history_stats',
