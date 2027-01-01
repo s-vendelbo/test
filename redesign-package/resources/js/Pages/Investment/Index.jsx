@@ -13,7 +13,7 @@ function Metric({ label, value, detail, icon: Icon }) {
 function Horizon({ days, roi, price, currency, tracking }) {
     const evaluated = tracking?.status === 'evaluated';
     return <div className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-3">
-        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-wider sv-muted">{days} day</span><span className="text-[9px] sv-muted">{evaluated ? 'Evaluated' : 'Forecast'}</span></div>
+        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-wider sv-muted">{days} day</span><span className="text-[9px] sv-muted">{evaluated ? 'Evaluated' : tracking?.status === 'unavailable' ? 'No quote' : 'Forecast'}</span></div>
         <p className={'mt-2 text-lg font-semibold tabular-nums ' + (roi == null ? 'sv-muted' : Number(roi) >= 0 ? 'sv-positive' : 'sv-negative')}>{percent(roi)}</p>
         <p className="mt-1 text-[10px] sv-muted">Target {money(price, currency)}</p>
         {evaluated && <p className="mt-2 border-t sv-border pt-2 text-[10px] sv-muted">Actual {money(tracking.actual_price, currency)} · Net {percent(tracking.actual_net_roi_percent)}</p>}
