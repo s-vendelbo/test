@@ -1764,3 +1764,41 @@ html, body, #app { overflow-x: clip; }
  .sb-landing-v2-footer { flex-direction:column; }
 }
 @media(prefers-reduced-motion:reduce) { .sb-landing-v2 * { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+
+
+/* More believable product data in the landing-page previews. */
+.sb-landing-demo-badge { display:inline-flex; flex:none; align-items:center; border:1px solid color-mix(in srgb,var(--sv-accent) 32%,var(--sv-border)); border-radius:999px; padding:5px 8px; background:var(--sv-accent-soft); color:var(--sv-accent); font-size:7px; font-style:normal; font-weight:850; letter-spacing:.1em; }
+.sb-landing-preview-metrics b { font-size:clamp(13px,1.35vw,17px); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sb-landing-preview-metrics b em { color:inherit; font-size:.72em; font-style:normal; }
+.sb-landing-preview-metrics .demo-positive,.demo-positive { color:var(--sv-positive)!important; }
+.demo-negative { color:var(--sv-negative)!important; }
+.sb-landing-preview-chart .chart-line { stroke:var(--sv-positive); }
+.sb-landing-preview-chart .chart-line-secondary { stroke:var(--sv-accent); }
+.sb-landing-chart-axis { display:flex; justify-content:space-between; margin-top:-1px; color:var(--sv-subtle); font-size:7px; font-variant-numeric:tabular-nums; }
+.sb-landing-preview-toolbar { align-items:center; }
+.sb-landing-preview-toolbar span:first-child { flex:1; min-width:90px; color:var(--sv-subtle); }
+.sb-landing-preview-toolbar b { color:var(--sv-accent); font-weight:800; }
+.sb-landing-preview-table .table-row { grid-template-columns:24px minmax(0,1.55fr) minmax(65px,.65fr) minmax(42px,.45fr); }
+.sb-landing-preview-table .table-row>span { display:grid; gap:3px; font-weight:650; color:var(--sv-text); }
+.sb-landing-preview-table .table-row>span small { color:var(--sv-muted); font-size:7px; font-weight:450; }
+.sb-landing-preview-table .table-row>b { text-align:right; font-variant-numeric:tabular-nums; }
+.sb-landing-preview-table .table-row>em { text-align:right; font-weight:750; font-variant-numeric:tabular-nums; }
+.sb-landing-opening-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.sb-landing-opening-summary>div { display:grid; gap:5px; border:1px solid var(--sv-border); border-radius:8px; padding:9px; background:var(--sv-surface); }
+.sb-landing-opening-summary span { color:var(--sv-muted); font-size:7px; line-height:1.4; }
+.sb-landing-opening-summary b { color:var(--sv-text); font-size:12px; font-variant-numeric:tabular-nums; }
+.sb-landing-steam-list { display:grid; gap:7px; margin-top:13px; }
+.sb-landing-steam-row { display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; gap:10px; border:1px solid var(--sv-border); border-radius:9px; padding:9px; background:var(--sv-surface); }
+.steam-item-icon { display:grid; width:36px; height:36px; place-items:center; border:1px solid var(--sv-border); border-radius:7px; background:var(--sv-accent-soft); color:var(--sv-accent); font-size:9px; font-weight:850; letter-spacing:-.04em; }
+.steam-item-icon-1 { background:color-mix(in srgb,var(--sv-chart-2) 12%,transparent); color:var(--sv-chart-2); }
+.steam-item-icon-2 { background:color-mix(in srgb,var(--sv-chart-3) 12%,transparent); color:var(--sv-chart-3); }
+.sb-landing-steam-row>div { display:grid; gap:4px; min-width:0; }
+.sb-landing-steam-row b { overflow:hidden; color:var(--sv-text); font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.sb-landing-steam-row small { color:var(--sv-muted); font-size:7px; }
+.sb-landing-steam-row>strong { color:var(--sv-text); font-size:10px; font-variant-numeric:tabular-nums; }
+@media(max-width:650px) {
+ .sb-landing-preview-metrics b { font-size:13px; }
+ .sb-landing-opening-summary { grid-template-columns:1fr; }
+ .sb-landing-preview-table .table-head,.sb-landing-preview-table .table-row { grid-template-columns:22px minmax(0,1fr) minmax(55px,.7fr); }
+ .sb-landing-preview-table .table-head span:nth-child(4),.sb-landing-preview-table .table-row>*:nth-child(4) { display:none; }
+}
