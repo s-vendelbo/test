@@ -19,7 +19,9 @@ class SteamCommunityMarketController extends Controller
         $sort = $validated['sort'] ?? 'popular';
 
         $query = SteamCommunityMarketItem::query()
-            ->where('app_id', '753');
+            ->where('app_id', '753')
+            ->where('sell_listings', '>=', 5)
+            ->where('last_synced_at', '>=', now()->subDay());
 
         if (!empty($validated['search'])) {
             $search = $validated['search'];
