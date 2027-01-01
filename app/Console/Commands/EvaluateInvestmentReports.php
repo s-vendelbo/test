@@ -18,6 +18,12 @@ class EvaluateInvestmentReports extends Command
         $rows = InvestmentReportOpportunity::query()
             ->whereHas('report', fn ($query) => $query->where('provider', 'Skinport'))
             ->whereNotNull('market_item_id')
+            ->where(function ($query) {
+                foreach (['7', '30', '90'] as $horizon) {
+                    $query->orWhereNull("tracking_snapshot->{$horizon}->status")
+                        ->orWhereNotIn("tracking_snapshot->{$horizon}->status", ['evaluated', 'unavailable']);
+                }
+            })
             ->orderBy('id')
             ->limit($limit)
             ->get();
