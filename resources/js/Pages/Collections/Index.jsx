@@ -14,6 +14,30 @@ const categoryList = [
     'Misc',
 ];
 
+function CollectionArtwork({ collection }) {
+    const [failed, setFailed] = useState(false);
+    const imageUrl = collection.image_url || collection.fallback_image_url;
+
+    if (!imageUrl || failed) {
+        return (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-800 to-gray-950">
+                <Package className="h-14 w-14 text-gray-600" />
+            </div>
+        );
+    }
+
+    return (
+        <img
+            src={imageUrl}
+            alt={collection.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+        />
+    );
+}
+
 export default function Index({
     game,
     collections = [],
@@ -138,18 +162,7 @@ export default function Index({
                                 className="group relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#111318] transition duration-300 hover:-translate-y-1 hover:border-indigo-400/50 hover:shadow-xl hover:shadow-indigo-950/20"
                             >
                                 <div className="relative aspect-[5/4] overflow-hidden">
-                                    {collection.image_url ? (
-                                        <img
-                                            src={collection.image_url}
-                                            alt={collection.name}
-                                            loading="lazy"
-                                            className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                                        />
-                                    ) : (
-                                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-800 to-gray-950">
-                                            <Package className="h-14 w-14 text-gray-600" />
-                                        </div>
-                                    )}
+                                    <CollectionArtwork collection={collection} />
 
                                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
 
