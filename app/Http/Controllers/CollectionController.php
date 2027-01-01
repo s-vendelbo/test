@@ -40,13 +40,25 @@ class CollectionController extends Controller
                     ->orderBy('market_items.id')
                     ->limit(1),
             ])
-            ->get([
+            ->select([
                 'id',
                 'name',
                 'slug',
                 'image_url',
                 'category',
-            ]);
+            ])
+            ->addSelect([
+                'fallback_image_url' => DB::table('market_items')
+                    ->join('collection_market_item', 'collection_market_item.market_item_id', '=', 'market_items.id')
+                    ->select('market_items.image_url')
+                    ->whereColumn('collection_market_item.collection_id', 'collections.id')
+                    ->where('market_items.game', $game)
+                    ->whereNotNull('market_items.image_url')
+                    ->where('market_items.image_url', '<>', '')
+                    ->orderBy('market_items.id')
+                    ->limit(1),
+            ])
+            ->get();
 
         $categoryCounts = collect($categories)->mapWithKeys(function ($category) use ($collections) {
             return [
