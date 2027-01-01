@@ -410,3 +410,12 @@ Only matured horizons with valid price observations count as evaluated. If the e
 - Adds per-game catalogue totals, priced-row counts, fresh rows (updated within 24 hours) and stale/undated rows.
 - Adds per-source freshness summaries with each provider's latest recorded update and stale-row count.
 - These are read-only diagnostics based on stored `market_items` rows; missing schema fields remain unknown. No migration or external API calls are introduced.
+
+
+### Trusted market pricing and dashboard layout
+- Market quotes for CS2, Rust and TF2 are only surfaced in the dashboard, Market Explorer, market intelligence, item detail and watchlist value calculations when the exact item has at least **five active Skinport listings**.
+- A portfolio valuation additionally requires a verified quote from the last 24 hours and a matching market catalogue item with five or more listings. Older or thinly listed quotes are withheld from current portfolio value and unrealised P/L; purchase cost and transaction accounting remain intact.
+- Price validation will not promote a quote to verified when listing depth is below five. This is separate from the minimum of five historical observations used by the price-history validator.
+- Dashboard sections can be hidden in Customize mode and restored from the plus menu. The layout is stored locally per game workspace. A Settings switch to enable/disable dashboard editing is intentionally left for the next settings pass.
+- Fresh-install and reset defaults are dark Violet and EUR. Existing saved theme and currency preferences are preserved.
+- Landing-page finishing pass adds a sticky blurred navigation bar, more deliberate preview framing, restrained hover feedback and reduced-motion handling.
