@@ -82,6 +82,17 @@ class PriceValidationService
             ];
         }
 
+        // A plausible price with fewer than five active listings is too thin
+        // to use as a trusted portfolio mark or market signal.
+        if ((int) ($item->quantity ?? 0) < 5) {
+            return [
+                'status' => 'uncertain',
+                'reference_price' => null,
+                'difference_percent' => null,
+                'reason' => 'Fewer than five active marketplace listings are available.',
+            ];
+        }
+
         $knownFlag = MarketPriceFlag::query()
             ->where('market_item_id', $item->id)
             ->where('provider', $provider)
