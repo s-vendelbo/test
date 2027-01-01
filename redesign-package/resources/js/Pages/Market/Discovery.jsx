@@ -1,0 +1,73 @@
+import React, { useMemo, useState } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import AppLayout from '@/Layouts/AppLayout';
+import { Activity, ArrowDownUp, ArrowUpRight, Compass, Layers3, Radar, RefreshCw, Search, ShieldAlert, TrendingDown, TrendingUp } from 'lucide-react';
+
+const money = (value, currency) => value == null ? '—' : new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'DKK', maximumFractionDigits: 2 }).format(Number(value));
+const pct = value => value == null ? '—' : (Number(value) > 0 ? '+' : '') + Number(value).toFixed(2) + '%';
+
+function Stat({ label, value, detail, icon: Icon }) {
+    return <div className="sv-surface rounded-2xl p-4"><div className="flex items-center justify-between"><span className="text-[10px] font-semibold uppercase tracking-wider sv-muted">{label}</span><Icon size={16} className="sv-accent" /></div><p className="mt-3 text-2xl font-semibold tabular-nums sv-text">{value}</p><p className="mt-1 text-[10px] sv-muted">{detail}</p></div>;
+}
+
+export default function Discovery({ game = 'cs2', signals = [], counts = {}, sources = [], generatedAt }) {
+    const [filter, setFilter] = useState('all');
+    const [query, setQuery] = useState('');
+    const [sort, setSort] = useState('score');
+    const rows = useMemo(() => {
+        let result = signals.filter(item => {
+            const matchesQuery = !query || item.name.toLowerCase().includes(query.toLowerCase());
+            const matchesFilter = filter === 'all' || item.tags.some(tag => tag.type === filter);
+            return matchesQuery && matchesFilter;
+        });
+        return result.sort((a, b) => sort === 'price' ? a.price - b.price : sort === 'momentum' ? (b.momentum_7d_percent || 0) - (a.momentum_7d_percent || 0) : b.discovery_score - a.discovery_score);
+    }, [signals, filter, query, sort]);
+
+    return <AppLayout title="Market Discovery">
+        <Head title={`Market Discovery · ${game.toUpperCase()} · SkinBuddy`} />
+        <div className="mx-auto max-w-[1600px] space-y-6 pb-10">
+            <header className="flex flex-col justify-between gap-4 border-b sv-border pb-6 xl:flex-row xl:items-end">
+                <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] sv-accent">{game.toUpperCase()} / SIGNAL SCANNER</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sv-text sm:text-4xl">Market Discovery</h1><p className="mt-2 max-w-2xl text-sm leading-6 sv-muted">Find unusual movements, supply shifts and cross-market price differences in the marketplace data SkinBuddy already collects.</p></div>
+                <div className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-muted"><span className="font-semibold sv-text">{sources.length} sources detected</span><span className="mx-2">·</span>Updated {generatedAt ? new Date(generatedAt).toLocaleString() : '—'}</div>
+            </header>
+
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                <Stat label="Research signals" value={counts.signals || 0} detail="Items with notable data patterns" icon={Radar} />
+                <Stat label="Cross-market matches" value={counts.cross_market || 0} detail="Same item quoted by 2+ sources" icon={Layers3} />
+                <Stat label="Momentum shifts" value={counts.momentum || 0} detail="7-day average vs prior 7 days" icon={Activity} />
+                <Stat label="Supply changes" value={counts.supply || 0} detail="Current listings vs 30-day snapshots" icon={ArrowDownUp} />
+                <Stat label="Price divergence" value={counts.divergence || 0} detail="Same-currency quote dispersion" icon={Compass} />
+            </section>
+
+            <section className="sv-surface rounded-2xl p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
+                    <div><h2 className="text-sm font-semibold sv-text">Discovered patterns</h2><p className="mt-1 text-xs sv-muted">Ranked by signal strength. This is a research queue, not a buy/sell recommendation.</p></div>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <div className="relative"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 sv-muted" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search items..." className="w-full rounded-lg border sv-border bg-[var(--sv-surface-secondary)] py-2 pl-9 pr-3 text-xs sv-text sm:w-56" /></div>
+                        <select value={filter} onChange={event => setFilter(event.target.value)} className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-text"><option value="all">All patterns</option><option value="momentum">Momentum</option><option value="supply">Supply changes</option><option value="divergence">Price divergence</option><option value="drawdown">Drawdown</option></select>
+                        <select value={sort} onChange={event => setSort(event.target.value)} className="rounded-lg border sv-border bg-[var(--sv-surface-secondary)] px-3 py-2 text-xs sv-text"><option value="score">Signal strength</option><option value="momentum">7-day momentum</option><option value="price">Lowest price</option></select>
+                    </div>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                    {rows.length ? rows.map(item => <article key={item.id} className="rounded-xl border sv-border bg-[var(--sv-surface-secondary)] p-3 sm:p-4">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                                <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg bg-[var(--sv-surface)] p-2">{item.image_url ? <img src={item.image_url} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" /> : <Compass size={18} className="sv-muted" />}</div>
+                                <div className="min-w-0"><h3 className="line-clamp-2 text-xs font-semibold sv-text">{item.name}</h3><p className="mt-1 text-[10px] sv-muted">{item.source || 'Unknown source'} · {item.history_observations} daily observations</p><div className="mt-2 flex flex-wrap gap-1">{item.tags.map(tag => <span key={tag.type} className="rounded-md border sv-border px-2 py-1 text-[9px] sv-muted">{tag.label} {tag.value == null ? '' : pct(tag.value)}</span>)}</div></div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[48%]">
+                                <div><p className="text-[9px] sv-muted">Current quote</p><p className="mt-1 text-sm font-semibold sv-text">{money(item.price, item.currency)}</p></div>
+                                <div><p className="text-[9px] sv-muted">7d momentum</p><p className={'mt-1 text-sm font-semibold ' + (item.momentum_7d_percent > 0 ? 'sv-positive' : item.momentum_7d_percent < 0 ? 'sv-negative' : 'sv-text')}>{pct(item.momentum_7d_percent)}</p></div>
+                                <div><p className="text-[9px] sv-muted">Supply vs avg.</p><p className="mt-1 text-sm font-semibold sv-text">{pct(item.supply_change_percent)}</p></div>
+                                <div><p className="text-[9px] sv-muted">90d drawdown</p><p className="mt-1 text-sm font-semibold sv-text">{pct(item.drawdown_percent == null ? null : -item.drawdown_percent)}</p></div>
+                            </div>
+                        </div>
+                        {item.cross_market && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t sv-border pt-3 text-[10px] sv-muted"><span>Marketplace quotes: {item.cross_market.source_names.join(' · ')}</span><span>Same-currency spread: <strong className="sv-text">{pct(item.cross_market.spread_percent)}</strong> · {money(item.cross_market.low, item.currency)}–{money(item.cross_market.high, item.currency)}</span></div>}
+                    </article>) : <div className="rounded-xl border border-dashed sv-border p-10 text-center"><Radar size={24} className="mx-auto sv-muted" /><p className="mt-3 text-sm font-semibold sv-text">No matching patterns found</p><p className="mt-1 text-xs sv-muted">Try another filter or wait for more fresh price observations.</p></div>}
+                </div>
+                <p className="mt-4 text-[10px] leading-5 sv-muted">Signals use stored listing snapshots, not verified completed sales. Marketplace spreads are only compared where item name and currency match; they do not include fees, liquidity, withdrawal restrictions or execution costs. A price gap is not guaranteed arbitrage. Discovery scores rank the strength of observed changes and are not forecasts or probabilities.</p>
+            </section>
+        </div>
+    </AppLayout>;
+}
